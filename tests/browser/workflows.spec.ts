@@ -564,3 +564,19 @@ test("landing header fades its surface and the framework preview does not clip",
     expect(result, `Preview content clipped at ${width}px`).toBe(true);
   }
 });
+
+test("the sticky portrait stays inside its section after scrolling past it", async ({ page }) => {
+  await page.setViewportSize({ width: 2000, height: 1150 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await page.locator(".ownership").waitFor();
+  await page.evaluate(() => {
+    const section = document.querySelector(".ownership")!;
+    window.scrollTo({ top: section.getBoundingClientRect().top + scrollY - innerHeight * 0.65, behavior: "instant" });
+  });
+  await expect.poll(() => page.evaluate(() => {
+    const section = document.querySelector(".ownership")!.getBoundingClientRect();
+    return document.elementsFromPoint(innerWidth / 2, section.top + 20)
+      .some(el => el.closest(".experience-visual"));
+  })).toBe(false);
+});

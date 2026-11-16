@@ -847,6 +847,8 @@ h2 em,
 .hero-experience {
   position: relative;
   isolation: isolate;
+  /* Clip the sticky scene without creating a new scroll container. */
+  overflow: clip;
 }
 .experience-visual {
   position: sticky;
