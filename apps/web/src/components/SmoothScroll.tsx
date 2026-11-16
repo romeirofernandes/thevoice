@@ -14,6 +14,15 @@ export function SmoothScroll() {
           lerp: 0.1,
           anchors: true,
           smoothWheel: true,
+          allowNestedScroll: true,
+          virtualScroll: () => {
+            if (!lenis) return true;
+            const limit = document.documentElement.scrollHeight - innerHeight;
+            if (Math.abs(lenis.limit - limit) > 1) lenis.resize();
+            if (Math.abs(lenis.animatedScroll - window.scrollY) > 2)
+              lenis.scrollTo(window.scrollY, { immediate: true });
+            return true;
+          },
         });
     };
     const keyboard = () => lenis?.scrollTo(window.scrollY, { immediate: true });
