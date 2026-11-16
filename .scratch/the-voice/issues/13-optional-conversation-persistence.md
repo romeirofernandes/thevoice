@@ -4,7 +4,7 @@
 
 **Blocked by:** 07
 
-**Status:** ready-for-agent
+**Status:** implemented — see docs/verification/results.md for checks and environment-dependent limits
 
-- [ ] Developer-owned storage can resume scoped conversations.
-- [ ] Expiration, deletion and cross-user isolation are covered.
+- [x] Developer-owned storage can resume scoped conversations.
+- [x] Expiration, deletion and cross-user isolation are covered.

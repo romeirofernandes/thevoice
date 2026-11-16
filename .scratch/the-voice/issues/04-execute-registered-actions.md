@@ -4,7 +4,7 @@
 
 **Blocked by:** 02
 
-**Status:** ready-for-agent
+**Status:** implemented — see docs/verification/results.md for checks and environment-dependent limits
 
-- [ ] Registered inputs are validated and availability and host authorization remain authoritative.
-- [ ] No execution starts without an explicit project policy.
+- [x] Registered inputs are validated and availability and host authorization remain authoritative.
+- [x] No execution starts without an explicit project policy.

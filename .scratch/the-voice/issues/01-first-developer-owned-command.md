@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** implemented — see docs/verification/results.md for checks and environment-dependent limits
 
-- [ ] A React host executes a typed navigation request through the public API and Hono backend.
-- [ ] Invalid plans and unauthenticated requests are rejected before execution.
+- [x] A React host executes a typed navigation request through the public API and Hono backend.
+- [x] Invalid plans and unauthenticated requests are rejected before execution.

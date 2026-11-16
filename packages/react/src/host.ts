@@ -1,91 +1,292 @@
-import { z, type Capability, type HostAdapter, type Outcome, type Step } from '@thevoice/core';
+import {
+  z,
+  type Capability,
+  type HostAdapter,
+  type Outcome,
+  type Step,
+} from "@thevoice/core";
 export interface RegisteredAction {
-  id: string; name: string; description?: string; input: z.ZodType;
-  consequential?: boolean; available?: () => boolean;
+  id: string;
+  name: string;
+  description?: string;
+  input: z.ZodType;
+  consequential?: boolean;
+  available?: () => boolean;
   execute: (args: unknown, signal: AbortSignal) => Promise<Outcome> | Outcome;
 }
-export interface RouteCapability { id: string; name: string; path: string; description?: string; }
+export interface RouteCapability {
+  id: string;
+  name: string;
+  path: string;
+  description?: string;
+}
 export interface BrowserHostOptions {
-  root?: () => HTMLElement | null; actions?: RegisteredAction[]; routes?: RouteCapability[];
+  root?: () => HTMLElement | null;
+  actions?: RegisteredAction[];
+  routes?: RouteCapability[];
   navigate?: (path: string, signal: AbortSignal) => Promise<void> | void;
-  route?: () => string; exclude?: string; includeValues?: boolean;
+  route?: () => string;
+  exclude?: string;
+  includeValues?: boolean;
 }
 export function browserHost(options: BrowserHostOptions = {}): HostAdapter {
-  const ids = new WeakMap<Element, string>(); let serial=0;
+  const ids = new WeakMap<Element, string>();
+  let serial = 0;
   const nodes = new Map<string, HTMLElement>();
-  const blocked = (el: Element) => !!el.closest('[data-voice-private],[data-thevoice],input[type=password],input[type=hidden],[autocomplete="current-password"],[autocomplete="new-password"]') || !!(options.exclude && el.closest(options.exclude));
-  const visible = (el: HTMLElement) => !blocked(el) && !el.closest('[hidden],[inert],[aria-hidden="true"]') && el.getClientRects().length>0 && getComputedStyle(el).visibility !== 'hidden';
-  const safeText = (el: Element) => { const clone=el.cloneNode(true) as Element; clone.querySelectorAll('[data-voice-private],[data-thevoice],input[type=password],input[type=hidden]').forEach(n=>n.remove()); if(options.exclude)clone.querySelectorAll(options.exclude).forEach(n=>n.remove()); return clone.textContent || ''; };
+  const blocked = (el: Element) =>
+    !!el.closest(
+      '[data-voice-private],[data-thevoice],input[type=password],input[type=hidden],[autocomplete="current-password"],[autocomplete="new-password"]',
+    ) || !!(options.exclude && el.closest(options.exclude));
+  const visible = (el: HTMLElement) =>
+    !blocked(el) &&
+    !el.closest('[hidden],[inert],[aria-hidden="true"]') &&
+    el.getClientRects().length > 0 &&
+    getComputedStyle(el).visibility !== "hidden";
+  const safeText = (el: Element) => {
+    const clone = el.cloneNode(true) as Element;
+    clone
+      .querySelectorAll(
+        "[data-voice-private],[data-thevoice],input[type=password],input[type=hidden]",
+      )
+      .forEach((n) => n.remove());
+    if (options.exclude)
+      clone.querySelectorAll(options.exclude).forEach((n) => n.remove());
+    return clone.textContent || "";
+  };
   const name = (el: HTMLElement) => {
-    const labelled = el.getAttribute('aria-labelledby')?.split(/\s+/).map(id=>document.getElementById(id)).filter((n): n is HTMLElement=>!!n&&!blocked(n)).map(n=>safeText(n)).join(' ');
+    const labelled = el
+      .getAttribute("aria-labelledby")
+      ?.split(/\s+/)
+      .map((id) => document.getElementById(id))
+      .filter((n): n is HTMLElement => !!n && !blocked(n))
+      .map((n) => safeText(n))
+      .join(" ");
     const labels = (el as HTMLInputElement).labels;
-    return (el.getAttribute('aria-label') || labelled || (labels && [...labels].filter(n=>!blocked(n)).map(l=>safeText(l)).join(' ')) || el.getAttribute('placeholder') || safeText(el) || el.getAttribute('name') || '').trim().replace(/\s+/g,' ').slice(0,200);
+    return (
+      el.getAttribute("aria-label") ||
+      labelled ||
+      (labels &&
+        [...labels]
+          .filter((n) => !blocked(n))
+          .map((l) => safeText(l))
+          .join(" ")) ||
+      el.getAttribute("placeholder") ||
+      safeText(el) ||
+      el.getAttribute("name") ||
+      ""
+    )
+      .trim()
+      .replace(/\s+/g, " ")
+      .slice(0, 200);
   };
-  const getRoute=()=>options.route?.() ?? `${location.pathname}${location.search}${location.hash}`;
+  const getRoute = () =>
+    options.route?.() ??
+    `${location.pathname}${location.search}${location.hash}`;
   const snapshot = () => {
-    nodes.clear(); const capabilities: Capability[]=[];
-    const root=options.root?options.root():document.body;
-    if(root) for(const el of root.querySelectorAll<HTMLElement>('a[href],button,input,textarea,select,[role="button"],[data-voice-content]')) {
-      if(!visible(el)) continue;
-      const label=name(el); if(!label) continue;
-      let id=el.getAttribute('data-voice-id') || el.id || ids.get(el);
-      if(!id){id=`ui-${++serial}`;ids.set(el,id);}
-      if(nodes.has(id)) continue;
-      const disabled=(el as HTMLButtonElement).disabled || el.getAttribute('aria-disabled')==='true';
-      let cap: Capability;
-      if(el instanceof HTMLAnchorElement) {
-        const url=new URL(el.href,location.href); if(url.origin!==location.origin || !['http:','https:'].includes(url.protocol)) continue;
-        cap={id,name:label,kind:'route',description:`Navigate to ${url.pathname}${url.search}${url.hash}`,disabled};
-      } else if(el instanceof HTMLSelectElement) cap={id,name:label,kind:'select',options:[...el.options].map(o=>o.value),value:options.includeValues===false?undefined:el.value,disabled};
-      else if(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) {
-        if(el instanceof HTMLInputElement && ['submit','button','reset','file','image','checkbox','radio'].includes(el.type)) continue;
-        if((el as HTMLInputElement).readOnly) continue;
-        cap={id,name:label,kind:'field',value:options.includeValues===false?undefined:el.value,disabled};
-      } else if(el.hasAttribute('data-voice-content')) cap={id,name:label,kind:'content',value:safeText(el).slice(0,1000)};
-      else cap={id,name:label,kind:'button',consequential:true,disabled};
-      nodes.set(id,el);capabilities.push(cap);
-      if(capabilities.length>=120) break;
-    }
-    for(const route of options.routes??[]) if(!capabilities.some(c=>c.id===route.id)) capabilities.push({id:route.id,name:route.name,kind:'route',description:route.description??`Navigate to ${route.path}`});
-    for(const action of options.actions??[]) {
-      let inputSchema: Record<string,unknown>={}; try {inputSchema=z.toJSONSchema(action.input) as Record<string,unknown>;} catch { /* Runtime validation remains authoritative for non-JSON schemas. */ }
-      capabilities.push({id:action.id,name:action.name,kind:'action',description:action.description,inputSchema,consequential:action.consequential!==false,disabled:action.available?!action.available():false});
-    }
-    const route=getRoute();
-    return {route,capabilities,revision:JSON.stringify({route,capabilities})};
-  };
-  return { snapshot, async execute(step: Step,signal) {
-    signal.throwIfAborted(); snapshot();
-    const action=options.actions?.find(a=>a.id===step.target);
-    if(step.operation==='action') {
-      if(!action || action.available && !action.available()) throw new Error('Action is no longer available.');
-      const args=action.input.parse(step.args); signal.throwIfAborted(); return action.execute(args,signal);
-    }
-    const el=nodes.get(step.target);
-    if(step.operation==='navigate') {
-      const route=options.routes?.find(r=>r.id===step.target);
-      const path=route?.path || (el instanceof HTMLAnchorElement?`${el.pathname}${el.search}${el.hash}`:undefined);
-      if(!path) throw new Error('Navigation target is unavailable.');
-      const url=new URL(path,location.href); if(url.origin!==location.origin) throw new Error('Cross-origin navigation is not supported.');
-      if(options.navigate) await options.navigate(path,signal); else {
-        if(url.pathname!==location.pathname || url.search!==location.search) throw new Error('Register your host router to navigate between screens.');
-        location.hash=url.hash;
+    nodes.clear();
+    const capabilities: Capability[] = [];
+    const root = options.root ? options.root() : document.body;
+    if (root)
+      for (const el of root.querySelectorAll<HTMLElement>(
+        'a[href],button,input,textarea,select,[role="button"],[data-voice-content]',
+      )) {
+        if (!visible(el)) continue;
+        const label = name(el);
+        if (!label) continue;
+        let id = el.getAttribute("data-voice-id") || el.id || ids.get(el);
+        if (!id) {
+          id = `ui-${++serial}`;
+          ids.set(el, id);
+        }
+        if (nodes.has(id)) continue;
+        const disabled =
+          (el as HTMLButtonElement).disabled ||
+          el.getAttribute("aria-disabled") === "true";
+        let cap: Capability;
+        if (el instanceof HTMLAnchorElement) {
+          const url = new URL(el.href, location.href);
+          if (
+            url.origin !== location.origin ||
+            !["http:", "https:"].includes(url.protocol)
+          )
+            continue;
+          cap = {
+            id,
+            name: label,
+            kind: "route",
+            description: `Navigate to ${url.pathname}${url.search}${url.hash}`,
+            disabled,
+          };
+        } else if (el instanceof HTMLSelectElement)
+          cap = {
+            id,
+            name: label,
+            kind: "select",
+            options: [...el.options].map((o) => o.value),
+            value: options.includeValues === false ? undefined : el.value,
+            disabled,
+          };
+        else if (
+          el instanceof HTMLInputElement ||
+          el instanceof HTMLTextAreaElement
+        ) {
+          if (
+            el instanceof HTMLInputElement &&
+            [
+              "submit",
+              "button",
+              "reset",
+              "file",
+              "image",
+              "checkbox",
+              "radio",
+            ].includes(el.type)
+          )
+            continue;
+          if ((el as HTMLInputElement).readOnly) continue;
+          cap = {
+            id,
+            name: label,
+            kind: "field",
+            value: options.includeValues === false ? undefined : el.value,
+            disabled,
+          };
+        } else if (el.hasAttribute("data-voice-content"))
+          cap = {
+            id,
+            name: label,
+            kind: "content",
+            value: safeText(el).slice(0, 1000),
+          };
+        else
+          cap = {
+            id,
+            name: label,
+            kind: "button",
+            consequential: true,
+            disabled,
+          };
+        nodes.set(id, el);
+        capabilities.push(cap);
+        if (capabilities.length >= 120) break;
       }
-      return {verified:getRoute()===path,evidence:`Navigation to ${path}${getRoute()===path?' completed.':' was requested; router completion was not observed.'}`};
+    for (const route of options.routes ?? [])
+      if (!capabilities.some((c) => c.id === route.id))
+        capabilities.push({
+          id: route.id,
+          name: route.name,
+          kind: "route",
+          description: route.description ?? `Navigate to ${route.path}`,
+        });
+    for (const action of options.actions ?? []) {
+      let inputSchema: Record<string, unknown> = {};
+      try {
+        inputSchema = z.toJSONSchema(action.input) as Record<string, unknown>;
+      } catch {
+        /* Runtime validation remains authoritative for non-JSON schemas. */
+      }
+      capabilities.push({
+        id: action.id,
+        name: action.name,
+        kind: "action",
+        description: action.description,
+        inputSchema,
+        consequential: action.consequential !== false,
+        disabled: action.available ? !action.available() : false,
+      });
     }
-    if(!el || !visible(el) || (el as HTMLButtonElement).disabled) throw new Error('Control is no longer available.');
-    if(step.operation==='read') { const value=(el as HTMLInputElement).value??safeText(el); return {verified:true,evidence:`${name(el)}: ${value}`.slice(0,1200),data:value}; }
-    if(step.operation==='fill' || step.operation==='select') {
-      const value=step.args.value;
-      if(typeof value!=='string') throw new Error('Provide a text value for this control.');
-      if(el instanceof HTMLSelectElement && ![...el.options].some(o=>o.value===value)) throw new Error('Choose an available option.');
-      const prototype=el instanceof HTMLTextAreaElement?HTMLTextAreaElement.prototype:el instanceof HTMLSelectElement?HTMLSelectElement.prototype:HTMLInputElement.prototype;
-      Object.getOwnPropertyDescriptor(prototype,'value')?.set?.call(el,value);
-      el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));
-      const verified=(el as HTMLInputElement).value===value;
-      return {verified,evidence:verified?`${name(el)} updated.`:'The value did not update.'};
-    }
-    el.click();
-    return {verified:false,evidence:`Activated ${name(el)}. Register an action with a completion result to verify saved changes.`};
-  }};
+    const route = getRoute();
+    return {
+      route,
+      capabilities,
+      revision: JSON.stringify({ route, capabilities }),
+    };
+  };
+  return {
+    snapshot,
+    async execute(step: Step, signal) {
+      signal.throwIfAborted();
+      snapshot();
+      const action = options.actions?.find((a) => a.id === step.target);
+      if (step.operation === "action") {
+        if (!action || (action.available && !action.available()))
+          throw new Error("Action is no longer available.");
+        const args = action.input.parse(step.args);
+        signal.throwIfAborted();
+        return action.execute(args, signal);
+      }
+      const el = nodes.get(step.target);
+      if (step.operation === "navigate") {
+        const route = options.routes?.find((r) => r.id === step.target);
+        const path =
+          route?.path ||
+          (el instanceof HTMLAnchorElement
+            ? `${el.pathname}${el.search}${el.hash}`
+            : undefined);
+        if (!path) throw new Error("Navigation target is unavailable.");
+        const url = new URL(path, location.href);
+        if (url.origin !== location.origin)
+          throw new Error("Cross-origin navigation is not supported.");
+        if (options.navigate) await options.navigate(path, signal);
+        else {
+          if (
+            url.pathname !== location.pathname ||
+            url.search !== location.search
+          )
+            throw new Error(
+              "Register your host router to navigate between screens.",
+            );
+          location.hash = url.hash;
+        }
+        return {
+          verified: getRoute() === path,
+          evidence: `Navigation to ${path}${getRoute() === path ? " completed." : " was requested; router completion was not observed."}`,
+        };
+      }
+      if (!el || !visible(el) || (el as HTMLButtonElement).disabled)
+        throw new Error("Control is no longer available.");
+      if (step.operation === "read") {
+        const value = (el as HTMLInputElement).value ?? safeText(el);
+        return {
+          verified: true,
+          evidence: `${name(el)}: ${value}`.slice(0, 1200),
+          data: value,
+        };
+      }
+      if (step.operation === "fill" || step.operation === "select") {
+        const value = step.args.value;
+        if (typeof value !== "string")
+          throw new Error("Provide a text value for this control.");
+        if (
+          el instanceof HTMLSelectElement &&
+          ![...el.options].some((o) => o.value === value)
+        )
+          throw new Error("Choose an available option.");
+        const prototype =
+          el instanceof HTMLTextAreaElement
+            ? HTMLTextAreaElement.prototype
+            : el instanceof HTMLSelectElement
+              ? HTMLSelectElement.prototype
+              : HTMLInputElement.prototype;
+        Object.getOwnPropertyDescriptor(prototype, "value")?.set?.call(
+          el,
+          value,
+        );
+        el.dispatchEvent(new Event("input", { bubbles: true }));
+        el.dispatchEvent(new Event("change", { bubbles: true }));
+        const verified = (el as HTMLInputElement).value === value;
+        return {
+          verified,
+          evidence: verified
+            ? `${name(el)} updated.`
+            : "The value did not update.",
+        };
+      }
+      el.click();
+      return {
+        verified: false,
+        evidence: `Activated ${name(el)}. Register an action with a completion result to verify saved changes.`,
+      };
+    },
+  };
 }

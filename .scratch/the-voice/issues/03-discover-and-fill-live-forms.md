@@ -4,7 +4,7 @@
 
 **Blocked by:** 02
 
-**Status:** ready-for-agent
+**Status:** implemented — see docs/verification/results.md for checks and environment-dependent limits
 
-- [ ] Visible standard controls are discovered with stable targets and accessible names.
-- [ ] Voice fills fields through native events and reports completion evidence.
+- [x] Visible standard controls are discovered with stable targets and accessible names.
+- [x] Voice fills fields through native events and reports completion evidence.

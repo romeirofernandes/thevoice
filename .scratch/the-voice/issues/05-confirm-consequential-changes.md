@@ -4,7 +4,7 @@
 
 **Blocked by:** 03, 04
 
-**Status:** ready-for-agent
+**Status:** implemented — see docs/verification/results.md for checks and environment-dependent limits
 
-- [ ] Bulk or consequential plans display specific targets and require approval.
-- [ ] Changed arguments or target state invalidate approval.
+- [x] Bulk or consequential plans display specific targets and require approval.
+- [x] Changed arguments or target state invalidate approval.

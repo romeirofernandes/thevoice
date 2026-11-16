@@ -4,7 +4,7 @@
 
 **Blocked by:** 03, 04
 
-**Status:** ready-for-agent
+**Status:** implemented — see docs/verification/results.md for checks and environment-dependent limits
 
-- [ ] Source discovery produces a route/action map without uploading source.
-- [ ] Refresh preserves overrides and removes stale generated capabilities.
+- [x] Source discovery produces a route/action map without uploading source.
+- [x] Refresh preserves overrides and removes stale generated capabilities.

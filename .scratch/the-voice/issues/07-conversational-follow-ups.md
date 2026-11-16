@@ -4,7 +4,7 @@
 
 **Blocked by:** 06
 
-**Status:** ready-for-agent
+**Status:** implemented — see docs/verification/results.md for checks and environment-dependent limits
 
-- [ ] Clarifications and prior entities remain available within the session.
-- [ ] Follow-ups do not duplicate already completed effects.
+- [x] Clarifications and prior entities remain available within the session.
+- [x] Follow-ups do not duplicate already completed effects.

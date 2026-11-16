@@ -4,7 +4,7 @@
 
 **Blocked by:** 14
 
-**Status:** ready-for-agent
+**Status:** implemented — see docs/verification/results.md for checks and environment-dependent limits
 
-- [ ] MIT packages build with typed exports and installation/deployment documentation.
-- [ ] Landing page, docs and live playground demonstrate real public SDK behavior.
+- [x] MIT packages build with typed exports and installation/deployment documentation.
+- [x] Landing page, docs and live playground demonstrate real public SDK behavior.

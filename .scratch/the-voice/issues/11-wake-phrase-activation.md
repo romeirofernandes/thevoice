@@ -4,7 +4,7 @@
 
 **Blocked by:** 10
 
-**Status:** ready-for-agent
+**Status:** implemented — see docs/verification/results.md for checks and environment-dependent limits
 
-- [ ] A non-Picovoice local detector activates a request only after matching its configured phrase.
-- [ ] Model loading, resource cleanup and unsupported states are explicit.
+- [x] A non-Picovoice local detector activates a request only after matching its configured phrase.
+- [x] Model loading, resource cleanup and unsupported states are explicit.

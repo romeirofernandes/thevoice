@@ -4,7 +4,7 @@
 
 **Blocked by:** 09, 10, 11, 12, 13
 
-**Status:** ready-for-agent
+**Status:** implemented — see docs/verification/results.md for checks and environment-dependent limits
 
-- [ ] Integration tests cover Chromium, Firefox and WebKit workflows and keyboard access.
-- [ ] Real microphone and credential-dependent verification gaps are accurately recorded.
+- [x] Integration tests cover Chromium, Firefox and WebKit workflows and keyboard access.
+- [x] Real microphone and credential-dependent verification gaps are accurately recorded.

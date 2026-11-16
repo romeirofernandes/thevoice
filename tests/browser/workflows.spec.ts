@@ -1,41 +1,175 @@
-import {test,expect} from '@playwright/test';
-test('landing themes, links, and responsive layout remain usable',async({page})=>{
- await page.goto('/');await expect(page.getByRole('heading',{level:1})).toContainText('a voice for');
- const initial=await page.locator('html').getAttribute('data-theme');await page.getByRole('button',{name:/Switch to .* theme/}).click();await expect(page.locator('html')).toHaveAttribute('data-theme',initial==='dark'?'light':'dark');
- await page.reload();await expect(page.locator('html')).toHaveAttribute('data-theme',initial==='dark'?'light':'dark');
- await page.setViewportSize({width:390,height:844});await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
- await page.getByRole('button',{name:'Open navigation'}).click();await expect(page.getByRole('navigation',{name:'Main navigation'})).toBeVisible();
+import { test, expect } from "@playwright/test";
+test("landing themes, links, and responsive layout remain usable", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "a voice for",
+  );
+  const initial = await page.locator("html").getAttribute("data-theme");
+  await page.getByRole("button", { name: /Switch to .* theme/ }).click();
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-theme",
+    initial === "dark" ? "light" : "dark",
+  );
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-theme",
+    initial === "dark" ? "light" : "dark",
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect
+    .poll(() =>
+      page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    )
+    .toBe(true);
+  await page.getByRole("button", { name: "Open navigation" }).click();
+  await expect(
+    page.getByRole("navigation", { name: "Main navigation" }),
+  ).toBeVisible();
 });
-test('typed requests filter live host state and fill onboarding',async({page})=>{
- await page.goto('/playground');await page.getByRole('button',{name:/show me the overdue tasks/}).click();await expect(page.getByRole('status').first()).toContainText('completed');await expect(page.locator('.task-table-row')).toHaveCount(3);
- await page.getByRole('button',{name:/I’m Alex/}).click();await expect(page.getByLabel('Your name',{exact:true})).toHaveValue('Alex');await expect(page.getByLabel('Team size')).toHaveValue('5');await expect(page.getByLabel('Your role')).toHaveValue('Designer');
+test("typed requests filter live host state and fill onboarding", async ({
+  page,
+}) => {
+  await page.goto("/playground");
+  await page.getByRole("button", { name: /show me the overdue tasks/ }).click();
+  await expect(page.getByRole("status").first()).toContainText("completed");
+  await expect(page.locator(".task-table-row")).toHaveCount(3);
+  await page.getByRole("button", { name: /I’m Alex/ }).click();
+  await expect(page.getByLabel("Your name", { exact: true })).toHaveValue(
+    "Alex",
+  );
+  await expect(page.getByLabel("Team size")).toHaveValue("5");
+  await expect(page.getByLabel("Your role")).toHaveValue("Designer");
 });
-test('multi-step actions require approval and change real state',async({page})=>{
- await page.goto('/playground');await page.getByRole('button',{name:/create a project called Launch/}).click();await expect(page.getByRole('button',{name:'Approve plan'})).toBeVisible();await expect(page.locator('.project-list')).toHaveCount(0);await page.getByRole('button',{name:'Approve plan'}).click();await expect(page.locator('.project-item')).toHaveCount(2);await expect(page.locator('.people-row')).toContainText('Sarah');await expect(page.locator('.tv-results')).toContainText('Added task Plan the launch.');
+test("multi-step actions require approval and change real state", async ({
+  page,
+}) => {
+  await page.goto("/playground");
+  await page
+    .getByRole("button", { name: /create a project called Launch/ })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Approve plan" }),
+  ).toBeVisible();
+  await expect(page.locator(".project-list")).toHaveCount(0);
+  await page.getByRole("button", { name: "Approve plan" }).click();
+  await expect(page.locator(".project-item")).toHaveCount(2);
+  await expect(page.locator(".people-row")).toContainText("Sarah");
+  await expect(page.locator(".tv-results")).toContainText(
+    "Added task Plan the launch.",
+  );
 });
-test('clarification retains context and cancel does not execute',async({page})=>{
- await page.goto('/playground');await page.getByLabel('Your request',{exact:true}).fill('assign it');await page.getByRole('button',{name:'Send request'}).click();await expect(page.getByRole('status').first()).toContainText('Sarah or Alex');await page.getByLabel('Your request',{exact:true}).fill('Sarah');await page.getByRole('button',{name:'Send request'}).click();await expect(page.getByRole('button',{name:'Approve plan'})).toBeVisible();await page.getByRole('button',{name:'Cancel',exact:true}).click();await expect(page.locator('.task-table-row').first()).toContainText('Alex');
+test("clarification retains context and cancel does not execute", async ({
+  page,
+}) => {
+  await page.goto("/playground");
+  await page.getByLabel("Your request", { exact: true }).fill("assign it");
+  await page.getByRole("button", { name: "Send request" }).click();
+  await expect(page.getByRole("status").first()).toContainText("Sarah or Alex");
+  await page.getByLabel("Your request", { exact: true }).fill("Sarah");
+  await page.getByRole("button", { name: "Send request" }).click();
+  await expect(
+    page.getByRole("button", { name: "Approve plan" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(page.locator(".task-table-row").first()).toContainText("Alex");
 });
-test('documentation keyboard navigation and code controls work',async({page,browserName})=>{
- await page.goto('/docs');await expect(page.getByRole('heading',{level:1})).toContainText('built in your app');await page.keyboard.press('Tab');if(browserName==='webkit'&&!await page.getByRole('link',{name:'Skip to content'}).evaluate(el=>el===document.activeElement))await page.keyboard.press('Alt+Tab');await expect(page.getByRole('link',{name:'Skip to content'})).toBeFocused();await page.getByRole('link',{name:'privacy & persistence',exact:true}).click();await expect(page.locator('#privacy')).toBeInViewport();await expect(page.locator('#privacy')).toContainText('data-voice-private');
+test("documentation keyboard navigation and code controls work", async ({
+  page,
+  browserName,
+}) => {
+  await page.goto("/docs");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "built in your app",
+  );
+  await page.keyboard.press("Tab");
+  if (
+    browserName === "webkit" &&
+    !(await page
+      .getByRole("link", { name: "Skip to content" })
+      .evaluate((el) => el === document.activeElement))
+  )
+    await page.keyboard.press("Alt+Tab");
+  await expect(
+    page.getByRole("link", { name: "Skip to content" }),
+  ).toBeFocused();
+  await page
+    .getByRole("link", { name: "privacy & persistence", exact: true })
+    .click();
+  await expect(page.locator("#privacy")).toBeInViewport();
+  await expect(page.locator("#privacy")).toContainText("data-voice-private");
 });
-test('microphone recording reaches transcription and executes the resulting request',async({page,context,browserName})=>{
- test.skip(browserName!=='chromium','Chromium supplies a fake microphone; real audio checks are documented separately.');
- await context.grantPermissions(['microphone']);
- await page.route('**/api/voice/transcribe',route=>route.fulfill({contentType:'application/json',body:JSON.stringify({text:'show me the overdue tasks'})}));
- await page.goto('/playground');await page.getByRole('button',{name:'Start voice input'}).click();
- await expect(page.getByRole('button',{name:'Finish recording'})).toBeVisible();
- await page.waitForFunction(()=>{const el=document.querySelector('.tv-level span');return el?.getAttribute('style')!=='transform: scaleX(0);';});
- await page.getByRole('button',{name:'Finish recording'}).click();
- await expect(page.locator('.task-table-row')).toHaveCount(3);await expect(page.locator('.tv-message')).toContainText('completed');
+test("microphone recording reaches transcription and executes the resulting request", async ({
+  page,
+  context,
+  browserName,
+}) => {
+  test.skip(
+    browserName !== "chromium",
+    "Chromium supplies a fake microphone; real audio checks are documented separately.",
+  );
+  await context.grantPermissions(["microphone"]);
+  await page.route("**/api/voice/transcribe", (route) =>
+    route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify({ text: "show me the overdue tasks" }),
+    }),
+  );
+  await page.goto("/playground");
+  await page.getByRole("button", { name: "Start voice input" }).click();
+  await expect(
+    page.getByRole("button", { name: "Finish recording" }),
+  ).toBeVisible();
+  await page.waitForFunction(() => {
+    const el = document.querySelector(".tv-level span");
+    return el?.getAttribute("style") !== "transform: scaleX(0);";
+  });
+  await page.getByRole("button", { name: "Finish recording" }).click();
+  await expect(page.locator(".task-table-row")).toHaveCount(3);
+  await expect(page.locator(".tv-message")).toContainText("completed");
 });
-test('all public pages fit narrow, tablet, and desktop viewports',async({page})=>{
- await page.emulateMedia({reducedMotion:'reduce'});
- for(const width of [320,768,1024,1440]){
-  await page.setViewportSize({width,height:900});
-  for(const path of ['/','/docs','/playground']){
-   await page.goto(path);await page.getByRole('heading',{level:1}).waitFor();
-   await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),{message:`${path} overflows at ${width}px`}).toBe(true);
+test("all public pages fit narrow, tablet, and desktop viewports", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const width of [320, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of ["/", "/docs", "/playground"]) {
+      await page.goto(path);
+      await page.getByRole("heading", { level: 1 }).waitFor();
+      await expect
+        .poll(
+          () =>
+            page.evaluate(
+              () => document.documentElement.scrollWidth <= innerWidth,
+            ),
+          { message: `${path} overflows at ${width}px` },
+        )
+        .toBe(true);
+    }
   }
- }
+});
+test("keyboard focus reveals below-fold interactive content immediately", async ({
+  page,
+  browserName,
+}) => {
+  await page.goto("/");
+  await page.getByRole("heading", { level: 1 }).waitFor();
+  let found = false;
+  for (let i = 0; i < 22; i++) {
+    await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
+    found = await page.evaluate(
+      () => !!document.activeElement?.closest(".preview-tabs"),
+    );
+    if (found) break;
+  }
+  expect(found).toBe(true);
+  const target = page.locator(".preview-tabs button:focus");
+  await expect(target).toBeInViewport();
+  expect(
+    await target.evaluate(
+      (el) => getComputedStyle(el.closest(".reveal-content")!).opacity,
+    ),
+  ).toBe("1");
 });

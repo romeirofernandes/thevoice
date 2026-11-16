@@ -254,14 +254,20 @@ const Scene = ({ imageFront, imageBack, scrollYProgress }: SceneProps) => {
   const { size } = useThree();
   const invalidate = useThree((state) => state.invalidate);
 
-  useEffect(() => scrollYProgress.on("change", () => invalidate()), [invalidate, scrollYProgress]);
+  useEffect(
+    () => scrollYProgress.on("change", () => invalidate()),
+    [invalidate, scrollYProgress],
+  );
 
   const uniforms1 = useMemo(
     () => ({
       uTexture: { value: texture1 },
       uResolution: { value: new THREE.Vector2(size.width, size.height) },
       uImageResolution: {
-        value: new THREE.Vector2((texture1.image as any).width, (texture1.image as any).height),
+        value: new THREE.Vector2(
+          (texture1.image as any).width,
+          (texture1.image as any).height,
+        ),
       },
       uDissolve: { value: 0.0 },
       uCenter: { value: new THREE.Vector2(0.5, 0.5) },
@@ -270,7 +276,7 @@ const Scene = ({ imageFront, imageBack, scrollYProgress }: SceneProps) => {
       uEdgeIntensity: { value: 0.0 },
       uEdgeBrightness: { value: 1.0 },
     }),
-    [texture1, size]
+    [texture1, size],
   );
 
   const uniforms2 = useMemo(
@@ -278,7 +284,10 @@ const Scene = ({ imageFront, imageBack, scrollYProgress }: SceneProps) => {
       uTexture: { value: texture2 },
       uResolution: { value: new THREE.Vector2(size.width, size.height) },
       uImageResolution: {
-        value: new THREE.Vector2((texture2.image as any).width, (texture2.image as any).height),
+        value: new THREE.Vector2(
+          (texture2.image as any).width,
+          (texture2.image as any).height,
+        ),
       },
       uDissolve: { value: 0.0 },
       uCenter: { value: new THREE.Vector2(0.5, 0.5) },
@@ -288,7 +297,7 @@ const Scene = ({ imageFront, imageBack, scrollYProgress }: SceneProps) => {
       uDarkness: { value: 1.0 },
       uGrayscale: { value: 1.0 },
     }),
-    [texture2, size]
+    [texture2, size],
   );
 
   useFrame((state) => {
@@ -299,7 +308,7 @@ const Scene = ({ imageFront, imageBack, scrollYProgress }: SceneProps) => {
       material1Ref.current.uniforms.uTime.value = timeInSeconds;
       material1Ref.current.uniforms.uResolution.value.set(
         size.width,
-        size.height
+        size.height,
       );
 
       material1Ref.current.uniforms.uDissolve.value = progress;
@@ -313,14 +322,13 @@ const Scene = ({ imageFront, imageBack, scrollYProgress }: SceneProps) => {
       material2Ref.current.uniforms.uTime.value = timeInSeconds;
       material2Ref.current.uniforms.uResolution.value.set(
         size.width,
-        size.height
+        size.height,
       );
 
       const acceleratedProgress = Math.min(1.0, progress * 1.1);
       material2Ref.current.uniforms.uEdgeIntensity.value =
         0.6 * (1.0 - acceleratedProgress);
-      material2Ref.current.uniforms.uDarkness.value =
-        1.0 - acceleratedProgress;
+      material2Ref.current.uniforms.uDarkness.value = 1.0 - acceleratedProgress;
       material2Ref.current.uniforms.uGrayscale.value =
         1.0 - acceleratedProgress;
     }
@@ -371,7 +379,7 @@ export function ScrollDissolveReveal({
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start start", "end end"],
-    ...(scrollContainerRef && { container: scrollContainerRef })
+    ...(scrollContainerRef && { container: scrollContainerRef }),
   });
 
   return (
@@ -380,7 +388,11 @@ export function ScrollDissolveReveal({
       className={cn("relative h-[300vh] w-full", containerClassName)}
     >
       <div className={cn("sticky top-0 h-screen w-full", className)}>
-        <Canvas dpr={1} frameloop="demand" gl={{ antialias: false, alpha: false }}>
+        <Canvas
+          dpr={1}
+          frameloop="demand"
+          gl={{ antialias: false, alpha: false }}
+        >
           <OrthographicCamera
             makeDefault
             manual

@@ -1,1 +1,32 @@
-{"name":"@thevoice/web","version":"0.1.0","private":true,"type":"module","scripts":{"build":"vite build"},"dependencies":{"@hono/node-server":"^2.1.8","@hugeicons/core-free-icons":"^3.0.0","@hugeicons/react":"^1.0.0","@react-three/drei":"^10.7.0","@react-three/fiber":"^9.4.0","@tailwindcss/vite":"^4.1.0","@thevoice/core":"0.1.0","@thevoice/react":"0.1.0","@thevoice/server":"0.1.0","clsx":"^2.1.0","framer-motion":"^12.23.0","gsap":"^3.13.0","motion":"^12.23.0","react":"^19.2.0","react-dom":"^19.2.0","tailwind-merge":"^3.3.0","tailwindcss":"^4.1.0","three":"^0.181.0"},"devDependencies":{"@types/three":"^0.186.0"}}
+{
+  "name": "@thevoice/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.8",
+    "@hugeicons/core-free-icons": "^3.0.0",
+    "@hugeicons/react": "^1.0.0",
+    "@react-three/drei": "^10.7.0",
+    "@react-three/fiber": "^9.4.0",
+    "@tailwindcss/vite": "^4.1.0",
+    "@thevoice/core": "0.1.0",
+    "@thevoice/react": "0.1.0",
+    "@thevoice/server": "0.1.0",
+    "clsx": "^2.1.0",
+    "framer-motion": "^12.23.0",
+    "gsap": "^3.13.0",
+    "motion": "^12.23.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "tailwind-merge": "^3.3.0",
+    "tailwindcss": "^4.1.0",
+    "three": "^0.181.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.186.0"
+  }
+}

@@ -4,7 +4,7 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** implemented — see docs/verification/results.md for checks and environment-dependent limits
 
-- [ ] Push-to-talk transcribes English speech and executes a navigation request.
-- [ ] Microphone denial, silence, cancellation and provider errors offer useful recovery.
+- [x] Push-to-talk transcribes English speech and executes a navigation request.
+- [x] Microphone denial, silence, cancellation and provider errors offer useful recovery.

@@ -4,7 +4,7 @@
 
 **Blocked by:** 06
 
-**Status:** ready-for-agent
+**Status:** implemented — see docs/verification/results.md for checks and environment-dependent limits
 
-- [ ] Whisper server and Ollama process requests through independent provider interfaces.
-- [ ] Local-only settings never silently call cloud inference.
+- [x] Whisper server and Ollama process requests through independent provider interfaces.
+- [x] Local-only settings never silently call cloud inference.

@@ -4,7 +4,7 @@
 
 **Blocked by:** 07
 
-**Status:** ready-for-agent
+**Status:** implemented — see docs/verification/results.md for checks and environment-dependent limits
 
-- [ ] Hands-free sessions detect turns and speak results with accessible text feedback.
-- [ ] Stop, timeout, mute and speech-playback suppression work.
+- [x] Hands-free sessions detect turns and speak results with accessible text feedback.
+- [x] Stop, timeout, mute and speech-playback suppression work.
