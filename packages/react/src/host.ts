@@ -29,6 +29,76 @@ export interface BrowserHostOptions {
   exclude?: string;
   includeValues?: boolean;
 }
+async function animate(
+  duration: number,
+  signal: AbortSignal,
+  frame: (progress: number) => void,
+) {
+  signal.throwIfAborted();
+  if (
+    typeof matchMedia !== "function" ||
+    matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    frame(1);
+    return;
+  }
+  window.dispatchEvent(new Event("thevoice:motion-start"));
+  await new Promise<void>((resolve, reject) => {
+    let id = 0;
+    const start = performance.now();
+    const cancel = () => {
+      cancelAnimationFrame(id);
+      reject(signal.reason ?? new DOMException("Aborted", "AbortError"));
+    };
+    signal.addEventListener("abort", cancel, { once: true });
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - start) / duration);
+      frame(1 - Math.pow(1 - p, 3));
+      if (p < 1) id = requestAnimationFrame(tick);
+      else {
+        signal.removeEventListener("abort", cancel);
+        resolve();
+      }
+    };
+    id = requestAnimationFrame(tick);
+  });
+}
+let pointerPosition = { x: 24, y: 24 };
+async function indicateClick(el: HTMLElement, signal: AbortSignal) {
+  if (
+    typeof matchMedia !== "function" ||
+    matchMedia("(prefers-reduced-motion: reduce)").matches
+  )
+    return;
+  const box = el.getBoundingClientRect();
+  if (box.top < 0 || box.bottom > innerHeight) {
+    el.scrollIntoView({ block: "center", behavior: "smooth" });
+    await animate(450, signal, () => {});
+  }
+  const rect = el.getBoundingClientRect(),
+    from = { ...pointerPosition };
+  const pointer = document.createElement("div");
+  pointer.setAttribute("data-thevoice", "");
+  pointer.setAttribute("aria-hidden", "true");
+  pointer.textContent = "↖";
+  pointer.style.cssText =
+    "position:fixed;z-index:2147483647;pointer-events:none;color:#e6552c;font:32px system-ui;text-shadow:0 1px 3px #fff;left:0;top:0";
+  document.body.append(pointer);
+  try {
+    await animate(500, signal, (p) => {
+      pointerPosition = {
+        x: from.x + (rect.left + rect.width / 2 - from.x) * p,
+        y: from.y + (rect.top + rect.height / 2 - from.y) * p,
+      };
+      pointer.style.transform = `translate(${pointerPosition.x}px,${pointerPosition.y}px)`;
+    });
+    await animate(160, signal, (p) => {
+      pointer.style.opacity = String(1 - p * 0.3);
+    });
+  } finally {
+    pointer.remove();
+  }
+}
 export function browserHost(options: BrowserHostOptions = {}): HostAdapter {
   const ids = new WeakMap<Element, string>();
   let serial = 0;
@@ -318,8 +388,15 @@ export function browserHost(options: BrowserHostOptions = {}): HostAdapter {
                     before + (direction === "up" ? -amount : amount),
                   ),
                 );
-        if (page) window.scrollTo({ top, behavior: "instant" });
-        else viewport.scrollTo({ top, behavior: "instant" });
+        await animate(
+          Math.min(900, Math.max(350, Math.abs(top - before) * 0.35)),
+          signal,
+          (progress) => {
+            const position = before + (top - before) * progress;
+            if (page) window.scrollTo({ top: position, behavior: "instant" });
+            else viewport.scrollTo({ top: position, behavior: "instant" });
+          },
+        );
         const after = page ? window.scrollY : viewport.scrollTop;
         return {
           verified: Math.abs(after - top) < 2,
@@ -396,6 +473,10 @@ export function browserHost(options: BrowserHostOptions = {}): HostAdapter {
             : "The value did not update.",
         };
       }
+      await indicateClick(el, signal);
+      signal.throwIfAborted();
+      if (!el.isConnected || !visible(el) || (el as HTMLButtonElement).disabled)
+        throw new Error("Control is no longer available.");
       el.click();
       return {
         verified: false,

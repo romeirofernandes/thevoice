@@ -29,10 +29,12 @@ export function SmoothScroll() {
     setup();
     preference.addEventListener("change", setup);
     window.addEventListener("keydown", keyboard);
+    window.addEventListener("thevoice:motion-start", keyboard);
     return () => {
       lenis?.destroy();
       preference.removeEventListener("change", setup);
       window.removeEventListener("keydown", keyboard);
+      window.removeEventListener("thevoice:motion-start", keyboard);
     };
   }, []);
   return null;
