@@ -426,7 +426,9 @@ function HeroExperience() {
     return () => observer.disconnect();
   }, []);
   const front =
-    theme === "dark" ? "/art/creation.jpg" : "/art/creation-light-aligned.jpg";
+    theme === "dark"
+      ? "/art/hero-readable-dark.jpg"
+      : "/art/hero-readable-light.jpg";
   const back =
     theme === "dark"
       ? "/art/speech-clean-dark.jpg"
@@ -448,6 +450,9 @@ function HeroExperience() {
                 scrollTargetRef={track}
                 fromPageTop
                 preserveColor
+                frontCenter={
+                  theme === "dark" ? [0.4958, 0.4905] : [0.4972, 0.4882]
+                }
                 containerClassName="experience-dissolve"
                 className="experience-stage"
               />
@@ -482,6 +487,9 @@ function HeroExperience() {
             <br />
             Especially when a mouse can’t.
           </p>
+          <a className="text-link portrait-cta" href="/playground">
+            try it for yourself <Icon name="right" />
+          </a>
         </div>
       </section>
     </div>
@@ -501,9 +509,6 @@ function Framework() {
             Forms, dashboards, entire workflows. People say what they need. Your
             app does the work, on your terms.
           </p>
-          <a className="text-link" href="/playground">
-            try it for yourself <Icon name="right" />
-          </a>
         </Reveal>
         <Reveal className="framework-browser">
           <ProductPreview />

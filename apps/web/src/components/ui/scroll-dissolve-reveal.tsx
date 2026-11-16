@@ -21,6 +21,7 @@ const coverFragmentShader = `
   uniform vec2 uImageResolution;
   uniform float uDissolve;
   uniform vec2 uCenter;
+  uniform vec2 uImageCenter;
   uniform float uTime;
   uniform float uGrayscale;
   uniform float uEdgeIntensity;
@@ -97,8 +98,8 @@ const coverFragmentShader = `
     );
 
     vec2 uv = vec2(
-      vUv.x * ratio.x + (1.0 - ratio.x) * 0.5,
-      vUv.y * ratio.y + (1.0 - ratio.y) * 0.5
+      (vUv.x - 0.5) * ratio.x + uImageCenter.x,
+      (vUv.y - 0.5) * ratio.y + uImageCenter.y
     );
 
     vec4 texColor = texture2D(uTexture, uv);
@@ -137,7 +138,7 @@ const coverFragmentShader = `
     
     float dissolveMask = smoothstep(dissolveThreshold - 0.03, dissolveThreshold, normalizedDist);
     
-    vec3 edgeColor = vec3(1.0, 1.0, 1.0);
+    vec3 edgeColor = vec3(1.0, 0.30, 0.075);
     
     vec3 baseColor = mix(texColor.rgb, vec3(0.0), uGrayscale);
     vec3 finalColor = baseColor;
@@ -152,7 +153,7 @@ const coverFragmentShader = `
     float sparkle = hash(floor(vUv * uResolution / 4.0)) * edgeZone;
     
     float edgeBrightness = (1.0 - uDissolve) * uEdgeBrightness * (1.0 + uGrayscale * 2.0);
-    finalColor += vec3(sparkle * 3.0 * edgeBrightness);
+    finalColor += edgeColor * sparkle * 3.0 * edgeBrightness;
     
     float alpha = dissolveMask * texColor.a;
 
@@ -228,7 +229,7 @@ const coverFragmentShaderReverse = `
     edge = pow(edge, 0.7) * 2.0;
     edge = clamp(edge, 0.0, 1.0);
     
-    vec3 edgeColor = vec3(1.0, 1.0, 1.0);
+    vec3 edgeColor = vec3(1.0, 0.30, 0.075);
     
     vec3 darkBase = vec3(0.0);
     vec3 baseColor = mix(texColor.rgb, darkBase, uDarkness);
@@ -248,6 +249,7 @@ interface SceneProps {
   scrollYProgress: any;
   dissolveToBackground?: boolean;
   preserveColor?: boolean;
+  frontCenter?: [number, number];
 }
 
 const Scene = ({
@@ -256,6 +258,7 @@ const Scene = ({
   scrollYProgress,
   dissolveToBackground,
   preserveColor,
+  frontCenter,
 }: SceneProps) => {
   const [texture1, texture2] = useTexture([imageFront, imageBack]);
   const material1Ref = useRef<THREE.ShaderMaterial>(null);
@@ -271,6 +274,9 @@ const Scene = ({
   const uniforms1 = useMemo(
     () => ({
       uTexture: { value: texture1 },
+      uImageCenter: {
+        value: new THREE.Vector2(...(frontCenter ?? [0.5, 0.5])),
+      },
       uResolution: { value: new THREE.Vector2(size.width, size.height) },
       uImageResolution: {
         value: new THREE.Vector2(
@@ -285,7 +291,7 @@ const Scene = ({
       uEdgeIntensity: { value: 0.0 },
       uEdgeBrightness: { value: 1.0 },
     }),
-    [texture1, size],
+    [texture1, size, frontCenter],
   );
 
   const uniforms2 = useMemo(
@@ -388,6 +394,7 @@ export interface ScrollDissolveRevealProps {
   scrollTargetRef?: React.RefObject<HTMLElement | null>;
   fromPageTop?: boolean;
   preserveColor?: boolean;
+  frontCenter?: [number, number];
   dissolveToBackground?: boolean;
 }
 
@@ -401,6 +408,7 @@ export function ScrollDissolveReveal({
   dissolveToBackground = false,
   fromPageTop = false,
   preserveColor = false,
+  frontCenter,
 }: ScrollDissolveRevealProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const { scrollY } = useScroll();
@@ -445,6 +453,7 @@ export function ScrollDissolveReveal({
               imageBack={imageBack}
               scrollYProgress={fromPageTop ? pageProgress : scrollYProgress}
               preserveColor={preserveColor}
+              frontCenter={frontCenter}
               dissolveToBackground={dissolveToBackground}
             />
           </React.Suspense>
