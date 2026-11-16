@@ -29,6 +29,33 @@ export function sandboxPlan(request: PlanRequest) {
     if (cap) return add("navigate", cap.id);
   };
   let message = "";
+  if (find("page:current") && /\b(scroll|go to the top)\b/.test(text)) {
+    const direction = /top/.test(text)
+      ? "top"
+      : /bottom/.test(text)
+        ? "bottom"
+        : /up/.test(text)
+          ? "up"
+          : "down";
+    add("scroll", "page:current", { direction });
+    return planSchema.parse({ message: `Scroll ${direction}.`, steps });
+  }
+  if (find("page:current") && /^(find|search for)\s/.test(text)) {
+    add("find", "page:current", {
+      text: request.text.replace(/^(find|search for)\s+/i, "").trim(),
+    });
+    return planSchema.parse({
+      message: "Find visible text on this page.",
+      steps,
+    });
+  }
+  if (
+    /^(open|go to|show).*(docs|documentation)$/.test(text) &&
+    find("route:docs")
+  ) {
+    add("navigate", "route:docs");
+    return planSchema.parse({ message: "Open the documentation.", steps });
+  }
   if (/\b(create|make|new)\b.*\bproject\b/.test(text)) {
     const name = request.text
       .match(

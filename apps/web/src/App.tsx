@@ -22,6 +22,7 @@ import {
   Mic01Icon,
 } from "@hugeicons/core-free-icons";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { SiteVoice, useOpenVoice } from "./components/SiteVoice";
 import { SmoothScroll } from "./components/SmoothScroll";
 import { ThemeToggle } from "./components/ThemeToggle";
 import { MagneticButton } from "./components/motion/button/magnetic";
@@ -84,6 +85,7 @@ export function Brand() {
   );
 }
 function Header() {
+  const openVoice = useOpenVoice();
   const [open, setOpen] = useState(false);
   return (
     <header className="site-header">
@@ -104,9 +106,7 @@ function Header() {
       </nav>
       <div className="header-actions">
         <ThemeToggle />
-        <a className="nav-cta" href="/playground">
-          try the playground
-        </a>
+        <button className="nav-cta" data-thevoice="" onClick={openVoice}>Speak now</button>
         <button
           className="menu-button icon-button"
           aria-label={open ? "Close navigation" : "Open navigation"}
@@ -205,6 +205,7 @@ function Reveal({
   );
 }
 function Hero() {
+  const openVoice = useOpenVoice();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [enhanced, setEnhanced] = useState(false);
   useEffect(() => {
@@ -270,9 +271,9 @@ function Hero() {
             <MagneticButton
               strength={0.16}
               className="button button-accent"
-              onClick={() => location.assign("/playground")}
+              onClick={openVoice}
             >
-              try the playground
+              Speak now
             </MagneticButton>
             <a className="text-link" href="/docs">
               or, read the docs <Icon name="right" size={15} />
@@ -714,7 +715,7 @@ export default function App() {
   }, []);
   const route = location.pathname;
   return (
-    <>
+    <SiteVoice>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
@@ -737,6 +738,6 @@ export default function App() {
           )}
         </Suspense>
       </main>
-    </>
+    </SiteVoice>
   );
 }
