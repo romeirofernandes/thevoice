@@ -33,6 +33,7 @@
   transform-origin: bottom right;
 }
 .site-voice-header {
+  flex-shrink: 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -66,14 +67,10 @@
 }
 .site-voice-content {
   padding: 20px;
-  overflow: auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
   overscroll-behavior: contain;
-}
-.site-voice-intro {
-  font-size: 15px;
-  line-height: 1.5;
-  margin: 0 0 18px;
-  color: var(--muted);
 }
 .site-speech-input {
   padding: 14px;
@@ -82,9 +79,9 @@
   border-radius: 8px;
   position: relative;
 }
-.site-speech-input:focus-within {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
+.site-speech-input:has(textarea:focus-visible) {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink);
 }
 .site-speech-input textarea {
   width: 100%;
@@ -176,26 +173,56 @@
   color: var(--ink);
 }
 .caption-settings {
-  margin-top: 12px;
-  font-size: 13px;
+  margin-top: 14px;
   color: var(--muted);
 }
-.caption-settings summary {
-  cursor: pointer;
-  min-height: 32px;
-  padding-top: 8px;
-}
-.caption-settings label {
+.caption-settings > label {
   display: flex;
-  gap: 8px;
-  align-items: center;
-  margin: 10px 0;
-  line-height: 1.5;
+  align-items: flex-start;
+  width: 100%;
+  gap: 10px;
+  margin: 0;
+  line-height: 1.4;
 }
-.caption-settings p {
-  font-size: 12px;
-  line-height: 1.6;
-  margin-bottom: 12px;
+.caption-settings [role="checkbox"] {
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  flex: 0 0 22px;
+  border: 1px solid var(--muted);
+  border-radius: 5px;
+  background: var(--surface);
+  box-shadow: none;
+}
+.caption-settings [role="checkbox"][aria-checked="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.caption-settings [role="checkbox"] svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.caption-settings label > span {
+  min-width: 0;
+  gap: 4px;
+}
+.caption-settings label > span > span:first-child {
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 22px;
+}
+.caption-settings label > span > span:last-child {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.site-voice :is(button, [role="checkbox"]):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: none;
 }
 .site-voice-transcript {
   font-size: 15px;

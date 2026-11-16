@@ -100,15 +100,15 @@ export default function Docs() {
         <section id="start">
           <h2>start here.</h2>
           <p>
-            To try it right now, click Speak now in the navbar. A widget opens
+            To try it right now, click Speak now at the bottom-right. A widget opens
             in the bottom-right corner. Choose Scroll down and watch this page
             move, or use the microphone to say it yourself. Click the microphone
             again to finish your recording.
           </p>
           <p>
-            The workspace example at /playground demonstrates tasks and forms.
-            You do not need to leave this page to try scrolling, finding text,
-            or opening the docs.
+            Try scrolling, finding text, and opening pages from the widget.
+            Forms and business workflows use your own application’s controls
+            and registered actions.
           </p>
           <p>
             This repository is the source distribution. Build and run it locally
@@ -121,7 +121,7 @@ export default function Docs() {
             }
           </Code>
           <p>
-            Open <code>http://127.0.0.1:5173</code>. The playground works with
+            Open <code>http://127.0.0.1:5173</code>. The page widget works with
             suggested typed commands without credentials. For speech and
             open-ended interpretation, configure a provider on the backend.
           </p>
@@ -140,12 +140,11 @@ export default function Docs() {
           <p>
             Run <code>npm run dev</code> from the repository root. This starts
             the frontend on port 5173 and the Hono API on port 8787. Open the
-            playground on the frontend to test voice control; the API port does
-            not serve the playground interface.
+            home page to test voice control; the API port serves API requests.
           </p>
           <Code>
             {
-              "npm run dev\n# Frontend: http://127.0.0.1:5173/playground\n# Backend status: http://127.0.0.1:8787/api/config"
+              "npm run dev\n# Frontend: http://127.0.0.1:5173\n# Backend status: http://127.0.0.1:8787/api/config"
             }
           </Code>
           <p>
@@ -155,8 +154,8 @@ export default function Docs() {
             credentials belong in the backend environment.
           </p>
           <p>
-            Click Start speaking, say “show me the overdue tasks,” then click
-            Finish recording. You can also type “find integration guide” or
+            Click Speak now, say “scroll down,” then tap the microphone
+            again to finish. You can also type “find installation” or
             “scroll to the bottom.” The backend transcribes and plans; the
             browser SDK operates the host application.
           </p>
@@ -354,8 +353,8 @@ export default function Docs() {
           <p>
             The framework does not intentionally store raw audio or log
             transcripts. Provider retention is separate. A developer-owned
-            server is not automatically the end user’s device. The playground’s
-            anonymous session cookie only scopes the reference sandbox and must
+            server is not automatically the end user’s device. The site widget’s
+            anonymous session cookie only scopes the website demo and must
             not replace your production authentication.
           </p>
         </section>

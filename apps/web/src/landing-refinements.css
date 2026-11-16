@@ -703,8 +703,7 @@ h3,
 .hero-title,
 .framework-copy h2,
 .feature h3,
-.docs-intro h1,
-.playground-heading h1 {
+.docs-intro h1 {
   letter-spacing: -0.025em;
 }
 h1 em,
@@ -720,9 +719,9 @@ h2 em,
   outline: none !important;
   box-shadow: none !important;
 }
-.site-speech-input:focus-within {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
+.site-speech-input:has(textarea:focus-visible) {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink);
 }
 .site-voice-suggestions {
   display: flex;
@@ -743,24 +742,6 @@ h2 em,
 }
 .site-voice-suggestions > button svg {
   display: none;
-}
-.caption-settings [data-slot="collapsible-trigger"] {
-  padding: 10px 0;
-  border-radius: 6px;
-  font-size: 14px;
-}
-.caption-settings [role="checkbox"] {
-  border-color: var(--muted);
-  width: 22px;
-  height: 22px;
-}
-.caption-settings [role="checkbox"][aria-checked="true"] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--paper);
-}
-.caption-settings [data-slot="collapsible-content"] {
-  padding-top: 8px;
 }
 .hero-scroll {
   height: auto;
@@ -1020,7 +1001,7 @@ h2 em,
   z-index: -1;
   background: rgba(247, 245, 238, 0.55);
   border: 0;
-  border-bottom: 1px solid rgba(24, 20, 17, 0.1);
+  border-bottom: 0;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
   -webkit-backdrop-filter: blur(24px);
   backdrop-filter: blur(24px);
@@ -1028,7 +1009,6 @@ h2 em,
 }
 [data-theme="dark"] .site-header::before {
   background: rgba(0, 0, 0, 0.15);
-  border-bottom-color: rgba(255, 255, 255, 0.1);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
 }
 .site-header.is-landing:not(.is-scrolled)::before {
@@ -1094,10 +1074,29 @@ h2 em,
   border-radius: 6px;
 }
 .faq-item h3 button:focus-visible {
-  outline-offset: -2px;
+  outline: none;
+  box-shadow: inset 3px 0 0 var(--ink);
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
 }
 @media (forced-colors: active) {
   .faq-item h3 button:focus-visible {
-    outline-color: Highlight;
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
   }
+}
+
+.portrait-cta,
+.footer-wordmark {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  text-align: left;
+  padding: 0;
+}
+
+.footer-wordmark {
+  width: 100%;
+}
+.footer :focus-visible {
+  outline-color: currentColor;
 }

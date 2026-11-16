@@ -1,5 +1,5 @@
 import { planSchema, type PlanRequest, type Step } from "@thevoice/core";
-/** Deterministic examples for the public playground, explicitly labelled as a sandbox. */
+/** Deterministic examples for the public site, explicitly labelled as a sandbox. */
 export function sandboxPlan(request: PlanRequest) {
   const text = request.text.toLowerCase();
   const caps = request.snapshot.capabilities;

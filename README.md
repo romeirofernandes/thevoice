@@ -29,7 +29,7 @@ npm run dev
 
 open **http://127.0.0.1:5173**. this starts the frontend on **5173** and the Hono backend on **8787**. you do not need to start another server.
 
-1. click **Speak now** in the navbar. the widget opens in the bottom-right corner.
+1. click **Speak now** on the home page or at the bottom-right as you browse. the widget opens in the bottom-right corner.
 2. choose **Scroll down**, **Go to the top**, **Find installation**, or **Open the docs**. the suggestions change the actual page, and work without API keys.
 3. to use your microphone, configure a provider below. click the mic, say what you want, then click it again to finish. with a configured provider, Speak now also starts recording when it is ready.
 
@@ -37,7 +37,6 @@ open **http://127.0.0.1:5173**. this starts the frontend on **5173** and the Hon
 
 **live feedback:** the widget shows microphone activity, recording/transcription status, the final transcript, and what happened. optional **Live captions** previews your words while speaking where the browser supports SpeechRecognition. that preview may use your browser's online speech service. the final backend transcript is the one used for execution.
 
-want to try forms and workflows? open **http://127.0.0.1:5173/playground**. try “show me the overdue tasks” or “open onboarding and fill out my profile: i'm Alex, a designer in a team of five.” this is a separate little workspace with real local state.
 
 ## connect speech and an LLM
 
@@ -172,7 +171,7 @@ restart the client and ask your agent to use `get_integration_guide` or `search_
 | `@thevoice/server` | Hono endpoints, authentication hooks, Groq and local adapters |
 | `@thevoice/cli` | local source discovery and integration scaffolding |
 | `@thevoice/mcp` | docs, search, resources, and prompts for coding agents |
-| `apps/web` | the site, on-page voice demo, docs, and workspace example |
+| `apps/web` | the site, on-page voice demo, and docs |
 
 ## privacy and the practical bits
 
@@ -197,7 +196,7 @@ SITE_URL=https://your-domain.example npm run build
 SITE_URL=https://your-domain.example NODE_ENV=production npm run start
 ```
 
-`SITE_URL` supplies canonical links, the sitemap, and absolute social-preview URLs. the site includes an Open Graph/Twitter image, crawler-readable HTML, and a `noindex` workspace demo. regenerate the share card with `node scripts/generate-social-image.mjs` after installing Chromium.
+`SITE_URL` supplies canonical links, the sitemap, and absolute social-preview URLs. the site includes an Open Graph/Twitter image, crawler-readable HTML, and an on-page voice demo. regenerate the share card with `node scripts/generate-social-image.mjs` after installing Chromium.
 
 the reference serves both the built site and API on port 8787 in production. its anonymous demo session is only for the demo. use your actual host authentication for production actions. a [Cloudflare Workers example](examples/workers/index.ts) is included too. pushing this repo doesn't deploy either service or publish the packages.
 

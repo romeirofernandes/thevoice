@@ -5,7 +5,6 @@ it("renders crawler-readable pages, absolute sharing metadata and per-route inde
   const template = readFileSync("apps/web/index.html", "utf8");
   const home = renderSeoHtml(template, "/", "https://voice.test");
   const docs = renderSeoHtml(template, "/docs", "https://voice.test");
-  const demo = renderSeoHtml(template, "/playground", "https://voice.test");
   expect(home).toContain("<title>the voice</title>");
   expect(home).toContain("https://voice.test/og.png");
   expect(home).toContain('href="https://voice.test/"');
@@ -14,7 +13,8 @@ it("renders crawler-readable pages, absolute sharing metadata and per-route inde
   );
   expect(docs).toContain('href="https://voice.test/docs"');
   expect(docs).toContain("verifyHostSession");
-  expect(demo).toContain("noindex, follow");
+  expect(home).not.toContain('href="/playground"');
+  expect(docs).not.toContain('href="/playground"');
   expect(sitemap("https://voice.test")).not.toContain("playground");
   const json = home.match(
     /<script type="application\/ld\+json">([^<]+)<\/script>/,

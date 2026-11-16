@@ -13,12 +13,6 @@ import { VoiceProvider, browserHost, useVoice } from "@thevoice/react";
 import { httpPlanner } from "@thevoice/core";
 import { Icon } from "../App";
 import { Checkbox } from "./motion/checkbox";
-import {
-  Collapsible,
-  CollapsibleTrigger,
-  CollapsibleContent,
-  CollapsibleIndicator,
-} from "./motion/collapsible";
 import SpeakingWaveform from "./SpeakingWaveform";
 import "./site-voice.css";
 
@@ -221,10 +215,6 @@ function SiteVoiceRuntime({ children }: { children: ReactNode }) {
                 </button>
               </header>
               <div className="site-voice-content" data-lenis-prevent="">
-                <p className="site-voice-intro">
-                  Tell this page where to go. Scroll, find something, or open
-                  the docs.
-                </p>
                 <form
                   onSubmit={(event) => {
                     event.preventDefault();
@@ -258,7 +248,7 @@ function SiteVoiceRuntime({ children }: { children: ReactNode }) {
                           ? "Listening…"
                           : audioBusy
                             ? "Working on your speech…"
-                            : "Your words. This page."}
+                            : "Speak or type."}
                       </span>
                       <button
                         ref={mic}
@@ -287,8 +277,8 @@ function SiteVoiceRuntime({ children }: { children: ReactNode }) {
                     <p className="live-captions" aria-live="polite">
                       {preview.text ||
                         (captions && preview.available
-                          ? "Your words will appear here as you speak."
-                          : "Audio is recording. Your transcript appears when you finish.")}
+                          ? "Listening…"
+                          : "Recording. Tap the mic to finish.")}
                     </p>
                   )}
                   <button
@@ -305,20 +295,14 @@ function SiteVoiceRuntime({ children }: { children: ReactNode }) {
                   </button>
                 </form>
                 {preview.available && (
-                  <Collapsible className="caption-settings">
-                    <CollapsibleTrigger>
-                      Live captions
-                      <CollapsibleIndicator />
-                    </CollapsibleTrigger>
-                    <CollapsibleContent>
-                      <Checkbox
-                        checked={captions}
-                        onCheckedChange={setCaptions}
-                        label="Preview my words while speaking"
-                        description="Uses your browser’s speech service, which may process audio online. Final commands use your configured provider."
-                      />
-                    </CollapsibleContent>
-                  </Collapsible>
+                  <div className="caption-settings">
+                    <Checkbox
+                      checked={captions}
+                      onCheckedChange={setCaptions}
+                      label="Live captions"
+                      description="Browser preview; audio may go online."
+                    />
+                  </div>
                 )}
                 {lastRequest && (
                   <p className="site-voice-transcript">
@@ -337,10 +321,10 @@ function SiteVoiceRuntime({ children }: { children: ReactNode }) {
                       : provider === "loading"
                         ? "Connecting to voice controls…"
                         : provider === "sandbox"
-                          ? "Try a suggestion below. Microphone input needs a configured provider."
+                          ? "Try a suggestion. Add a provider for speech."
                           : provider === "unavailable"
                             ? "The voice backend is unavailable. Start npm run dev and try again."
-                            : "Press the microphone, speak, then press it again to finish.")}
+                            : "Tap the mic to start or finish.")}
                 </p>
                 {voice.state.status === "approval" && (
                   <div className="site-voice-approval">
@@ -380,9 +364,7 @@ function SiteVoiceRuntime({ children }: { children: ReactNode }) {
                     "Go to the top",
                     location.pathname.startsWith("/docs")
                       ? "Find privacy"
-                      : location.pathname.startsWith("/playground")
-                        ? "Find integration guide"
-                        : "Find installation",
+                      : "Find installation",
                     "Open the docs",
                   ].map((text) => (
                     <button
@@ -418,11 +400,7 @@ export function SiteVoice({ children }: { children: ReactNode }) {
         routes: [
           { id: "route:home", name: "Home", path: "/" },
           { id: "route:docs", name: "Documentation", path: "/docs" },
-          {
-            id: "route:playground",
-            name: "Playground workspace",
-            path: "/playground",
-          },
+
         ],
       }),
     }),

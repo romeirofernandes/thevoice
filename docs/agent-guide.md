@@ -4,7 +4,7 @@ The Voice is an MIT-licensed TypeScript voice-control framework for React, Vite,
 
 ## start and try it
 
-Requires Node 22+. Run `npm install` and `npm run dev` from the repository root. Frontend: http://127.0.0.1:5173. Hono API: http://127.0.0.1:8787. Click Speak now on the home page to open the bottom-right widget. Try Scroll down, Go to the top, Find installation, or Open the docs. The /playground route is a separate tasks/projects/onboarding integration.
+Requires Node 22+. Run `npm install` and `npm run dev` from the repository root. Frontend: http://127.0.0.1:5173. Hono API: http://127.0.0.1:8787. Click Speak now on the home page to open the bottom-right widget. Try Scroll down, Go to the top, Find installation, or Open the docs. Forms and business actions are integrated into the host app, rather than a separate demo page.
 
 Without keys the suggested typed commands use a deterministic sandbox. For microphone commands, copy .env.example to .env, set VOICE_PROVIDER=groq and GROQ_API_KEYS, then restart. Never place keys in VITE_ variables or client code. Local mode uses Whisper and Ollama endpoints. whisper.cpp needs FFmpeg and --convert for browser recording formats.
 

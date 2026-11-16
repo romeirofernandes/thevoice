@@ -18,14 +18,14 @@ function seoPlugin(configured?: string): Plugin {
     transformIndexHtml(html, context) {
       return renderSeoHtml(
         html,
-        ["/docs", "/playground"].includes(context.path) ? context.path : "/",
+        ["/docs"].includes(context.path) ? context.path : "/",
         origin,
       );
     },
     generateBundle(_, bundle) {
       const index = bundle["index.html"];
       if (index?.type !== "asset") return;
-      for (const path of ["/docs", "/playground"])
+      for (const path of ["/docs"])
         this.emitFile({
           type: "asset",
           fileName: `${path.slice(1)}/index.html`,
@@ -56,6 +56,11 @@ function seoPlugin(configured?: string): Plugin {
     configureServer(server) {
       server.middlewares.use((request, response, next) => {
         const path = request.url?.split("?")[0];
+        if (path === "/playground" || path === "/playground/") {
+          response.writeHead(302, { Location: "/" });
+          response.end();
+          return;
+        }
         const base = origin ?? `http://${request.headers.host}`;
         const body =
           path === "/llms-full.txt"

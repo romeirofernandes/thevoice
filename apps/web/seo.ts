@@ -42,9 +42,7 @@ export function renderSeoHtml(
   const description =
     route === "/docs"
       ? "Integrate the voice into React or Next.js. Set up Hono, Groq or local models, registered actions, privacy controls, and the coding-agent MCP."
-      : route === "/playground"
-        ? "Try the voice in a working workspace. Speak or type commands to navigate, filter tasks, fill forms, and run approved workflows."
-        : "Add voice control to your React app. Scroll, navigate, fill forms, and run workflows with an open-source framework you host and control.";
+      : "Add voice control to your React app. Scroll, navigate, fill forms, and run workflows with an open-source framework you host and control.";
   const url = origin ? origin + route : undefined;
   const image = origin ? origin + "/og.png" : "/og.png";
   const schema = {
@@ -74,7 +72,7 @@ export function renderSeoHtml(
   };
   const head = `<title>the voice</title>
 <meta name="description" content="${escape(description)}" />
-<meta name="robots" content="${route === "/playground" ? "noindex, follow" : "index, follow, max-image-preview:large"}" />
+<meta name="robots" content="index, follow, max-image-preview:large" />
 ${url ? `<link rel="canonical" href="${escape(url)}" /><meta property="og:url" content="${escape(url)}" />` : ""}
 <meta property="og:type" content="website" /><meta property="og:site_name" content="the voice" />
 <meta property="og:title" content="the voice" /><meta property="og:description" content="${escape(description)}" />
@@ -84,10 +82,8 @@ ${url ? `<link rel="canonical" href="${escape(url)}" /><meta property="og:url" c
   const body =
     route === "/docs"
       ? `<article>${guideHtml}</article>`
-      : route === "/playground"
-        ? `<h1>Try voice control in a working app</h1><p>Open the interactive workspace with JavaScript enabled to filter tasks, fill onboarding, or run an approved project workflow.</p><a href="/docs">Read the integration guide</a>`
-        : `<h1>the voice</h1><h2>a voice for every interface.</h2><p>${escape(description)}</p><p>Give people a way to use your app with their voice. Keep the whole thing in your own codebase.</p><h2>try it on this page</h2><p>Enable JavaScript and click Speak now. Try “scroll down”, “find installation”, or “open the docs”.</p><h2>built for your app</h2><p>Use your backend, your API keys, and your choice of Groq or local Whisper and Ollama. Discover standard controls and routes, register business actions, and confirm consequential changes.</p><h2>installation</h2><p>Requires Node 22 or newer. Clone the source repository, install dependencies, and run both the frontend and Hono API.</p><pre><code>git clone https://github.com/romeirofernandes/thevoice.git\ncd thevoice\nnpm install\nnpm run dev</code></pre><p>Open http://127.0.0.1:5173. Configure a transcription provider in your backend environment for microphone input. Suggested typed examples also work without API keys.</p>`;
-  const content = `<div class="static-page"><header><a href="/">the voice.</a><nav><a href="/docs">Documentation</a> · <a href="/playground">Workspace example</a> · <a href="https://github.com/romeirofernandes/thevoice">GitHub</a></nav></header><main>${body}</main></div>`;
+      : `<h1>the voice</h1><h2>a voice for every interface.</h2><p>${escape(description)}</p><p>Give people a way to use your app with their voice. Keep the whole thing in your own codebase.</p><h2>try it on this page</h2><p>Enable JavaScript and click Speak now. Try “scroll down”, “find installation”, or “open the docs”.</p><h2>built for your app</h2><p>Use your backend, your API keys, and your choice of Groq or local Whisper and Ollama. Discover standard controls and routes, register business actions, and confirm consequential changes.</p><h2>installation</h2><p>Requires Node 22 or newer. Clone the source repository, install dependencies, and run both the frontend and Hono API.</p><pre><code>git clone https://github.com/romeirofernandes/thevoice.git\ncd thevoice\nnpm install\nnpm run dev</code></pre><p>Open http://127.0.0.1:5173. Configure a transcription provider in your backend environment for microphone input. Suggested typed examples also work without API keys.</p>`;
+  const content = `<div class="static-page"><header><a href="/">the voice.</a><nav><a href="/docs">Documentation</a> · <a href="https://github.com/romeirofernandes/thevoice">GitHub</a></nav></header><main>${body}</main></div>`;
   return template
     .replace(
       /<!--seo-head:start-->[\s\S]*?<!--seo-head:end-->/,

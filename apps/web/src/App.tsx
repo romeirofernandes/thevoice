@@ -32,7 +32,6 @@ import { SiteVoice, useOpenVoice } from "./components/SiteVoice";
 import { SmoothScroll } from "./components/SmoothScroll";
 import { ThemeToggle } from "./components/ThemeToggle";
 import { MagneticButton } from "./components/motion/button/magnetic";
-const Playground = lazy(() => import("./Playground"));
 const Docs = lazy(() => import("./Docs"));
 const Dissolve = lazy(() =>
   import("./components/ui/scroll-dissolve-reveal").then((m) => ({
@@ -119,7 +118,7 @@ function Header() {
           documentation <span></span>
         </a>
         <a href={repo} target="_blank" rel="noreferrer">
-          GitHub <span></span>
+          github <span></span>
         </a>
       </nav>
       <div className="header-actions">
@@ -398,6 +397,7 @@ function ProductPreview() {
   );
 }
 function HeroExperience() {
+  const openVoice = useOpenVoice();
   const track = useRef<HTMLDivElement>(null);
   const { scrollY } = useScroll();
   const heroOpacity = useTransform(scrollY, (y) =>
@@ -487,9 +487,9 @@ function HeroExperience() {
             <br />
             Especially when a mouse can’t.
           </p>
-          <a className="text-link portrait-cta" href="/playground">
+          <button className="text-link portrait-cta" onClick={openVoice}>
             try it for yourself <Icon name="right" />
-          </a>
+          </button>
         </div>
       </section>
     </div>
@@ -746,6 +746,7 @@ function Faq() {
   );
 }
 function Footer() {
+  const openVoice = useOpenVoice();
   return (
     <footer className="footer section-pad">
       <div className="footer-top">
@@ -753,10 +754,10 @@ function Footer() {
           Get the source
         </a>
       </div>
-      <a className="footer-wordmark" href="/playground">
+      <button className="footer-wordmark" onClick={openVoice}>
         say <em>hello.</em>
         <span aria-hidden="true">↗</span>
-      </a>
+      </button>
       <div className="footer-bottom">
         <span>the voice © {new Date().getFullYear()}</span>
         <a href="/docs#privacy">Privacy</a>
@@ -817,9 +818,7 @@ export default function App() {
             </div>
           }
         >
-          {route.startsWith("/playground") ? (
-            <Playground />
-          ) : route.startsWith("/docs") ? (
+          {route.startsWith("/docs") ? (
             <Docs />
           ) : (
             <Landing />

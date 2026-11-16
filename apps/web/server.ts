@@ -96,14 +96,16 @@ app.route(
         .get("cookie")
         ?.match(/(?:^|;\s*)voice-demo=([^;]+)/)?.[1];
       return token && (sessions.get(token) ?? 0) > Date.now()
-        ? { userId: token, projectId: "playground" }
+        ? { userId: token, projectId: "website" }
         : null;
     },
   }),
 );
+app.get("/playground", (c) => c.redirect("/", 302));
+app.get("/playground/", (c) => c.redirect("/", 302));
 if (production) {
   const template = readFileSync("./apps/web/dist/index.html", "utf8");
-  for (const path of ["/", "/docs", "/playground"])
+  for (const path of ["/", "/docs"])
     app.get(path, (c) =>
       c.html(
         renderSeoHtml(
@@ -113,7 +115,7 @@ if (production) {
         ),
       ),
     );
-  for (const path of ["/docs/", "/playground/"])
+  for (const path of ["/docs/"])
     app.get(path, (c) => c.redirect(c.req.path.slice(0, -1), 308));
   app.use("*", serveStatic({ root: "./apps/web/dist" }));
   app.notFound((c) =>
