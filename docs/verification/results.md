@@ -129,3 +129,11 @@ After making the examples explicit (including a task title), live profile fillin
 - added cancellable eased scrolling and an on-page animated click indicator. this is a rendered pointer, not control of the operating-system cursor. targets are rechecked before activation and cancellation prevents a click.
 - guarded startup retries a failed application import once and displays a reload control on persistent failure rather than exposing the crawler fallback. a deliberately aborted module request recovered in all three browser engines.
 - typechecking, 32 unit tests and production builds passed. the full browser suite passed 44 cases with four synthetic-microphone skips; six additional focused browser cases passed for cancel-safe click motion and failed-module recovery. inspected the light hero and normal/reduced-motion transition screenshots.
+
+### continuous hero-to-portrait scene
+
+- replaced the independently composed light hero with a palette edit referenced from the original dark hero. generated a cleaner speaking-portrait background and a composition-matched light version.
+- consolidated hero and following section into one sticky background scene. progress is measured from page scroll y=0, so the hero dissolves into the portrait without duplicating or resetting its image below the fold. removed the bright sparkle rim in this color-preserving path, and faded hero copy out during the transition.
+- the portrait section now relates the imagery to speech accessibility: a microphone opening a door when a mouse cannot. the launcher visibility follows only the hero foreground, not the entire shared scene.
+- typechecking, 32 unit tests, and workspace builds passed. the full browser suite passed 50 tests with four microphone-fixture skips. focused checks cover early scroll response, one shared scene, sticky positioning, and switching to still images when reduced motion changes at runtime.
+- visually inspected initial, early, intermediate, and completed scroll states, plus the light hero. WebGL failure uses the selected theme's front image as its fallback.

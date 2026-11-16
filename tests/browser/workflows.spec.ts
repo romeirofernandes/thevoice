@@ -241,9 +241,9 @@ test("revised landing and voice input keep their intended layout and keyboard co
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/");
   await expect(page.locator(".contact-section")).toHaveCount(0);
-  await expect(page.locator(".intent-transition .intent-dissolve")).toHaveCount(
-    1,
-  );
+  await expect(
+    page.locator(".hero-experience .experience-dissolve"),
+  ).toHaveCount(1);
   const browser = await page.locator(".product-preview").boundingBox();
   const copy = await page.locator(".framework-copy").boundingBox();
   expect(browser!.x).toBeGreaterThan(copy!.x + copy!.width);
@@ -422,9 +422,9 @@ test("theme shortcut, hero launcher visibility and polished widget controls", as
   await page.goto("/");
   await expect(page.locator(".site-header .nav-cta")).toHaveCount(0);
   await expect(page.locator(".voice-launcher")).toHaveCount(0);
-  await expect(page.locator(".hero-art-light")).toHaveAttribute(
+  await expect(page.locator(".experience-fallback")).toHaveAttribute(
     "src",
-    "/art/creation-light.jpg",
+    "/art/creation-light-aligned.jpg",
   );
   const theme = await page.locator("html").getAttribute("data-theme");
   await page.keyboard.press("d");
@@ -495,4 +495,34 @@ test("startup recovers from a failed application module without exposing the pla
   );
   expect(attempts).toBeGreaterThan(1);
   await expect(page.locator(".static-page")).toHaveCount(0);
+});
+
+test("hero and speech section share one scene that responds to the first scroll", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await expect(page.locator(".experience-visual")).toHaveCount(1);
+  await expect(page.locator(".hero-experience .intent-transition")).toHaveCount(
+    1,
+  );
+  await page.evaluate(() => window.scrollTo({ top: 60, behavior: "instant" }));
+  await expect
+    .poll(() =>
+      page
+        .locator(".experience-hero")
+        .evaluate((el) => Number(getComputedStyle(el).opacity)),
+    )
+    .toBeLessThan(0.95);
+  await page.evaluate(() =>
+    window.scrollTo({ top: 1000, behavior: "instant" }),
+  );
+  await expect
+    .poll(async () =>
+      Math.abs((await page.locator(".experience-visual").boundingBox())!.y),
+    )
+    .toBeLessThan(2);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator(".experience-visual")).toHaveCount(0);
+  await expect(page.locator(".experience-static-image")).toHaveCount(2);
 });
