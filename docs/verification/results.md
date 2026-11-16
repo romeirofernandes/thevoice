@@ -89,3 +89,12 @@ the actionable checklist is in manual-checks.md. These limitations are also desc
 The microphone E2E check used a known spoken WAV fixture as Chromium's audio input; it was not a physical microphone accuracy test. The requested models were used without switching providers or models. A live profile check initially asked for clarification because the example supplied a statement rather than a command; the example was updated to request opening and filling onboarding explicitly.
 
 After making the examples explicit (including a task title), live profile filling and the approved three-step workflow both passed against the configured Groq/Qwen models. The completed workflow created Launch, added Sarah to the local workspace, and added the specified task. Required missing values still produce clarifications rather than invented inputs.
+
+### page controls and backend guide
+
+- added scroll and visible-text search to the validated plan contract and browser host. private and excluded content remains outside search.
+- verified navigation to a registered route without a rendered link, and page controls under the registered-action policy.
+- `npm run check`: typechecking, 30 unit tests, and all workspace builds passed.
+- `npm run test:browser`: 28 passed across Chromium, Firefox, and WebKit, with 2 intentional microphone-fixture skips.
+- a live request to the configured Groq backend returned the expected dependent find-then-scroll plan. browser execution is covered by the cross-browser fixture tests. a separate live browser smoke attempt stalled and was stopped, so it does not establish live end-to-end execution of these new commands.
+- documented the runnable Hono backend, development ports, request flow, and local testing steps. pushing source is separate from deploying it.

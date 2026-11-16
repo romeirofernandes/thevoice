@@ -8,6 +8,7 @@ import "prismjs/components/prism-tsx";
 import "prismjs/components/prism-bash";
 const sections = [
   ["start", "start here"],
+  ["backend", "backend & testing"],
   ["integration", "React integration"],
   ["actions", "registered actions"],
   ["providers", "AI providers"],
@@ -116,6 +117,38 @@ export default function Docs() {
             No account on The Voice is required. Provider accounts, model
             downloads, and inference costs belong to the providers you choose.
           </div>
+        </section>
+        <section id="backend">
+          <h2>backend & testing.</h2>
+          <p>
+            Run <code>npm run dev</code> from the repository root. This starts
+            the frontend on port 5173 and the Hono API on port 8787. Open the
+            playground on the frontend to test voice control; the API port does
+            not serve the playground interface.
+          </p>
+          <Code>
+            {
+              "npm run dev\n# Frontend: http://127.0.0.1:5173/playground\n# Backend status: http://127.0.0.1:8787/api/config"
+            }
+          </Code>
+          <p>
+            The runnable backend is in <code>apps/web/server.ts</code>. The
+            reusable backend package is <code>packages/server</code>. The
+            frontend proxies audio and planning requests to that API. Provider
+            credentials belong in the backend environment.
+          </p>
+          <p>
+            Click Start speaking, say “show me the overdue tasks,” then click
+            Finish recording. You can also type “find integration guide” or
+            “scroll to the bottom.” The backend transcribes and plans; the
+            browser SDK operates the host application.
+          </p>
+          <p>
+            Opening a page without a visible link works when its route is
+            present in the generated capability map or registered routes.
+            Regenerate the map when adding pages. Unknown server-only URLs and
+            custom controls need explicit integration.
+          </p>
         </section>
         <section id="integration">
           <h2>React integration.</h2>

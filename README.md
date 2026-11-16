@@ -69,3 +69,17 @@ wake-phrase mode uses an opt-in local Whisper recognizer with a first-use model 
 - [third-party notices](THIRD_PARTY_NOTICES.md)
 
 artwork is generated with Renaissance engraving and dither references. the landing combines that with the VengeanceUI scroll dissolve, beUI controls, and a theme transition adapted from Unified. the framework is the point - try it in an app and see where it needs better integration.
+
+## where the backend lives
+
+`apps/web/server.ts` is the runnable Hono backend for this repository. `packages/server` is the reusable backend package developers install in their own apps. `npm run dev` starts both the API at http://127.0.0.1:8787 and the frontend at http://127.0.0.1:5173. Vite proxies `/api` to Hono.
+
+open `/playground` on the frontend, click **start speaking**, say a command, and click **finish recording**. or type a request and send it. the local ignored `.env` selects the real provider. `/api/config` shows which provider is active without exposing credentials.
+
+- `POST /api/voice/transcribe` sends the recording to the selected transcription provider
+- `POST /api/voice/plan` converts the transcript and allowed app context into validated actions
+- the React SDK executes those actions inside the host app, using the user's existing permissions
+
+scrolling and visible-text search are built-in page operations. buttons, form controls, live links, generated route maps, and registered business actions provide other capabilities. an existing route does not need a visible menu link if it is included in the generated or explicit route map. arbitrary unlisted server routes and custom canvas interactions still need integration - the model cannot prove they exist by guessing.
+
+pushing the repository does not deploy either service. credentials remain local and must be configured separately in a deployment.
