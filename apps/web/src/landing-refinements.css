@@ -837,3 +837,9 @@ h2 em,
 .intent-stage {
   background: url("/art/intent-signal.jpg") center/cover;
 }
+#root :is(h1, h2, h3) {
+  letter-spacing: -0.025em;
+}
+#root :is(h1, h2, h3) em {
+  letter-spacing: 0;
+}
