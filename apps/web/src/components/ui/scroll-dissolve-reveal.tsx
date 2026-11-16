@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useMemo } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useTexture, OrthographicCamera } from "@react-three/drei";
 import * as THREE from "three";
-import { useScroll } from "framer-motion";
+import { useScroll, useTransform } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 const coverVertexShader = `
@@ -124,7 +124,7 @@ const coverFragmentShader = `
     float noisyDist = dist + totalNoise;
     
     float maxDist = length(vec2(aspect * 0.5, 0.5));
-    float normalizedDist = noisyDist / maxDist;
+    float normalizedDist = max(0.0, noisyDist / maxDist - 0.1);
     
     float dissolveThreshold = uDissolve * 1.5; 
     
@@ -246,6 +246,7 @@ interface SceneProps {
   imageBack: string;
   scrollYProgress: any;
   dissolveToBackground?: boolean;
+  preserveColor?: boolean;
 }
 
 const Scene = ({
@@ -253,6 +254,7 @@ const Scene = ({
   imageBack,
   scrollYProgress,
   dissolveToBackground,
+  preserveColor,
 }: SceneProps) => {
   const [texture1, texture2] = useTexture([imageFront, imageBack]);
   const material1Ref = useRef<THREE.ShaderMaterial>(null);
@@ -318,10 +320,15 @@ const Scene = ({
       );
 
       material1Ref.current.uniforms.uDissolve.value = progress;
-      const grayscaleProgress = Math.min(1.0, progress / 0.4);
+      const grayscaleProgress = preserveColor
+        ? 0
+        : Math.min(1.0, progress / 0.4);
       material1Ref.current.uniforms.uGrayscale.value = grayscaleProgress;
-      material1Ref.current.uniforms.uEdgeIntensity.value = progress * 0.5;
-      material1Ref.current.uniforms.uEdgeBrightness.value = 1.0 - progress;
+      material1Ref.current.uniforms.uEdgeIntensity.value =
+        progress * (preserveColor ? 0.12 : 0.5);
+      material1Ref.current.uniforms.uEdgeBrightness.value = preserveColor
+        ? 0
+        : 1.0 - progress;
     }
 
     if (material2Ref.current) {
@@ -332,11 +339,15 @@ const Scene = ({
       );
 
       const acceleratedProgress = Math.min(1.0, progress * 1.1);
-      material2Ref.current.uniforms.uEdgeIntensity.value =
-        0.6 * (1.0 - acceleratedProgress);
-      material2Ref.current.uniforms.uDarkness.value = 1.0 - acceleratedProgress;
-      material2Ref.current.uniforms.uGrayscale.value =
-        1.0 - acceleratedProgress;
+      material2Ref.current.uniforms.uEdgeIntensity.value = preserveColor
+        ? 0
+        : 0.6 * (1.0 - acceleratedProgress);
+      material2Ref.current.uniforms.uDarkness.value = preserveColor
+        ? 0
+        : 1.0 - acceleratedProgress;
+      material2Ref.current.uniforms.uGrayscale.value = preserveColor
+        ? 0
+        : 1.0 - acceleratedProgress;
     }
   });
 
@@ -375,6 +386,8 @@ export interface ScrollDissolveRevealProps {
   containerClassName?: string;
   scrollContainerRef?: React.RefObject<HTMLElement | null>;
   scrollTargetRef?: React.RefObject<HTMLElement | null>;
+  fromPageTop?: boolean;
+  preserveColor?: boolean;
   dissolveToBackground?: boolean;
 }
 
@@ -386,8 +399,18 @@ export function ScrollDissolveReveal({
   scrollContainerRef,
   scrollTargetRef,
   dissolveToBackground = false,
+  fromPageTop = false,
+  preserveColor = false,
 }: ScrollDissolveRevealProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const { scrollY } = useScroll();
+  const pageProgress = useTransform(scrollY, (y) => {
+    const target = scrollTargetRef?.current;
+    const distance = target
+      ? target.offsetTop + target.offsetHeight - innerHeight
+      : innerHeight;
+    return Math.max(0, Math.min(1, y / Math.max(1, distance)));
+  });
   const { scrollYProgress } = useScroll({
     target: scrollTargetRef ?? containerRef,
     offset: ["start start", "end end"],
@@ -420,7 +443,8 @@ export function ScrollDissolveReveal({
             <Scene
               imageFront={imageFront}
               imageBack={imageBack}
-              scrollYProgress={scrollYProgress}
+              scrollYProgress={fromPageTop ? pageProgress : scrollYProgress}
+              preserveColor={preserveColor}
               dissolveToBackground={dissolveToBackground}
             />
           </React.Suspense>

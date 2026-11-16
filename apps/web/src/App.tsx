@@ -21,7 +21,13 @@ import {
   CheckmarkCircle02Icon,
   Mic01Icon,
 } from "@hugeicons/core-free-icons";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "framer-motion";
 import { SiteVoice, useOpenVoice } from "./components/SiteVoice";
 import { SmoothScroll } from "./components/SmoothScroll";
 import { ThemeToggle } from "./components/ThemeToggle";
@@ -34,7 +40,7 @@ const Dissolve = lazy(() =>
   })),
 );
 class ArtBoundary extends Component<
-  { children: ReactNode },
+  { children: ReactNode; fallback?: string },
   { failed: boolean }
 > {
   state = { failed: false };
@@ -43,7 +49,11 @@ class ArtBoundary extends Component<
   }
   render() {
     return this.state.failed ? (
-      <img className="dissolve-fallback" src="/art/creation.jpg" alt="" />
+      <img
+        className="dissolve-fallback"
+        src={this.props.fallback ?? "/art/creation.jpg"}
+        alt=""
+      />
     ) : (
       this.props.children
     );
@@ -205,7 +215,6 @@ function Reveal({
 }
 function Hero() {
   const openVoice = useOpenVoice();
-  const scrollRef = useRef<HTMLDivElement>(null);
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
@@ -219,60 +228,42 @@ function Hero() {
     return () => context.revert();
   }, []);
   return (
-    <div className="hero-scroll" ref={scrollRef}>
-      <section className="hero" ref={ref} data-enter="">
-        <div className="hero-art" aria-hidden="true">
-          <picture>
-            <img
-              className="hero-art-dark"
-              src="/art/creation.jpg"
-              alt=""
-              fetchPriority="high"
-            />
-            <img
-              className="hero-art-light"
-              src="/art/creation-light.jpg"
-              alt=""
-              fetchPriority="high"
-            />
-          </picture>
-        </div>
-        <div className="hero-topline" data-hero-enter>
-          <span>
-            <i className="live-dot" /> open source. human first.
+    <section className="hero" ref={ref} data-enter="">
+      <div className="hero-topline" data-hero-enter>
+        <span>
+          <i className="live-dot" /> open source. human first.
+        </span>
+      </div>
+      <h1 className="hero-title" data-hero-enter>
+        a voice for
+        <br />
+        <span className="title-second">
+          every <em>interface.</em>
+          <span className="title-asterisk" aria-hidden="true">
+            ✳
           </span>
+        </span>
+      </h1>
+      <div className="hero-bottom" data-hero-enter>
+        <p>
+          Give people a way to use your app
+          <br /> with their voice. Keep the whole thing
+          <br className="desktop-break" /> in your own codebase.
+        </p>
+        <div className="hero-action-block">
+          <MagneticButton
+            strength={0.16}
+            className="button button-accent"
+            onClick={openVoice}
+          >
+            Speak now
+          </MagneticButton>
+          <a className="text-link" href="/docs">
+            or, read the docs <Icon name="right" size={15} />
+          </a>
         </div>
-        <h1 className="hero-title" data-hero-enter>
-          a voice for
-          <br />
-          <span className="title-second">
-            every <em>interface.</em>
-            <span className="title-asterisk" aria-hidden="true">
-              ✳
-            </span>
-          </span>
-        </h1>
-        <div className="hero-bottom" data-hero-enter>
-          <p>
-            Give people a way to use your app
-            <br /> with their voice. Keep the whole thing
-            <br className="desktop-break" /> in your own codebase.
-          </p>
-          <div className="hero-action-block">
-            <MagneticButton
-              strength={0.16}
-              className="button button-accent"
-              onClick={openVoice}
-            >
-              Speak now
-            </MagneticButton>
-            <a className="text-link" href="/docs">
-              or, read the docs <Icon name="right" size={15} />
-            </a>
-          </div>
-        </div>
-      </section>
-    </div>
+      </div>
+    </section>
   );
 }
 function ProductPreview() {
@@ -397,42 +388,94 @@ function ProductPreview() {
     </div>
   );
 }
-function IntentTransition() {
-  const reduced = useReducedMotion();
+function HeroExperience() {
+  const track = useRef<HTMLDivElement>(null);
+  const { scrollY } = useScroll();
+  const heroOpacity = useTransform(scrollY, (y) =>
+    Math.max(0, 1 - y / (innerHeight * 0.5)),
+  );
+  const [reduced, setReduced] = useState(
+    () => matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  useEffect(() => {
+    const preference = matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReduced(preference.matches);
+    preference.addEventListener("change", update);
+    return () => preference.removeEventListener("change", update);
+  }, []);
+  const [theme, setTheme] = useState(
+    document.documentElement.dataset.theme || "light",
+  );
+  useEffect(() => {
+    const observer = new MutationObserver(() =>
+      setTheme(document.documentElement.dataset.theme || "light"),
+    );
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+    return () => observer.disconnect();
+  }, []);
+  const front =
+    theme === "dark" ? "/art/creation.jpg" : "/art/creation-light-aligned.jpg";
+  const back =
+    theme === "dark"
+      ? "/art/speech-clean-dark.jpg"
+      : "/art/speech-clean-light.jpg";
   return (
-    <section
-      className="intent-transition"
-      aria-label="From spoken intent to action"
+    <div
+      className={`hero-scroll hero-experience ${reduced ? "is-static" : ""}`}
+      ref={track}
     >
-      {reduced ? (
-        <img className="intent-still" src="/art/intent-signal.jpg" alt="" />
-      ) : (
-        <ArtBoundary>
-          <Suspense
-            fallback={
-              <img
-                src="/art/intent-signal.jpg"
-                alt=""
-                className="dissolve-fallback"
+      {!reduced && (
+        <div className="experience-visual" aria-hidden="true">
+          <img className="experience-fallback" src={front} alt="" />
+          <ArtBoundary fallback={front}>
+            <Suspense fallback={null}>
+              <Dissolve
+                key={theme}
+                imageFront={front}
+                imageBack={back}
+                scrollTargetRef={track}
+                fromPageTop
+                preserveColor
+                containerClassName="experience-dissolve"
+                className="experience-stage"
               />
-            }
-          >
-            <Dissolve
-              imageFront="/art/creation-light.jpg"
-              imageBack="/art/intent-signal.jpg"
-              containerClassName="intent-dissolve"
-              className="intent-stage"
-            />
-          </Suspense>
-        </ArtBoundary>
+            </Suspense>
+          </ArtBoundary>
+        </div>
       )}
-      <div className="intent-caption">
-        <h2>
-          intent, <em>in motion.</em>
-        </h2>
-        <p>A few words. A way forward.</p>
-      </div>
-    </section>
+      <motion.div
+        className="experience-hero"
+        style={{ opacity: reduced ? 1 : heroOpacity }}
+      >
+        {reduced && (
+          <img className="experience-static-image" src={front} alt="" />
+        )}
+        <Hero />
+      </motion.div>
+      <section
+        className="intent-transition experience-next"
+        aria-label="Voice makes room for more people"
+      >
+        {reduced && (
+          <img className="experience-static-image" src={back} alt="" />
+        )}
+        <div className="experience-copy">
+          <h2>
+            less friction.
+            <br />
+            <em>more freedom.</em>
+          </h2>
+          <p>
+            A microphone should open a door.
+            <br />
+            Especially when a mouse can’t.
+          </p>
+        </div>
+      </section>
+    </div>
   );
 }
 function Framework() {
@@ -717,8 +760,7 @@ function Footer() {
 function Landing() {
   return (
     <>
-      <Hero />
-      <IntentTransition />
+      <HeroExperience />
       <Framework />
       <Ownership />
       <Install />

@@ -88,7 +88,9 @@ function SiteVoiceRuntime({ children }: { children: ReactNode }) {
   const [overHero, setOverHero] = useState(!!document.querySelector(".hero"));
   useEffect(() => {
     const check = () => {
-      const hero = document.querySelector(".hero-scroll");
+      const hero =
+        document.querySelector(".experience-hero") ??
+        document.querySelector(".hero-scroll");
       setOverHero(!!hero && hero.getBoundingClientRect().bottom > 100);
     };
     check();
