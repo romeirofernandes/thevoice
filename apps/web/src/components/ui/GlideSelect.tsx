@@ -342,6 +342,7 @@ const GlideSelect: React.FC<GlideSelectProps> = ({
       {phase !== "closed" ? (
         <div
           ref={menuRef}
+          data-lenis-prevent=""
           className="glide-select__menu"
           data-state="open"
           data-side={side}

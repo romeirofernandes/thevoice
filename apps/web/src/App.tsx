@@ -10,7 +10,6 @@ import {
 import gsap from "gsap";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
-  ArrowUpRight01Icon,
   ArrowRight01Icon,
   ArrowDown01Icon,
   GithubIcon,
@@ -21,6 +20,7 @@ import {
   Mic01Icon,
 } from "@hugeicons/core-free-icons";
 import { AsciiArt } from "./components/AsciiArt";
+import { SmoothScroll } from "./components/SmoothScroll";
 import { ThemeToggle } from "./components/ThemeToggle";
 import { MagneticButton } from "./components/motion/button/magnetic";
 const Playground = lazy(() => import("./Playground"));
@@ -40,7 +40,7 @@ class ArtBoundary extends Component<
   }
   render() {
     return this.state.failed ? (
-      <img className="dissolve-fallback" src="/art/speech.jpg" alt="" />
+      <img className="dissolve-fallback" src="/art/connection.jpg" alt="" />
     ) : (
       this.props.children
     );
@@ -55,7 +55,7 @@ export function Icon({
   size?: number;
 }) {
   const icons = {
-    arrow: ArrowUpRight01Icon,
+    arrow: ArrowRight01Icon,
     right: ArrowRight01Icon,
     down: ArrowDown01Icon,
     github: GithubIcon,
@@ -92,16 +92,16 @@ function Header() {
           the framework
         </a>
         <a href="/docs">
-          documentation <span>↗</span>
+          documentation <span></span>
         </a>
         <a href={repo} target="_blank" rel="noreferrer">
-          GitHub <span>↗</span>
+          GitHub <span></span>
         </a>
       </nav>
       <div className="header-actions">
         <ThemeToggle />
         <a className="nav-cta" href="/playground">
-          try the playground <Icon />
+          try the playground
         </a>
         <button
           className="menu-button icon-button"
@@ -157,9 +157,16 @@ function Reveal({
     const el = ref.current;
     if (!el || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
     const animation = gsap.fromTo(
-      el,
-      { y: 48, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.9, ease: "power3.out", paused: true },
+      Array.from(el.children).length > 1 ? Array.from(el.children) : el,
+      { y: 28, opacity: 0 },
+      {
+        y: 0,
+        opacity: 1,
+        duration: 0.75,
+        stagger: 0.1,
+        ease: "power3.out",
+        paused: true,
+      },
     );
     const observer = new IntersectionObserver(
       (entries) => {
@@ -204,7 +211,6 @@ function Hero() {
         <span>
           <i className="live-dot" /> open source. human first.
         </span>
-        <span className="mono">a framework for React / v0.1</span>
       </div>
       <h1 className="hero-title" data-hero-enter>
         a voice for
@@ -218,7 +224,6 @@ function Hero() {
       </h1>
       <div className="hero-fingertip" aria-hidden="true">
         <span className="fingertip-dot" />
-        <span className="fingertip-label mono">human → computer</span>
       </div>
       <div className="hero-bottom" data-hero-enter>
         <p>
@@ -232,18 +237,12 @@ function Hero() {
             className="button button-accent"
             onClick={() => location.assign("/playground")}
           >
-            try the playground <Icon />
+            try the playground
           </MagneticButton>
           <a className="text-link" href="/docs">
             or, read the docs <Icon name="right" size={15} />
           </a>
         </div>
-      </div>
-      <div className="hero-footer mono">
-        <span>built for humans. controlled by you.</span>
-        <a href="#how-it-works">
-          scroll to make contact <Icon name="down" size={14} />
-        </a>
       </div>
     </section>
   );
@@ -284,7 +283,7 @@ function ProductPreview() {
           <i />
         </span>
         <span className="mono">your-app.local</span>
-        <span className="preview-lock">↗</span>
+        <span className="preview-lock"></span>
       </div>
       <div className="preview-body">
         <aside className="preview-sidebar">
@@ -364,7 +363,6 @@ function ProductPreview() {
               : value === "fill"
                 ? "fill a form"
                 : "run a workflow"}
-            <Icon name="arrow" size={14} />
           </button>
         ))}
       </div>
@@ -375,8 +373,7 @@ function Framework() {
   return (
     <section className="framework section-pad" id="how-it-works">
       <div className="section-label mono">
-        <span>01 / the framework</span>
-        <span>less clicking. more doing.</span>
+        <span>The framework</span>
       </div>
       <Reveal className="section-heading-row">
         <h2>
@@ -401,7 +398,7 @@ function Framework() {
           <br />A voice interface that belongs in your app.
         </p>
         <a className="text-link" href="/playground">
-          try it for yourself <Icon />
+          try it for yourself
         </a>
       </div>
     </section>
@@ -428,14 +425,14 @@ function DissolveSection() {
   return (
     <section className="contact-section" ref={ref}>
       <div className="contact-heading">
-        <span className="mono">02 / a different kind of connection</span>
+        <span className="contact-eyebrow">From words to action</span>
         <button
           className="ascii-toggle mono"
           aria-pressed={ascii}
           onClick={() => setAscii(!ascii)}
         >
-          {ascii ? "view engraving" : "view ASCII art"}{" "}
-          <span aria-hidden="true">↗</span>
+          {ascii ? "view illustration" : "view ASCII art"}{" "}
+          <span aria-hidden="true"></span>
         </button>
         <h2>
           the distance between
@@ -457,7 +454,7 @@ function DissolveSection() {
             <ArtBoundary>
               <Dissolve
                 imageFront="/art/creation.jpg"
-                imageBack="/art/speech.jpg"
+                imageBack="/art/connection.jpg"
                 containerClassName="dissolve-container"
                 className="dissolve-stage"
               />
@@ -467,7 +464,7 @@ function DissolveSection() {
           <img className="dissolve-fallback" src="/art/creation.jpg" alt="" />
         )}
       </div>
-      {ascii ? <AsciiArt source="/art/speech.jpg" /> : null}
+      {ascii ? <AsciiArt source="/art/connection.jpg" /> : null}
       <div className="contact-copy">
         <span className="contact-plus">+</span>
         <p>
@@ -475,7 +472,6 @@ function DissolveSection() {
           <br />
           Especially when a mouse can’t.
         </p>
-        <span className="mono">accessibility is the reason.</span>
       </div>
     </section>
   );
@@ -544,7 +540,7 @@ function FeatureArt({ type }: { type: string }) {
         <span className="tiny-check">✓</span> move 3 tasks to next week
       </div>
       <span className="approval-button">
-        approve changes <span>↗</span>
+        approve changes <span></span>
       </span>
     </div>
   );
@@ -553,8 +549,7 @@ function Ownership() {
   return (
     <section className="ownership section-pad">
       <div className="section-label mono">
-        <span>03 / built to belong to you</span>
-        <span>MIT licensed</span>
+        <span>Built for your app</span>
       </div>
       <Reveal className="section-heading-row">
         <h2>
@@ -589,8 +584,7 @@ function Install() {
   return (
     <section className="install section-pad" id="installation">
       <div className="section-label mono">
-        <span>04 / make it yours</span>
-        <span>TypeScript, all the way down</span>
+        <span>Get started</span>
       </div>
       <Reveal className="install-layout">
         <div>
@@ -607,7 +601,7 @@ function Install() {
             with the headless API.
           </p>
           <a className="button button-ink" href="/docs">
-            read the integration guide <Icon />
+            read the integration guide
           </a>
         </div>
         <div className="code-window">
@@ -684,9 +678,9 @@ function Faq() {
   return (
     <section className="faq section-pad">
       <div className="section-label mono">
-        <span>05 / a few good questions</span>
+        <span>Questions</span>
       </div>
-      <div className="faq-layout">
+      <Reveal className="faq-layout">
         <Reveal>
           <h2>
             before you
@@ -705,7 +699,7 @@ function Faq() {
             </details>
           ))}
         </div>
-      </div>
+      </Reveal>
     </section>
   );
 }
@@ -713,24 +707,23 @@ function Footer() {
   return (
     <footer className="footer section-pad">
       <div className="footer-top">
-        <span className="mono">
-          a little less friction. a little more freedom.
-        </span>
         <a className="text-link" href={repo}>
-          get the source <Icon />
+          Get the source
         </a>
       </div>
       <a className="footer-wordmark" href="/playground">
         say <em>hello.</em>
-        <span aria-hidden="true">↗</span>
       </a>
-      <div className="footer-bottom mono">
+      <div className="footer-bottom">
         <span>the voice © {new Date().getFullYear()}</span>
-        <span>
-          made by <a href="https://github.com/romeirofernandes">romeiro</a>
+        <a href="/docs#privacy">Privacy</a>
+        <span className="crafted-by">
+          crafted by{" "}
+          <a href="https://romeiro.dev" target="_blank" rel="noreferrer">
+            romeiro’s
+          </a>{" "}
+          agents
         </span>
-        <a href="/docs#privacy">privacy by architecture ↗</a>
-        <a href="/docs#credits">art & code credits ↗</a>
       </div>
     </footer>
   );
@@ -769,6 +762,7 @@ export default function App() {
       <a className="skip-link" href="#main">
         Skip to content
       </a>
+      <SmoothScroll />
       <Header />
       <main id="main" tabIndex={-1}>
         <Suspense

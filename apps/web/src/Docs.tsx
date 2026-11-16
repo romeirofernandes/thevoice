@@ -27,7 +27,7 @@ function Code({ children }: { children: string }) {
     language,
   );
   return (
-    <div className="docs-code">
+    <div className="docs-code" data-lenis-prevent="">
       <pre>
         <code
           className={`language-${language}`}
