@@ -86,14 +86,7 @@ test("documentation keyboard navigation and code controls work", async ({
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "built in your app",
   );
-  await page.keyboard.press("Tab");
-  if (
-    browserName === "webkit" &&
-    !(await page
-      .getByRole("link", { name: "Skip to content" })
-      .evaluate((el) => el === document.activeElement))
-  )
-    await page.keyboard.press("Alt+Tab");
+  await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
   await expect(
     page.getByRole("link", { name: "Skip to content" }),
   ).toBeFocused();
@@ -288,4 +281,133 @@ test("revised landing and voice input keep their intended layout and keyboard co
     .boundingBox();
   expect(mic!.x).toBeGreaterThan(textarea!.x);
   expect(mic!.y).toBeGreaterThan(textarea!.y);
+});
+
+test("scrolling over code continues down the docs page", async ({ page }) => {
+  await page.goto("/docs");
+  const block = page.locator("#backend .docs-code pre").first();
+  await block.scrollIntoViewIfNeeded();
+  const rect = await block.boundingBox();
+  await page.mouse.move(rect!.x + rect!.width / 2, rect!.y + rect!.height / 2);
+  const before = await page.evaluate(() => window.scrollY);
+  await page.mouse.wheel(0, 400);
+  await expect
+    .poll(() => page.evaluate(() => window.scrollY))
+    .toBeGreaterThan(before + 100);
+});
+
+test("speak now opens an on-page widget and suggestions operate the page", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator(".nav-cta").click();
+  const widget = page.getByRole("dialog", {
+    name: "Control this page with your voice",
+  });
+  await expect(widget).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
+  await widget
+    .getByRole("button", { name: "Scroll down", exact: true })
+    .click();
+  await expect(widget.getByRole("status")).toContainText("completed");
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+  await widget
+    .getByRole("button", { name: "Go to the top", exact: true })
+    .click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(2);
+  await widget
+    .getByRole("button", { name: "Find installation", exact: true })
+    .click();
+  await expect(widget.locator(".site-voice-results")).toContainText(
+    "visible match",
+  );
+  await page.keyboard.press("Escape");
+  await expect(widget).toHaveCount(0);
+  await expect(page.locator(".nav-cta")).toBeFocused();
+});
+
+test("AI copy retains code and the Markdown reference is available", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (text: string) => {
+          (window as Window & { copiedPage?: string }).copiedPage = text;
+        },
+      },
+    }),
+  );
+  await page.goto("/docs");
+  await page
+    .getByRole("button", { name: "Copy page for AI", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Copied for your agent" }),
+  ).toBeVisible();
+  const copied = await page.evaluate(
+    () => (window as Window & { copiedPage?: string }).copiedPage,
+  );
+  expect(copied).toContain("Help me integrate The Voice");
+  expect(copied).toContain("```");
+  expect(copied).toContain("VoiceProvider");
+  expect(copied).toContain("mcpServers");
+  const response = await page.request.get("/llms-full.txt");
+  expect(response.status()).toBe(200);
+  expect(await response.text()).toContain("integration guide for agents");
+  expect(await page.title()).toBe("the voice");
+});
+
+test("site widget shows optional interim captions and executes the final recording", async ({
+  page,
+  context,
+  browserName,
+}) => {
+  test.skip(
+    browserName !== "chromium",
+    "Synthetic microphone uses Chromium; captions are feature-detected.",
+  );
+  await context.grantPermissions(["microphone"]);
+  await page.route("**/api/config", async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({
+      response,
+      json: { provider: "groq", transcription: true },
+    });
+  });
+  await page.route("**/api/voice/transcribe", (route) =>
+    route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify({ text: "scroll down" }),
+    }),
+  );
+  await page.addInitScript(() => {
+    class Captions {
+      onresult?: (value: unknown) => void;
+      start() {
+        setTimeout(
+          () => this.onresult?.({ results: [[{ transcript: "scroll down" }]] }),
+          50,
+        );
+      }
+      abort() {}
+    }
+    Object.assign(window, { SpeechRecognition: Captions });
+  });
+  await page.goto("/");
+  await page.locator(".nav-cta").click();
+  const widget = page.getByRole("dialog", {
+    name: "Control this page with your voice",
+  });
+  await widget.getByText("Live captions", { exact: true }).click();
+  await widget.getByLabel("Preview my words while speaking").check();
+  const finish = widget.getByRole("button", { name: "Finish page recording" });
+  if (!(await finish.count()))
+    await widget.getByRole("button", { name: "Start page recording" }).click();
+  await expect(widget.locator(".live-captions")).toContainText("scroll down");
+  await finish.click();
+  await expect(widget.getByRole("status")).toContainText("completed");
+  await expect(widget.locator(".site-voice-transcript")).toContainText(
+    "scroll down",
+  );
 });

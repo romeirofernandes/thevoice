@@ -109,3 +109,14 @@ After making the examples explicit (including a task title), live profile fillin
 - `npm run check` passed with 30 unit tests. all-browser checks passed with 31 tests and 2 intentional microphone-fixture skips. the final footer/layout checks also passed in all three browsers.
 - inspected desktop light/dark, the hero dissolve, open FAQ, recording waveform, footer, and mobile browser preview screenshots. these use a synthetic microphone, not a physical-device recognition test.
 - the optional design skill gate reports `GATE: OPEN 32 (rounds used up)`. its full open findings are recorded in ui-revision-gate.txt. these include existing template markup, section-height, heading/copy rules, and a theme-button-as-menu false positive. the gate is not a passing design certification.
+
+### on-page voice, agent support, and SEO
+
+- removed the code-block-wide Lenis prevention and enabled nested scrolling. synchronized Lenis with current document dimensions and native scroll position before wheel input, preventing jumps after dynamic content or programmatic navigation.
+- Speak now opens a bottom-right widget on the current page. suggestions exercise scrolling, text search, and navigation through the real validated host pipeline. the workspace example remains available separately.
+- the widget includes the Unified-style inset microphone and audio/ui waveform, final transcript, execution results, and optional browser interim captions. browser caption previews are explicitly opt-in because they may use a separate online recognition service.
+- page requests wait for backend configuration/session readiness. close and Escape stop capture, cancel the active request, and restore focus to the opener, including WebKit's pointer-focus behavior.
+- added Copy page for AI, Markdown references, and a local MCP package. verified tools, resources, and prompts through an in-memory MCP client, then performed a real stdio handshake/tool call against the built distribution. npm pack dry-run includes the bundled guide and executable.
+- `npm run check` passed: typechecking, 32 unit tests, and all workspace builds. final browser suite: 41 passed, 4 intentionally skipped because synthetic microphone tests target Chromium. optional caption recognition uses a fixture; physical microphone/browser-service accuracy is not established by this test.
+- added crawler-readable static content, route metadata, canonical URLs, robots/sitemap, correct 404s, and a 1200 × 630 sharing image. production HTTP checks passed. Lighthouse technical SEO: 100/100 for home and docs; details in seo-audit.json and ../seo.md.
+- rewrote the README in romeiro's voice with the project's origin, practical setup/integration instructions, architecture, MCP setup, and images.
