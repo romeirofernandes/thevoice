@@ -98,3 +98,14 @@ After making the examples explicit (including a task title), live profile fillin
 - `npm run test:browser`: 28 passed across Chromium, Firefox, and WebKit, with 2 intentional microphone-fixture skips.
 - a live request to the configured Groq backend returned the expected dependent find-then-scroll plan. browser execution is covered by the cross-browser fixture tests. a separate live browser smoke attempt stalled and was stopped, so it does not establish live end-to-end execution of these new commands.
 - documented the runnable Hono backend, development ports, request flow, and local testing steps. pushing source is separate from deploying it.
+
+### landing layout and Unified input revision
+
+- removed the standalone signal illustration and ASCII section. the VengeanceUI shader now dissolves the existing hand artwork into the page at the hero/framework boundary, with a static reduced-motion fallback.
+- moved the framework copy beside a browser preview with a 1.3 aspect ratio, stacking it on smaller screens.
+- restored the diagonal footer arrow and colored romeiro’s wavy underline orange.
+- animated FAQ height and opacity with keyboard-operable buttons, expanded states, named regions, and reduced-motion support.
+- aligned the playground to the navbar gutters. ported Unified’s textarea, inset microphone/stop button, and audio/ui waveform layout from VoiceFormBuilder and SpeakingWaveform, feeding the existing audio meter instead of opening a second microphone stream.
+- `npm run check` passed with 30 unit tests. all-browser checks passed with 31 tests and 2 intentional microphone-fixture skips. the final footer/layout checks also passed in all three browsers.
+- inspected desktop light/dark, the hero dissolve, open FAQ, recording waveform, footer, and mobile browser preview screenshots. these use a synthetic microphone, not a physical-device recognition test.
+- the optional design skill gate reports `GATE: OPEN 32 (rounds used up)`. its full open findings are recorded in ui-revision-gate.txt. these include existing template markup, section-height, heading/copy rules, and a theme-button-as-menu false positive. the gate is not a passing design certification.

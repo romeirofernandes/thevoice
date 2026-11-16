@@ -53,6 +53,9 @@ test("multi-step actions require approval and change real state", async ({
     page.getByRole("button", { name: "Approve plan" }),
   ).toBeVisible();
   await expect(page.locator(".project-list")).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Start voice input" }),
+  ).toBeEnabled();
   await page.getByRole("button", { name: "Approve plan" }).click();
   await expect(page.locator(".project-item")).toHaveCount(2);
   await expect(page.locator(".people-row")).toContainText("Sarah");
@@ -121,10 +124,13 @@ test("microphone recording reaches transcription and executes the resulting requ
   await expect(
     page.getByRole("button", { name: "Finish recording" }),
   ).toBeVisible();
-  await page.waitForFunction(() => {
-    const el = document.querySelector(".tv-level span");
-    return el?.getAttribute("style") !== "transform: scaleX(0);";
-  });
+  await expect(
+    page.getByRole("img", { name: "Microphone input" }),
+  ).toBeVisible();
+  await expect(page.locator(".speaking-waveform canvas")).toBeVisible();
+  await expect(
+    page.getByLabel("Your request", { exact: true }),
+  ).toHaveAttribute("readonly", "");
   await page.getByRole("button", { name: "Finish recording" }).click();
   await expect(page.locator(".task-table-row")).toHaveCount(3);
   await expect(page.locator(".tv-message")).toContainText("completed");
@@ -232,4 +238,54 @@ test("page scrolling and visible text search use public host controls", async ({
   await page.getByRole("button", { name: "Send request" }).click();
   await expect(page.locator(".tv-results")).toContainText("1 visible match");
   await expect(page.locator(".simple-status")).toContainText("2 completed");
+});
+
+test("revised landing and voice input keep their intended layout and keyboard controls", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/");
+  await expect(page.locator(".contact-section")).toHaveCount(0);
+  await expect(page.locator(".hero-scroll .hero-dissolve")).toHaveCount(1);
+  const browser = await page.locator(".product-preview").boundingBox();
+  const copy = await page.locator(".framework-copy").boundingBox();
+  expect(browser!.x).toBeGreaterThan(copy!.x + copy!.width);
+  expect(browser!.width / browser!.height).toBeLessThan(1.5);
+  await expect(page.locator(".footer-wordmark > span")).toHaveText("↗");
+  const author = page.getByRole("link", { name: "romeiro’s", exact: true });
+  const underline = await author.evaluate(
+    (el) => getComputedStyle(el).textDecorationColor,
+  );
+  expect(underline).toBe("rgb(230, 85, 44)");
+  const trigger = page.getByRole("button", {
+    name: "will this work with my existing app?",
+  });
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  await expect(
+    page.getByRole("region", { name: "will this work with my existing app?" }),
+  ).toContainText("built for React");
+  await page.keyboard.press("Enter");
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await expect(
+    page.getByRole("region", { name: "will this work with my existing app?" }),
+  ).toHaveCount(0);
+  await page.goto("/playground");
+  const heading = await page.locator(".playground-heading").boundingBox();
+  const brand = await page.locator(".brand").boundingBox();
+  const guide = await page.locator(".playground-heading > a").boundingBox();
+  const nav = await page.locator(".nav-cta").boundingBox();
+  expect(Math.abs(heading!.x - brand!.x)).toBeLessThan(1);
+  expect(Math.abs(guide!.x + guide!.width - nav!.x - nav!.width)).toBeLessThan(
+    1,
+  );
+  const textarea = await page
+    .getByLabel("Your request", { exact: true })
+    .boundingBox();
+  const mic = await page
+    .getByRole("button", { name: "Start voice input" })
+    .boundingBox();
+  expect(mic!.x).toBeGreaterThan(textarea!.x);
+  expect(mic!.y).toBeGreaterThan(textarea!.y);
 });

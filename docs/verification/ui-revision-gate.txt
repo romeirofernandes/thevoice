@@ -1,0 +1,101 @@
+gate: checking apps/web/dist/index.html (software); this takes a few minutes on a CPU Chrome
+gate: rounds used up; 32 FAIL open
+  FAIL pinned           main#main > div.hero-scroll > section.hero "open source. human first. a voice for ev"  [1440, 390]
+       held on screen for 0.8 screens of scroll (position: sticky) while the page moves on
+       fix: let the section scroll with the page
+  FAIL no-visual        section#how-it-works "your app. their words."  [1440, 390]
+       no picture, effect or mock in this section; a feature section needs a visual
+       fix: give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits
+  FAIL no-visual        section#installation "a few lines. a whole new way in."  [1440, 390]
+       no picture, effect or mock in this section; a feature section needs a visual
+       fix: give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits
+  FAIL text-only        main#main > section.faq.section-pad "before you say hello."  [1440, 390]
+       the closing section is only text: no picture, icon, mock or effect in it
+       fix: give the section a visual: a photograph that fits, the real icons, or a UI fragment on a ground
+  FAIL cta              main#main > section.faq.section-pad "before you say hello."  [1440, 390]
+       the last section before the footer ends with no button
+       fix: add the action: a button in the hero, one on every priced item, one in the closing section
+  FAIL copy-fact        main#main > div.hero-scroll > section.hero > h1.hero-title "a voice for every interface. ✳  [1440]
+       the first screen holds no number, price, date, place, platform or genre
+       fix: put one hard fact from the brief on the first screen: a number, a price, a date, the place, the platforms it runs on or a game's genre; take it from the brief or remove the claim
+  FAIL copy-headings    section#how-it-works > div.framework-layout > div.reveal-content.framework-copy > h2 "your  [1440]
+       "your app. their words." names no product, part, place or section (9 headings like it; at most one brand line per page) (and 8 more like it: "your codebase. your call", "a few lines. a whole new", "before you say hello."
+       fix: name the thing in every heading: the product, a part, the place or a section noun
+  FAIL top-stagger      section#how-it-works > div.framework-layout "The framework your app. their words. For"  [1440]
+       2 boxes side by side start at different heights (+105, +0px)
+       fix: align the tops of the boxes in the row (one floor, one ceiling)
+  FAIL focus-visible    main#main > footer.footer.section-pad > div.footer-top:nth-of-type(1) > a.text-link "Get t  [1440]
+       Tab stop 23, a "Get the source": its focus change is faint: 2.26:1 against the ground, 3:1 needed
+       fix: keep the kit's ring (system.css :focus-visible, 2px in --action, there at once); a control that hides itself shows on focus
+  FAIL focus-visible    main#main > footer.footer.section-pad > a.footer-wordmark "say hello."  [1440]
+       Tab stop 24, a "say hello.": its focus change is faint: 2.26:1 against the ground, 3:1 needed
+       fix: keep the kit's ring (system.css :focus-visible, 2px in --action, there at once); a control that hides itself shows on focus
+  FAIL focus-visible    main#main > footer.footer.section-pad > div.footer-bottom:nth-of-type(2) > a "Privacy"  [1440]
+       Tab stop 25, a "Privacy": its focus change is faint: 2.26:1 against the ground, 3:1 needed
+       fix: keep the kit's ring (system.css :focus-visible, 2px in --action, there at once); a control that hides itself shows on focus
+  FAIL focus-visible    footer.footer.section-pad > div.footer-bottom:nth-of-type(2) > span.crafted-by:nth-of-type  [1440]
+       Tab stop 26, a "romeiro’s": its focus change is faint: 2.26:1 against the ground, 3:1 needed
+       fix: keep the kit's ring (system.css :focus-visible, 2px in --action, there at once); a control that hides itself shows on focus
+  FAIL hero-enter       main#main > div.hero-scroll > section.hero  [1440]
+       the hero does not enter on load: no head line setting html.m-enter (motion.md, The hero's entrance)
+       fix: put data-enter on the hero <section> and keep the head line from starter.html that sets html.m-enter
+  FAIL moment-none      (the page)  [1440]
+       a software page (--type) deals no moment: every kind carries one, two on a long page (moments.md)
+       fix: deal one (moments.mjs pick --page software) and mount it in its own section
+  FAIL hero-screen      main#main > div.hero-scroll "open source. human first.a voice forever"  [1440]
+       the hero ends at 1620px on a 900px screen, 720px below the fold: it ends at the fold, 1px either way (SR-1)
+       fix: make the hero exactly one screen (height: 100svh, its content fitted inside), never taller or shorter
+  FAIL section-height   main#main > footer.footer.section-pad "Get the sourcesay hello.↗the voice © 202"  [1440]
+       the section is 560px tall (0.6 screens), 340px short of one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)
+       fix: set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit
+  FAIL section-height   section#installation "Get starteda few lines.a whole new way i"  [1440]
+       the section is 711px tall (0.8 screens), 190px short of one screen (900px): every section after the hero is one screen or two, 2px either way (and 2 more like it: "The frameworkyour app.th", "Built for your appyour c") (
+       fix: set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit
+  FAIL one-section      section#installation "Get starteda few lines.a whole new way i"  [1440]
+       the screen at scroll 3600px (stride 4) shows 393px of section 4 and the content of 2 sections, over 24px each beside section 5: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)
+       fix: make each section exactly one screen or two, so a screen shows one section and no neighbour peeks
+  FAIL one-section      main#main > section.ownership.section-pad > div.reveal-content.section-heading-row > h2 "y  [1440]
+       the screen at scroll 1800px (stride 2) shows 341px of section 3 and the heading of section 3 whole and the content of 2 sections, over 24px each beside section 2: a screen shows one section (another may peek 8px, 24px WA
+       fix: make each section exactly one screen or two, so a screen shows one section and no neighbour peeks
+  FAIL one-heading      main#main > section.ownership.section-pad > div.reveal-content.section-heading-row > h2 "y  [1440]
+       headings of two sections show whole on one screen at 3 of 86 scroll positions (3.5%; at scroll 1800, 3400, 4100px), here with "your app.their words.": at most 3% on a desktop (SR-5)
+       fix: make the sections one screen tall so their headings sit a screen apart and two never share one
+  FAIL container-edges  div#root "Skip to contentthe voice.the frameworkdo"  [1440]
+       a <div> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)
+       fix: build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing
+  FAIL container-edges  main#main > div.hero-scroll "open source. human first.a voice forever"  [1440]
+       the section needs exactly one in-flow child .wrap (it has 1 in-flow child, 0 .wrap) (SR-6)
+       fix: build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing
+  FAIL container-edges  section#how-it-works "The frameworkyour app.their words.Forms,"  [1440]
+       the section needs exactly one in-flow child .wrap (it has 1 in-flow child, 0 .wrap) (and 4 more like it: "Built for your appyour c", "Get starteda few lines.a", "Questionsbefore yousay h") (SR-6)
+       fix: build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing
+  FAIL container-edges  div.reveal-content.framework-browser > div.product-preview.app-frame > div.preview-top > s  [1440]
+       1 text block starts on a left line at x 945, 873px from the container's left: text starts on the container's left, or on one split line (x 622, 732, 842) (SR-6)
+       fix: start the text on the container's left, or on the one split line every split shares
+  FAIL container-edges  div.preview-body > div.preview-content > h3 > span.preview-count "03"  [1440]
+       1 text block starts on a left line at x 850, 778px from the container's left: text starts on the container's left, or on one split line (x 622, 732, 842) (SR-6)
+       fix: start the text on the container's left, or on the one split line every split shares
+  FAIL container-edges  div.preview-content > div.preview-rows > div:nth-of-type(1) > span:nth-of-type(2) "design   [1440]
+       3 text blocks start on a left line at x 717, 645px from the container's left: text starts on the container's left, or on one split line (x 622, 732, 842) (also "write the integration guide", "ship the first release") (an
+       fix: start the text on the container's left, or on the one split line every split shares
+  FAIL split-pair       section#how-it-works > div.framework-layout "The frameworkyour app.their words.Forms,"  [1440]
+       the two columns of the split start 105px apart at the top (centred on each other): a split's columns are top-aligned, 8px either way (SR-8)
+       fix: top-align both columns of the split (align-items: start)
+  FAIL split-pair       section#installation > div.reveal-content.install-layout "a few lines.a whole new way in.K  [1440]
+       the split's columns are off the page's one pair of lines: its right column starts at x 755, the first split's at 585; its right column starts at x 755, on none of the split lines 622 (k=5), 732 (k=6), 842 (k=7) (SR-8)
+       fix: start every split's right column on one shared line (wrap.left + k x (width + 24) / 12, k 5, 6 or 7; 6 on a place page) and end the left one 24px before it
+  FAIL heading-scale    section#how-it-works > div.framework-layout > div.reveal-content.framework-copy > h2 "your  [390]
+       an h2 at 52.8px, as large as the h1 (46.4px) or larger (and 2 more like it: "your codebase. your call", "a few lines. a whole new")
+       fix: size headings by level: the h1 largest, one size per level, each level below the one above
+  FAIL menu-toggle      div#root > header.site-header > div.header-actions > button.theme-toggle.icon-button:nth-o  [390]
+       the menu button ("Switch to light theme") has no aria-expanded: a screen reader cannot tell the menu is open or shut
+       fix: use the starter's button: <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">; system.js flips it
+  FAIL container        page  [1440, 390]
+       no .wrap
+       fix: put the content in one .wrap
+  FAIL copy-two-fragment copy x3: "your app. their words.", "your codebase. your c...", "a few lines. ...
+       two-fragment headings "X. Y.": 3, budget 1 (a tic, not a device)
+       fix: spend it once where it lands hardest; give the other headings a plain label, a claim or the thing they name (references/copy-tells.md)
+  28 WARN (not blocking), first: cut-text main#main > div.hero-scroll > section.he; no-visual main#main > section.ownership.section-pa; copy-headings section.ownership.section-pad > div.feat; copy-actions (the page); heading-scale main#main > section.ownership.section-pa
+Stop fixing: put these open FAILs and the waivers in your report, then finish.
+GATE: OPEN 32 (rounds used up)
