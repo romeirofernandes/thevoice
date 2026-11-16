@@ -40,7 +40,9 @@ test("typed requests filter live host state and fill onboarding", async ({
     "Alex",
   );
   await expect(page.getByLabel("Team size")).toHaveValue("5");
-  await expect(page.getByLabel("Your role")).toHaveValue("Designer");
+  await expect(
+    page.getByRole("combobox", { name: "Choose your role" }),
+  ).toContainText("Designer");
 });
 test("multi-step actions require approval and change real state", async ({
   page,
@@ -239,7 +241,9 @@ test("revised landing and voice input keep their intended layout and keyboard co
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/");
   await expect(page.locator(".contact-section")).toHaveCount(0);
-  await expect(page.locator(".hero-scroll .hero-dissolve")).toHaveCount(1);
+  await expect(page.locator(".intent-transition .intent-dissolve")).toHaveCount(
+    1,
+  );
   const browser = await page.locator(".product-preview").boundingBox();
   const copy = await page.locator(".framework-copy").boundingBox();
   expect(browser!.x).toBeGreaterThan(copy!.x + copy!.width);
@@ -268,7 +272,7 @@ test("revised landing and voice input keep their intended layout and keyboard co
   const heading = await page.locator(".playground-heading").boundingBox();
   const brand = await page.locator(".brand").boundingBox();
   const guide = await page.locator(".playground-heading > a").boundingBox();
-  const nav = await page.locator(".nav-cta").boundingBox();
+  const nav = await page.locator(".header-actions").boundingBox();
   expect(Math.abs(heading!.x - brand!.x)).toBeLessThan(1);
   expect(Math.abs(guide!.x + guide!.width - nav!.x - nav!.width)).toBeLessThan(
     1,
@@ -300,7 +304,7 @@ test("speak now opens an on-page widget and suggestions operate the page", async
   page,
 }) => {
   await page.goto("/");
-  await page.locator(".nav-cta").click();
+  await page.locator(".hero .button-accent").click();
   const widget = page.getByRole("dialog", {
     name: "Control this page with your voice",
   });
@@ -323,7 +327,7 @@ test("speak now opens an on-page widget and suggestions operate the page", async
   );
   await page.keyboard.press("Escape");
   await expect(widget).toHaveCount(0);
-  await expect(page.locator(".nav-cta")).toBeFocused();
+  await expect(page.locator(".hero .button-accent")).toBeFocused();
 });
 
 test("AI copy retains code and the Markdown reference is available", async ({
@@ -395,7 +399,7 @@ test("site widget shows optional interim captions and executes the final recordi
     Object.assign(window, { SpeechRecognition: Captions });
   });
   await page.goto("/");
-  await page.locator(".nav-cta").click();
+  await page.locator(".hero .button-accent").click();
   const widget = page.getByRole("dialog", {
     name: "Control this page with your voice",
   });
@@ -410,4 +414,85 @@ test("site widget shows optional interim captions and executes the final recordi
   await expect(widget.locator(".site-voice-transcript")).toContainText(
     "scroll down",
   );
+});
+
+test("theme shortcut, hero launcher visibility and polished widget controls", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.locator(".site-header .nav-cta")).toHaveCount(0);
+  await expect(page.locator(".voice-launcher")).toHaveCount(0);
+  await expect(page.locator(".hero-art-light")).toHaveAttribute(
+    "src",
+    "/art/creation-light.jpg",
+  );
+  const theme = await page.locator("html").getAttribute("data-theme");
+  await page.keyboard.press("d");
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-theme",
+    theme === "dark" ? "light" : "dark",
+  );
+  await page.locator(".hero .button-accent").click();
+  const widget = page.getByRole("dialog");
+  await widget.getByRole("textbox").focus();
+  await expect(widget.getByRole("textbox")).toHaveCSS("outline-style", "none");
+  await expect(
+    widget.locator(".site-voice-suggestions button").first(),
+  ).toHaveCSS("border-radius", "999px");
+});
+
+test("animated clicks respect cancellation before activating a real control", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const result = await page.evaluate(
+    async (path) => {
+      const { browserHost } = await import(path);
+      const target = document.createElement("button");
+      target.dataset.voiceId = "motion-target";
+      target.textContent = "Motion test";
+      target.style.cssText = "position:fixed;top:150px;left:150px";
+      document.body.append(target);
+      let clicks = 0;
+      target.onclick = () => clicks++;
+      const host = browserHost();
+      const abort = new AbortController();
+      const step = {
+        id: "click",
+        operation: "click",
+        target: "motion-target",
+        args: {},
+        dependsOn: [],
+      };
+      try {
+        const pending = host.execute(step, abort.signal).catch(() => {});
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        abort.abort();
+        await pending;
+        const canceled = clicks === 0;
+        await host.execute(step, new AbortController().signal);
+        return { canceled, clicks };
+      } finally {
+        target.remove();
+      }
+    },
+    "/@fs/" + process.cwd() + "/packages/react/src/host.ts",
+  );
+  expect(result).toEqual({ canceled: true, clicks: 1 });
+});
+
+test("startup recovers from a failed application module without exposing the plain fallback", async ({
+  page,
+}) => {
+  let attempts = 0;
+  await page.route("**/src/main.tsx", (route) =>
+    ++attempts === 1 ? route.abort() : route.continue(),
+  );
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "a voice for",
+    { timeout: 15000 },
+  );
+  expect(attempts).toBeGreaterThan(1);
+  await expect(page.locator(".static-page")).toHaveCount(0);
 });

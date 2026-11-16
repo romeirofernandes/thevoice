@@ -120,3 +120,12 @@ After making the examples explicit (including a task title), live profile fillin
 - `npm run check` passed: typechecking, 32 unit tests, and all workspace builds. final browser suite: 41 passed, 4 intentionally skipped because synthetic microphone tests target Chromium. optional caption recognition uses a fixture; physical microphone/browser-service accuracy is not established by this test.
 - added crawler-readable static content, route metadata, canonical URLs, robots/sitemap, correct 404s, and a 1200 × 630 sharing image. production HTTP checks passed. Lighthouse technical SEO: 100/100 for home and docs; details in seo-audit.json and ../seo.md.
 - rewrote the README in romeiro's voice with the project's origin, practical setup/integration instructions, architecture, MCP setup, and images.
+
+### warm artwork and guided action motion
+
+- generated separate warm-paper hero artwork and a hand-to-signal transition image. removed CSS inversion from the light hero, moved the two-texture dissolve into its own chapter before the framework section, and retained a static reduced-motion illustration.
+- removed the framework eyebrow, navbar Speak now button, and floating launcher while the hero remains visible. added the D theme shortcut, ignoring editable controls and modifier combinations.
+- replaced captions with beUI animated collapsible/checkbox components, used Glide Select for the profile role, changed suggestions to pills, and removed the nested textarea focus outline.
+- added cancellable eased scrolling and an on-page animated click indicator. this is a rendered pointer, not control of the operating-system cursor. targets are rechecked before activation and cancellation prevents a click.
+- guarded startup retries a failed application import once and displays a reload control on persistent failure rather than exposing the crawler fallback. a deliberately aborted module request recovered in all three browser engines.
+- typechecking, 32 unit tests and production builds passed. the full browser suite passed 44 cases with four synthetic-microphone skips; six additional focused browser cases passed for cancel-safe click motion and failed-module recovery. inspected the light hero and normal/reduced-motion transition screenshots.

@@ -32,7 +32,31 @@
       }
     </style>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <style>
+      html[data-app-loading] #root {
+        visibility: hidden;
+      }
+      html[data-app-loading]::after {
+        content: "opening the voice…";
+        position: fixed;
+        inset: 45% 0;
+        text-align: center;
+        font: 16px system-ui;
+        color: #686960;
+      }
+    </style>
+    <noscript
+      ><style>
+        html[data-app-loading] #root {
+          visibility: visible;
+        }
+        html[data-app-loading]::after {
+          display: none;
+        }
+      </style></noscript
+    >
     <script>
+      document.documentElement.setAttribute("data-app-loading", "");
       try {
         document.documentElement.dataset.theme =
           localStorage.getItem("thevoice-theme") ||
@@ -44,6 +68,6 @@
   </head>
   <body>
     <div id="root"><!--seo-content:start--><!--seo-content:end--></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <script type="module" src="/src/bootstrap.ts"></script>
   </body>
 </html>
