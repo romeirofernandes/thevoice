@@ -186,3 +186,36 @@ describe("public workflow contract", () => {
     expect(c.getState().history).toEqual([]);
   });
 });
+it("permits non-mutating page controls under the registered-action policy", async () => {
+  const host: HostAdapter = {
+    snapshot: () => ({
+      route: "/",
+      revision: "1",
+      capabilities: [
+        { id: "page:current", name: "Current page", kind: "page" },
+      ],
+    }),
+    execute: vi.fn(async () => ({
+      verified: true,
+      evidence: "Scrolled down.",
+    })),
+  };
+  const c = new VoiceController({
+    policy: "registered",
+    host,
+    planner: async () => ({
+      message: "Scroll down.",
+      steps: [
+        {
+          id: "1",
+          operation: "scroll",
+          target: "page:current",
+          args: { direction: "down" },
+          dependsOn: [],
+        },
+      ],
+    }),
+  });
+  await c.submit("scroll down");
+  expect(c.getState().results[0].status).toBe("completed");
+});

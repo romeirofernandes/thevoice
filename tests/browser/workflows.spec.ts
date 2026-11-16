@@ -198,3 +198,38 @@ test("requested select, code highlighting, and attribution are usable", async ({
     page.getByRole("link", { name: "romeiro’s", exact: true }),
   ).toHaveCSS("text-decoration-style", "wavy");
 });
+test("page scrolling and visible text search use public host controls", async ({
+  page,
+}) => {
+  await page.route("**/api/voice/plan", (route) =>
+    route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify({
+        message: "Find the guide and scroll down.",
+        steps: [
+          {
+            id: "find",
+            operation: "find",
+            target: "page:current",
+            args: { text: "integration guide" },
+            dependsOn: [],
+          },
+          {
+            id: "scroll",
+            operation: "scroll",
+            target: "page:current",
+            args: { direction: "bottom" },
+            dependsOn: ["find"],
+          },
+        ],
+      }),
+    }),
+  );
+  await page.goto("/playground");
+  await page
+    .getByLabel("Your request", { exact: true })
+    .fill("Find integration guide, then scroll to the bottom");
+  await page.getByRole("button", { name: "Send request" }).click();
+  await expect(page.locator(".tv-results")).toContainText("1 visible match");
+  await expect(page.locator(".simple-status")).toContainText("2 completed");
+});

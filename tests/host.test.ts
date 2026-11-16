@@ -13,8 +13,12 @@ it("excludes sensitive descendants even when a parent content region is discover
     '<div data-voice-content>Public <span data-voice-private>secret value</span></div><input aria-label="Password" type="password" value="secret"><input aria-label="Hidden" type="hidden" value="secret">';
   const snapshot = browserHost().snapshot();
   expect(JSON.stringify(snapshot)).not.toContain("secret");
-  expect(snapshot.capabilities).toHaveLength(1);
-  expect(snapshot.capabilities[0].value).toContain("Public");
+  expect(snapshot.capabilities.filter((c) => c.kind !== "page")).toHaveLength(
+    1,
+  );
+  expect(
+    snapshot.capabilities.find((c) => c.kind === "content")?.value,
+  ).toContain("Public");
 });
 it("fills a controlled field with native input events and verifies the current value", async () => {
   document.body.innerHTML = '<label>Name<input id="name"></label>';
@@ -22,7 +26,9 @@ it("fills a controlled field with native input events and verifies the current v
   const event = vi.fn();
   input.addEventListener("input", event);
   const host = browserHost();
-  expect(host.snapshot().capabilities[0].name).toBe("Name");
+  expect(
+    host.snapshot().capabilities.find((c) => c.kind === "field")?.name,
+  ).toBe("Name");
   const result = await host.execute(
     {
       id: "1",
@@ -76,4 +82,50 @@ it("does not expand a missing scoped root to the whole document", () => {
   document.body.innerHTML =
     '<input aria-label="Outside integration" value="private">';
   expect(browserHost({ root: () => null }).snapshot().capabilities).toEqual([]);
+});
+it("finds visible text without searching private regions", async () => {
+  document.body.innerHTML =
+    "<p>Launch planning</p><p data-voice-private>Private launch notes</p>";
+  const scroll = vi.fn();
+  HTMLElement.prototype.scrollIntoView = scroll;
+  const result = await browserHost().execute(
+    {
+      id: "1",
+      operation: "find",
+      target: "page:current",
+      args: { text: "launch" },
+      dependsOn: [],
+    },
+    new AbortController().signal,
+  );
+  expect(result.data).toEqual({ count: 1 });
+  expect(scroll).toHaveBeenCalled();
+  expect(window.getSelection()?.toString()).toBe("Launch");
+});
+it("opens a known route even without a rendered link", async () => {
+  let route = "/";
+  const host = browserHost({
+    routes: [{ id: "settings", name: "Settings", path: "/settings" }],
+    route: () => route,
+    navigate: (path) => {
+      route = path;
+    },
+  });
+  expect(host.snapshot().capabilities.some((c) => c.id === "settings")).toBe(
+    true,
+  );
+  expect(
+    (
+      await host.execute(
+        {
+          id: "1",
+          operation: "navigate",
+          target: "settings",
+          args: {},
+          dependsOn: [],
+        },
+        new AbortController().signal,
+      )
+    ).verified,
+  ).toBe(true);
 });

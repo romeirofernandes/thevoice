@@ -87,6 +87,14 @@ export function browserHost(options: BrowserHostOptions = {}): HostAdapter {
     const capabilities: Capability[] = [];
     const root = options.root ? options.root() : document.body;
     if (root)
+      capabilities.push({
+        id: "page:current",
+        name: "Current page",
+        kind: "page",
+        description:
+          "Scroll the page or find visible text in the integrated application.",
+      });
+    if (root)
       for (const el of root.querySelectorAll<HTMLElement>(
         'a[href],button,input,textarea,select,[role="button"],[data-voice-content]',
       )) {
@@ -216,6 +224,112 @@ export function browserHost(options: BrowserHostOptions = {}): HostAdapter {
         return action.execute(args, signal);
       }
       const el = nodes.get(step.target);
+      if (step.operation === "find") {
+        const text = z.string().trim().min(1).max(200).parse(step.args.text);
+        const root = options.root ? options.root() : document.body;
+        if (!root) throw new Error("The application is not available.");
+        // Search only eligible text nodes, so private descendants cannot leak through a parent's text.
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        const matches: Text[] = [];
+        while (walker.nextNode()) {
+          const node = walker.currentNode as Text;
+          const parent = node.parentElement;
+          if (
+            parent &&
+            visible(parent) &&
+            !parent.closest(
+              "script,style,noscript,template,input,textarea,select",
+            ) &&
+            node.textContent
+              ?.toLocaleLowerCase()
+              .includes(text.toLocaleLowerCase())
+          )
+            matches.push(node);
+          if (matches.length === 50) break;
+        }
+        if (!matches.length)
+          return {
+            verified: true,
+            evidence: `No visible match for “${text}”.`,
+            data: { count: 0 },
+          };
+        const first = matches[0];
+        first.parentElement?.scrollIntoView({
+          block: "center",
+          behavior: "instant",
+        });
+        const range = document.createRange();
+        const start = first
+          .textContent!.toLocaleLowerCase()
+          .indexOf(text.toLocaleLowerCase());
+        range.setStart(first, start);
+        range.setEnd(first, start + text.length);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        return {
+          verified: true,
+          evidence: `Found ${matches.length === 50 ? "at least " : ""}${matches.length} visible match${matches.length === 1 ? "" : "es"} for “${text}”.`,
+          data: { count: matches.length },
+        };
+      }
+      if (step.operation === "scroll") {
+        const direction = z
+          .enum(["up", "down", "top", "bottom"])
+          .parse(step.args.direction ?? "down");
+        const amount = z
+          .number()
+          .min(1)
+          .max(10000)
+          .parse(step.args.amount ?? Math.round(window.innerHeight * 0.75));
+        const root = options.root ? options.root() : document.body;
+        if (!root) throw new Error("The application is not available.");
+        const target = step.target === "page:current" ? root : el;
+        if (!target || !visible(target))
+          throw new Error("Scroll target is unavailable.");
+        const scrollable = (element: HTMLElement) =>
+          element.scrollHeight > element.clientHeight &&
+          /auto|scroll/.test(getComputedStyle(element).overflowY);
+        let container: HTMLElement | null = target;
+        while (container && !scrollable(container))
+          container = container.parentElement;
+        const page =
+          !container ||
+          container === document.body ||
+          container === document.documentElement;
+        const viewport = page
+          ? (document.scrollingElement as HTMLElement)
+          : container!;
+        const before = page ? window.scrollY : viewport.scrollTop;
+        const max = Math.max(
+          0,
+          viewport.scrollHeight -
+            (page ? window.innerHeight : viewport.clientHeight),
+        );
+        const top =
+          direction === "top"
+            ? 0
+            : direction === "bottom"
+              ? max
+              : Math.max(
+                  0,
+                  Math.min(
+                    max,
+                    before + (direction === "up" ? -amount : amount),
+                  ),
+                );
+        if (page) window.scrollTo({ top, behavior: "instant" });
+        else viewport.scrollTo({ top, behavior: "instant" });
+        const after = page ? window.scrollY : viewport.scrollTop;
+        return {
+          verified: Math.abs(after - top) < 2,
+          evidence:
+            Math.abs(before - after) < 2
+              ? "Already at the requested scroll position."
+              : `Scrolled ${direction}.`,
+          data: { position: after },
+        };
+      }
       if (step.operation === "navigate") {
         const route = options.routes?.find((r) => r.id === step.target);
         const path =

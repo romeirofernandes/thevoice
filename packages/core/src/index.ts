@@ -13,6 +13,8 @@ export const stepSchema = z
       "select",
       "action",
       "read",
+      "scroll",
+      "find",
     ]),
     target: z.string().min(1).max(200),
     args: z.record(z.string(), z.unknown()).default({}),
@@ -31,7 +33,7 @@ export type Plan = z.infer<typeof planSchema>;
 export interface Capability {
   id: string;
   name: string;
-  kind: "route" | "button" | "field" | "select" | "action" | "content";
+  kind: "route" | "button" | "field" | "select" | "action" | "content" | "page";
   description?: string;
   value?: string;
   options?: string[];
@@ -144,6 +146,8 @@ export function validateStep(
     select: ["select"],
     action: ["action"],
     read: ["content", "field", "select"],
+    scroll: ["page", "content"],
+    find: ["page"],
   };
   if (!expected[step.operation].includes(cap.kind))
     throw new Error(
