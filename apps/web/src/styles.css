@@ -1036,7 +1036,7 @@ h2 em {
   width: 100%;
   text-align: left;
 }
-.copy-code > span > span {
+.copy-code > span:first-child > span {
   display: none;
 }
 .faq-layout {
@@ -1808,7 +1808,7 @@ h2 em {
   gap: 2px;
   margin-top: 26px;
 }
-.docs-sidebar nav > a {
+.docs-sidebar nav a {
   font-size: 12px;
   min-height: 44px;
   display: flex;
@@ -1818,16 +1818,15 @@ h2 em {
   padding: 0 12px;
   border-left: 1px solid var(--line);
 }
-.docs-sidebar nav > a > span {
+.docs-sidebar nav a > span {
   font-size: 10px;
   opacity: 0;
 }
-.docs-sidebar nav > a[aria-current="location"] {
+.docs-sidebar nav a[aria-current="location"] {
   border-color: var(--accent);
   color: var(--ink);
-  background: var(--surface);
 }
-.docs-sidebar nav > a[aria-current="location"] > span {
+.docs-sidebar nav a[aria-current="location"] > span {
   opacity: 1;
   color: var(--accent);
 }
@@ -1913,9 +1912,10 @@ h2 em {
     11px/1.85 "DM Mono",
     monospace;
   margin: 0;
-  overflow: auto;
+  overflow-x: auto;
+  overflow-y: hidden;
   tab-size: 2;
-  max-height: 600px;
+  max-height: none;
 }
 .docs-code > .copy-code {
   justify-content: end;
@@ -1961,7 +1961,7 @@ h2 em {
   .docs-sidebar > .docs-version {
     display: none;
   }
-  .docs-sidebar nav > a {
+  .docs-sidebar nav a {
     font-size: 11px;
     min-height: 40px;
   }
@@ -1996,7 +1996,7 @@ h2 em {
     font-size: 9px;
     padding: 18px;
   }
-  .docs-sidebar nav > a {
+  .docs-sidebar nav a {
     font-size: 10px;
   }
   .docs-callout {

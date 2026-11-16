@@ -477,3 +477,29 @@ test("navbar has no bottom edge, link focus uses an underline, and the playgroun
   await page.locator(".portrait-cta").click();
   await expect(page.getByRole("dialog")).toBeVisible();
 });
+
+test("docs highlights glide, copy feedback swaps, and code blocks show all lines", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", {
+    value: { writeText: async (text: string) => Object.assign(window, { copiedCode: text }) },
+  }));
+  await page.goto("/docs");
+  const nav = page.getByRole("navigation", { name: "Documentation sections" });
+  await nav.getByRole("link", { name: "registered actions", exact: true }).hover();
+  await expect(nav.locator(".docs-nav-highlight")).toHaveCount(1);
+  await nav.getByRole("link", { name: "registered actions", exact: true }).click();
+  await expect(page.locator("#actions")).toBeInViewport();
+  for (const block of await page.locator(".docs-code pre").all()) {
+    expect(await block.evaluate(el => el.scrollHeight <= el.clientHeight + 1)).toBe(true);
+  }
+  const copy = page.locator("#actions .copy-code");
+  await copy.click();
+  await expect(copy).toHaveAccessibleName("Copied command");
+  await expect(copy.locator(".copy-feedback")).toContainText("Copied");
+  expect(await page.evaluate(() => (window as Window & { copiedCode?: string }).copiedCode)).toContain("create-project");
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  const tools = page.locator(".agent-page-tools");
+  const button = tools.getByRole("button", { name: "Copy page for AI" });
+  const toolsBox = await tools.boundingBox();
+  const buttonBox = await button.boundingBox();
+  expect(Math.abs(buttonBox!.x + buttonBox!.width - toolsBox!.x - toolsBox!.width)).toBeLessThan(2);
+});

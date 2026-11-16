@@ -57,7 +57,7 @@
 .docs-article p code {
   font-size: 13px;
 }
-.docs-sidebar nav > a {
+.docs-sidebar nav a {
   font-size: 14px;
 }
 .docs-sidebar > .mono,
@@ -82,7 +82,7 @@
   .docs-article p {
     font-size: 16px;
   }
-  .docs-sidebar nav > a {
+  .docs-sidebar nav a {
     font-size: 13px;
     min-height: 44px;
   }
@@ -119,4 +119,32 @@
   align-items: center;
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+
+.docs-nav-items {
+  display: grid;
+  gap: 2px;
+}
+.docs-nav-highlight {
+  border-radius: 6px;
+  background: var(--surface);
+}
+.docs-sidebar nav a {
+  position: relative;
+  isolation: isolate;
+}
+.docs-sidebar nav a[aria-current="location"] {
+  background: transparent;
+}
+.agent-page-tools .copy-page-button {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+@media (max-width: 800px) {
+  .docs-sidebar nav {
+    display: block;
+  }
+  .docs-nav-items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

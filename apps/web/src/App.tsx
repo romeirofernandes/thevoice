@@ -31,6 +31,7 @@ import {
 import { SiteVoice, useOpenVoice } from "./components/SiteVoice";
 import { SmoothScroll } from "./components/SmoothScroll";
 import { ThemeToggle } from "./components/ThemeToggle";
+import { ActionSwapBlurIcon, ActionSwapBlurText } from "./components/motion/action-swap-blur";
 import { MagneticButton } from "./components/motion/button/magnetic";
 const Docs = lazy(() => import("./Docs"));
 const Dissolve = lazy(() =>
@@ -159,7 +160,14 @@ export function CopyCode({
       aria-label={copied ? "Copied command" : "Copy command"}
     >
       <span>{children || code}</span>
-      <Icon name={copied ? "check" : "copy"} size={16} />
+      <span className="copy-feedback">
+        <ActionSwapBlurIcon value={copied ? "copied" : "copy"}>
+          <Icon name={copied ? "check" : "copy"} size={16} />
+        </ActionSwapBlurIcon>
+        <ActionSwapBlurText value={copied ? "copied" : "copy"}>
+          {copied ? "Copied" : "Copy"}
+        </ActionSwapBlurText>
+      </span>
       <span className="sr-only" role="status">
         {copied ? "Copied" : ""}
       </span>

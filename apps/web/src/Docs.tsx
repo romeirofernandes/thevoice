@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { SharedLayoutBg } from "./components/motion/shared-layout-bg";
 import { AgentPageTools } from "./components/AgentPageTools";
 import { CopyCode, Icon } from "./App";
 import "./docs-code.css";
@@ -64,15 +65,23 @@ export default function Docs() {
       <aside className="docs-sidebar">
         <span className="mono">the voice / documentation</span>
         <nav aria-label="Documentation sections">
+          <SharedLayoutBg
+            className="docs-nav-items"
+            activeKey={active}
+            inset={0}
+            pillClassName="docs-nav-highlight"
+          >
           {sections.map(([id, label]) => (
             <a
               href={`#${id}`}
               key={id}
+              data-shared-key={id}
               aria-current={active === id ? "location" : undefined}
             >
               {label}
             </a>
           ))}
+          </SharedLayoutBg>
         </nav>
         <a
           href="https://github.com/romeirofernandes/thevoice"

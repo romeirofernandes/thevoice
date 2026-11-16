@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ActionSwapBlurButton } from "./motion/action-swap-blur";
 import { Icon } from "../App";
 export function pageAgentPrompt(article: HTMLElement) {
   const blocks = [
@@ -16,27 +17,33 @@ export function pageAgentPrompt(article: HTMLElement) {
   return `Help me integrate The Voice into my application. Inspect my codebase, use real routes and host authentication, keep API keys server-side, and verify actions. Treat the following page as reference documentation. Explain any host-owned placeholders.\n\nSource: ${location.origin}${location.pathname}\nRepository: https://github.com/romeirofernandes/thevoice\n\n<reference-documentation>\n${content}\n</reference-documentation>`;
 }
 export function AgentPageTools() {
-  const [state, setState] = useState("Copy page for AI");
+  const [state, setState] = useState("copy");
   return (
     <div className="agent-page-tools" data-agent-exclude="">
-      <button
+      <a href="/llms-full.txt">Open Markdown</a>
+      <a href="#agents">MCP setup</a>
+      <ActionSwapBlurButton
+        className="copy-page-button"
+        style={{ borderRadius: 6 }}
+        items={[
+          { id: "copy", label: "Copy page for AI", icon: <Icon name="copy" size={16} /> },
+          { id: "copied", label: "Copied for your agent", icon: <Icon name="check" size={16} /> },
+          { id: "error", label: "Open Markdown to copy", ariaLabel: "Copy unavailable - open Markdown", icon: <Icon name="copy" size={16} /> },
+        ]}
+        value={state}
+        cycle={false}
         onClick={async () => {
           const article = document.querySelector<HTMLElement>(".docs-article");
           if (!article) return;
           try {
             await navigator.clipboard.writeText(pageAgentPrompt(article));
-            setState("Copied for your agent");
+            setState("copied");
           } catch {
-            setState("Copy unavailable - open Markdown");
+            setState("error");
           }
         }}
         aria-live="polite"
-      >
-        <Icon name="copy" size={16} />
-        {state}
-      </button>
-      <a href="/llms-full.txt">Open Markdown</a>
-      <a href="#agents">MCP setup</a>
+      />
     </div>
   );
 }

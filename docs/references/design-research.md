@@ -47,3 +47,9 @@ Navbar surface checked against `romeirofernandes/me` at commit `85efaf23ee464e6c
 - https://github.com/romeirofernandes/me/blob/85efaf23ee464e6c70e53338c7bc3d28ca716ba3/frontend/src/index.css
 
 The reference uses translucent fills, `backdrop-blur-xl`, a faint white border and `shadow-xl`. The Voice adapts that surface to a full-width strip with a bottom edge, retaining the reference's 15% black fill in dark mode and using a translucent warm light fill in light mode for readable dark text. No floating margins, rounded outer corners or directional gradient. Hero-top transparency is retained.
+
+## docs navigation and copy motion
+
+Added the actual Be UI registry components from https://beui.dev/r/shared-layout-bg.json and https://beui.dev/r/action-swap-blur.json. Registry snapshots are saved beside the existing Be UI license in `docs/references/beui/`. The shared-layout background accepts an `activeKey` fallback so the current docs section stays highlighted after hover/focus leaves. Blur-swap text and icons are used in code-copy controls; the page-copy action uses `ActionSwapBlurButton` with clipboard-controlled state rather than cycling on click. Existing motion tokens, Hugeicons and theme colors are retained.
+
+Code blocks now grow to their full content height. The page-copy action aligns to the right of the article toolbar. Section links use a single scroll owner, wait for cross-page targets to mount, and honor reduced motion. Verified desktop light and mobile dark layouts, copying actual code, and smooth framework navigation from both home and docs across Chromium, Firefox and WebKit.

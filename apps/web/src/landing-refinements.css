@@ -1100,3 +1100,12 @@ h2 em,
 .footer :focus-visible {
   outline-color: currentColor;
 }
+
+.copy-feedback {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 8px;
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: 14px;
+}
