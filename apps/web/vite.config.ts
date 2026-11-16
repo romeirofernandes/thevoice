@@ -21,8 +21,8 @@ export default defineConfig({
   },
   server: {
     host: "127.0.0.1",
-    port: 5173,
-    proxy: { "/api": "http://127.0.0.1:8787" },
+    port: Number(process.env.WEB_PORT || 5173),
+    proxy: { "/api": `http://127.0.0.1:${process.env.PORT || 8787}` },
   },
   build: { outDir: "dist", chunkSizeWarningLimit: 700 },
 });

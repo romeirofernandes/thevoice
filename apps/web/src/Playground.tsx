@@ -10,6 +10,9 @@ import {
 } from "@thevoice/react";
 import { httpPlanner, z, type VoiceOptions } from "@thevoice/core";
 import { Icon } from "./App";
+import "./playground.css";
+import GlideSelect from "./components/ui/GlideSelect";
+import type { VoiceMode, Step } from "@thevoice/core";
 type Task = { id: string; title: string; owner: string; overdue: boolean };
 type HostState = {
   page: string;
@@ -55,54 +58,204 @@ const suggestions = [
   "I’m Alex, a designer in a team of five",
   "assign it to Sarah",
 ];
+function describeStep(step: Step) {
+  const value = String(
+    step.args.name ?? step.args.title ?? step.args.value ?? "",
+  );
+  const names: Record<string, string> = {
+    "create-project": `Create project “${value}”`,
+    "invite-person": `Add ${value} to the workspace`,
+    "create-task": `Add task “${value}”`,
+    "delete-project": "Delete the selected project",
+    "assign-task": `Assign the task to ${value}`,
+  };
+  return (
+    names[step.target] ??
+    `${step.operation === "navigate" ? "Open" : step.operation === "fill" ? "Fill" : "Update"} ${step.target.replaceAll("-", " ")}`
+  );
+}
 function VoicePanel({ provider }: { provider: string }) {
   const voice = useVoice();
+  const [text, setText] = useState("");
+  const busy = ["planning", "executing", "approval"].includes(
+    voice.state.status,
+  );
+  const lastRequest = [...voice.state.history]
+    .reverse()
+    .find((turn) => turn.role === "user")?.content;
+  const examples = [
+    { label: "Show overdue tasks", request: suggestions[0] },
+    { label: "Fill out my profile", request: suggestions[2] },
+    { label: "Create a project", request: suggestions[1] },
+  ];
+  const recording = voice.audioStatus === "listening";
   return (
-    <aside className="play-voice-panel">
-      <div className="play-panel-label mono">
-        <span>the control room</span>
-        <span className="live-dot" />
-      </div>
-      <h2>
-        say it.
-        <br />
-        <em>see it happen.</em>
-      </h2>
-      <p>
-        These controls operate the app beside you.
-        <br />
-        Try a request and watch its state change.
-      </p>
-      <VoiceWidget />
-      <div className="suggestions">
-        <span className="mono">a few things to try</span>
-        {suggestions.map((text, i) => (
+    <aside className="play-voice-panel" data-thevoice="">
+      <h2>Your request</h2>
+      <p>Speak naturally. You can navigate, fill forms, or complete a task.</p>
+      <div className="voice-input-card">
+        <button
+          className={`record-button ${recording ? "is-recording" : ""}`}
+          aria-label={recording ? "Finish recording" : "Start voice input"}
+          aria-pressed={recording || voice.active}
+          onClick={() => void voice.toggleRecording()}
+        >
+          <Icon name="mic" size={24} />
+          <span>
+            {recording
+              ? "Finish recording"
+              : voice.active
+                ? "Stop listening"
+                : "Start speaking"}
+          </span>
+        </button>
+        <p className="record-help">
+          {recording
+            ? "Listening. Click again when you’re finished."
+            : voice.audioStatus === "transcribing"
+              ? "Turning your speech into text…"
+              : voice.audioStatus === "loading"
+                ? "Opening the microphone…"
+                : "Click, speak, then click again to finish."}
+        </p>
+        <div className="tv-level" aria-hidden="true">
+          <span style={{ transform: `scaleX(${voice.level})` }} />
+        </div>
+        <div className="input-divider">
+          <span>or type a request</span>
+        </div>
+        <form
+          className="simple-command-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!text.trim() || busy) return;
+            const request = text;
+            setText("");
+            void voice.submit(request);
+          }}
+        >
+          <label className="sr-only" htmlFor="play-command">
+            Your request
+          </label>
+          <textarea
+            id="play-command"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="For example, show me the overdue tasks"
+            disabled={busy}
+            rows={3}
+          />
           <button
-            key={text}
-            disabled={["planning", "executing", "approval"].includes(
-              voice.state.status,
-            )}
-            onClick={() => void voice.submit(text)}
+            className="button button-ink"
+            aria-label="Send request"
+            disabled={busy || !text.trim()}
           >
-            <span className="mono">0{i + 1}</span>
-            <span>{text}</span>
-            <Icon name="arrow" size={15} />
+            Send request
+          </button>
+        </form>
+        <details className="voice-settings">
+          <summary>Voice settings</summary>
+          <div className="voice-setting-row">
+            <span>Activation</span>
+            <GlideSelect
+              options={[
+                { value: "push-to-talk", label: "Click to speak" },
+                { value: "hands-free", label: "Hands-free" },
+                { value: "wake-phrase", label: "Wake phrase" },
+              ]}
+              value={voice.mode}
+              onChange={(value) => voice.setMode(value as VoiceMode)}
+              ariaLabel="Activation mode"
+              size="lg"
+              menuWidth={195}
+              surfaceColor="var(--surface)"
+              textColor="var(--ink)"
+              accentColor="var(--accent)"
+              highlightColor="var(--line)"
+            />
+          </div>
+          <label className="sound-setting">
+            <input
+              type="checkbox"
+              checked={voice.spoken}
+              onChange={(e) => voice.setSpoken(e.target.checked)}
+            />
+            Read replies aloud
+          </label>
+        </details>
+      </div>
+      {voice.audioError ? (
+        <p className="voice-error" role="alert">
+          {voice.audioError}
+        </p>
+      ) : null}
+      {lastRequest ? (
+        <div className="request-feedback">
+          <span>You asked</span>
+          <p>{lastRequest}</p>
+        </div>
+      ) : null}
+      <p className="tv-message simple-status" role="status" aria-live="polite">
+        {voice.state.status === "idle"
+          ? "Choose an example below to see how it works."
+          : voice.state.message}
+      </p>
+      {voice.state.status === "approval" && voice.state.plan ? (
+        <div className="simple-approval">
+          <h3>Review before continuing</h3>
+          <ol>
+            {voice.state.plan.steps.map((step) => (
+              <li key={step.id}>{describeStep(step)}</li>
+            ))}
+          </ol>
+          <div>
+            <button
+              className="button button-accent"
+              onClick={() => void voice.controller.approve()}
+            >
+              Approve plan
+            </button>
+            <button className="plain-button" onClick={voice.cancel}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : null}
+      {voice.state.results.length ? (
+        <ul className="tv-results simple-results">
+          {voice.state.results.map((result) => (
+            <li key={result.step.id}>
+              <span aria-hidden="true">
+                {result.status === "completed" ? "✓" : "·"}
+              </span>
+              {result.message}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {busy && voice.state.status !== "approval" ? (
+        <button className="plain-button" onClick={voice.cancel}>
+          Stop request
+        </button>
+      ) : null}
+      <div className="suggestions">
+        <h3>Try an example</h3>
+        {examples.map((example) => (
+          <button
+            key={example.label}
+            aria-label={example.request}
+            disabled={busy}
+            onClick={() => void voice.submit(example.request)}
+          >
+            {example.label}
           </button>
         ))}
       </div>
-      <div className="play-provider">
-        <span className="mono">
-          {provider === "sandbox"
-            ? "no-key sandbox"
-            : `${provider} provider connected`}
-        </span>
-        <p>
-          {provider === "sandbox"
-            ? "Suggested commands use a deterministic interpreter. Configure Groq or local models for speech and open-ended requests."
-            : "Audio and context are processed by the provider configured on this app’s backend."}{" "}
-          <a href="/docs#providers">provider setup ↗</a>
-        </p>
-      </div>
+      <p className="provider-note">
+        {provider === "sandbox"
+          ? "Example mode. Connect a provider to use the microphone."
+          : "Voice is ready. Powered by your Groq connection."}
+      </p>
     </aside>
   );
 }
@@ -300,7 +453,7 @@ function PlaygroundApp({ provider }: { provider: string }) {
             <span className="host-logo">
               studio<span>®</span>
             </span>
-            <span className="mono">your app, with a voice.</span>
+            <span className="host-workspace-label">Live workspace</span>
             <span className="preview-avatar">a</span>
           </div>
           <nav className="host-nav" aria-label="Sandbox navigation">
@@ -323,38 +476,48 @@ function PlaygroundApp({ provider }: { provider: string }) {
             ))}
           </nav>
           <div className="host-content">
-            <div className="host-breadcrumb mono">workspace / {state.page}</div>
+            <div className="host-breadcrumb mono">
+              {state.page === "tasks"
+                ? "Tasks"
+                : state.page === "projects"
+                  ? "Projects"
+                  : "Profile"}
+            </div>
             {state.page === "tasks" ? (
               <>
                 <div className="host-title-row">
-                  <h1>
+                  <h2>
                     your tasks
                     <span>
                       {visibleTasks.length.toString().padStart(2, "0")}
                     </span>
-                  </h1>
-                  <label className="filter-label">
+                  </h2>
+                  <div className="filter-label">
                     <span className="sr-only">Filter tasks</span>
-                    <select
-                      data-voice-id="task-filter"
-                      aria-label="Filter tasks"
+                    <GlideSelect
+                      options={[
+                        { value: "all", label: "All tasks" },
+                        { value: "overdue", label: "Overdue only" },
+                      ]}
                       value={state.filter}
-                      onChange={(e) =>
+                      onChange={(value) =>
                         setState((s) => ({
                           ...s,
-                          filter: e.target.value as HostState["filter"],
+                          filter: value as HostState["filter"],
                         }))
                       }
-                    >
-                      <option value="all">all tasks</option>
-                      <option value="overdue">overdue</option>
-                    </select>
-                  </label>
+                      ariaLabel="Filter tasks"
+                      size="lg"
+                      surfaceColor="var(--paper)"
+                      textColor="var(--ink)"
+                      accentColor="var(--accent)"
+                      highlightColor="var(--line)"
+                    />
+                  </div>
                 </div>
                 <p className="host-description">
-                  A small workspace. Real state changes.
-                  <br />
-                  Tell the voice what you’d like to do.
+                  Your commands update this workspace. Try filtering the tasks
+                  or assigning one to Sarah.
                 </p>
                 <div className="task-table">
                   <div className="task-table-head mono">
@@ -406,12 +569,12 @@ function PlaygroundApp({ provider }: { provider: string }) {
             {state.page === "projects" ? (
               <>
                 <div className="host-title-row">
-                  <h1>
+                  <h2>
                     your projects
                     <span>
                       {state.projects.length.toString().padStart(2, "0")}
                     </span>
-                  </h1>
+                  </h2>
                 </div>
                 <p className="host-description">
                   Create a project by asking the voice.
@@ -457,7 +620,7 @@ function PlaygroundApp({ provider }: { provider: string }) {
             {state.page === "onboarding" ? (
               <>
                 <div className="host-title-row">
-                  <h1>a little about you</h1>
+                  <h2>a little about you</h2>
                 </div>
                 <p className="host-description">
                   Say it once. Review the details.
@@ -523,10 +686,10 @@ function PlaygroundApp({ provider }: { provider: string }) {
           </div>
           <div className="host-bottom mono">
             <span>
-              <i className="live-dot" /> live host application
+              <i className="live-dot" /> Changes stay in this session
             </span>
             <button onClick={() => setState(structuredClone(initial))}>
-              reset workspace ↻
+              Reset workspace
             </button>
           </div>
         </div>
@@ -552,14 +715,16 @@ export default function Playground() {
   }, []);
   return (
     <div className="playground-page">
-      <div className="playground-heading mono">
-        <a href="/">← back to the voice</a>
-        <span>the playground / a real integration</span>
-        <a href="/docs">integration guide ↗</a>
+      <div className="playground-heading">
+        <div>
+          <h1>Tell the app what to do.</h1>
+          <p>Try voice control in a small, working app.</p>
+        </div>
+        <a href="/docs">Read the guide</a>
       </div>
       {error ? (
         <div className="connection-error" role="alert">
-          <h1>the backend is offline.</h1>
+          <h2>the backend is offline.</h2>
           <p>
             Run <code>npm run dev</code> from the project root, then reload this
             page.
