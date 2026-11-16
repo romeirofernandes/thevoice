@@ -4,6 +4,7 @@ import {
   Suspense,
   useEffect,
   useRef,
+  useId,
   useState,
   type ReactNode,
 } from "react";
@@ -11,6 +12,7 @@ import gsap from "gsap";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   ArrowRight01Icon,
+  StopIcon,
   ArrowDown01Icon,
   GithubIcon,
   Menu01Icon,
@@ -19,7 +21,7 @@ import {
   CheckmarkCircle02Icon,
   Mic01Icon,
 } from "@hugeicons/core-free-icons";
-import { AsciiArt } from "./components/AsciiArt";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { SmoothScroll } from "./components/SmoothScroll";
 import { ThemeToggle } from "./components/ThemeToggle";
 import { MagneticButton } from "./components/motion/button/magnetic";
@@ -40,7 +42,7 @@ class ArtBoundary extends Component<
   }
   render() {
     return this.state.failed ? (
-      <img className="dissolve-fallback" src="/art/connection.jpg" alt="" />
+      <img className="dissolve-fallback" src="/art/creation.jpg" alt="" />
     ) : (
       this.props.children
     );
@@ -51,11 +53,13 @@ export function Icon({
   name = "arrow",
   size = 18,
 }: {
-  name?: "arrow" | "right" | "down" | "github" | "mic" | "copy" | "check";
+  name?:
+    "arrow" | "right" | "down" | "github" | "mic" | "stop" | "copy" | "check";
   size?: number;
 }) {
   const icons = {
     arrow: ArrowRight01Icon,
+    stop: StopIcon,
     right: ArrowRight01Icon,
     down: ArrowDown01Icon,
     github: GithubIcon,
@@ -201,6 +205,12 @@ function Reveal({
   );
 }
 function Hero() {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [enhanced, setEnhanced] = useState(false);
+  useEffect(() => {
+    if (!matchMedia("(prefers-reduced-motion:reduce)").matches)
+      setEnhanced(true);
+  }, []);
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
@@ -214,48 +224,63 @@ function Hero() {
     return () => context.revert();
   }, []);
   return (
-    <section className="hero" ref={ref} data-enter="">
-      <div className="hero-art" aria-hidden="true">
-        <img src="/art/creation.jpg" alt="" fetchPriority="high" />
-      </div>
-      <div className="hero-topline" data-hero-enter>
-        <span>
-          <i className="live-dot" /> open source. human first.
-        </span>
-      </div>
-      <h1 className="hero-title" data-hero-enter>
-        a voice for
-        <br />
-        <span className="title-second">
-          every <em>interface.</em>
-          <span className="title-asterisk" aria-hidden="true">
-            ✳
-          </span>
-        </span>
-      </h1>
-      <div className="hero-fingertip" aria-hidden="true">
-        <span className="fingertip-dot" />
-      </div>
-      <div className="hero-bottom" data-hero-enter>
-        <p>
-          Give people a way to use your app
-          <br /> with their voice. Keep the whole thing
-          <br className="desktop-break" /> in your own codebase.
-        </p>
-        <div className="hero-action-block">
-          <MagneticButton
-            strength={0.16}
-            className="button button-accent"
-            onClick={() => location.assign("/playground")}
-          >
-            try the playground
-          </MagneticButton>
-          <a className="text-link" href="/docs">
-            or, read the docs <Icon name="right" size={15} />
-          </a>
+    <div className="hero-scroll" ref={scrollRef}>
+      <section className="hero" ref={ref} data-enter="">
+        <div className="hero-art" aria-hidden="true">
+          <img src="/art/creation.jpg" alt="" fetchPriority="high" />
+          {enhanced && (
+            <div className="hero-dissolve">
+              <ArtBoundary>
+                <Suspense fallback={null}>
+                  <Dissolve
+                    imageFront="/art/creation.jpg"
+                    imageBack="/art/creation.jpg"
+                    scrollTargetRef={scrollRef}
+                    dissolveToBackground
+                    containerClassName="hero-dissolve-container"
+                    className="hero-dissolve-stage"
+                  />
+                </Suspense>
+              </ArtBoundary>
+            </div>
+          )}
         </div>
-      </div>
-    </section>
+        <div className="hero-topline" data-hero-enter>
+          <span>
+            <i className="live-dot" /> open source. human first.
+          </span>
+        </div>
+        <h1 className="hero-title" data-hero-enter>
+          a voice for
+          <br />
+          <span className="title-second">
+            every <em>interface.</em>
+            <span className="title-asterisk" aria-hidden="true">
+              ✳
+            </span>
+          </span>
+        </h1>
+        <div className="hero-bottom" data-hero-enter>
+          <p>
+            Give people a way to use your app
+            <br /> with their voice. Keep the whole thing
+            <br className="desktop-break" /> in your own codebase.
+          </p>
+          <div className="hero-action-block">
+            <MagneticButton
+              strength={0.16}
+              className="button button-accent"
+              onClick={() => location.assign("/playground")}
+            >
+              try the playground
+            </MagneticButton>
+            <a className="text-link" href="/docs">
+              or, read the docs <Icon name="right" size={15} />
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>
   );
 }
 function ProductPreview() {
@@ -383,107 +408,26 @@ function ProductPreview() {
 function Framework() {
   return (
     <section className="framework section-pad" id="how-it-works">
-      <div className="section-label mono">
-        <span>The framework</span>
+      <div className="framework-layout">
+        <Reveal className="framework-copy">
+          <span className="section-label">The framework</span>
+          <h2>
+            your app.
+            <br />
+            <em>their words.</em>
+          </h2>
+          <p>
+            Forms, dashboards, entire workflows. People say what they need. Your
+            app does the work, on your terms.
+          </p>
+          <a className="text-link" href="/playground">
+            try it for yourself <Icon name="right" />
+          </a>
+        </Reveal>
+        <Reveal className="framework-browser">
+          <ProductPreview />
+        </Reveal>
       </div>
-      <Reveal className="section-heading-row">
-        <h2>
-          your app.
-          <br />
-          <em>their words.</em>
-        </h2>
-        <p>
-          Forms, dashboards, entire workflows.
-          <br />
-          People say what they need. Your app
-          <br />
-          does the work, on your terms.
-        </p>
-      </Reveal>
-      <Reveal>
-        <ProductPreview />
-      </Reveal>
-      <div className="section-tail">
-        <p>
-          React components. Registered actions.
-          <br />A voice interface that belongs in your app.
-        </p>
-        <a className="text-link" href="/playground">
-          try it for yourself
-        </a>
-      </div>
-    </section>
-  );
-}
-function DissolveSection() {
-  const [visible, setVisible] = useState(false);
-  const [ascii, setAscii] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: "700px" },
-    );
-    if (ref.current) observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, []);
-  return (
-    <section className="contact-section" ref={ref}>
-      <Reveal className="contact-heading">
-        <span className="contact-eyebrow">From words to action</span>
-        <button
-          className="ascii-toggle mono"
-          aria-pressed={ascii}
-          onClick={() => setAscii(!ascii)}
-        >
-          {ascii ? "view illustration" : "view ASCII art"}{" "}
-          <span aria-hidden="true"></span>
-        </button>
-        <h2>
-          the distance between
-          <br />
-          <em>intent and action.</em>
-        </h2>
-      </Reveal>
-      <div className="contact-visual" aria-hidden="true">
-        {visible ? (
-          <Suspense
-            fallback={
-              <img
-                className="dissolve-fallback"
-                src="/art/creation.jpg"
-                alt=""
-              />
-            }
-          >
-            <ArtBoundary>
-              <Dissolve
-                imageFront="/art/creation.jpg"
-                imageBack="/art/connection.jpg"
-                containerClassName="dissolve-container"
-                className="dissolve-stage"
-              />
-            </ArtBoundary>
-          </Suspense>
-        ) : (
-          <img className="dissolve-fallback" src="/art/creation.jpg" alt="" />
-        )}
-      </div>
-      {ascii ? <AsciiArt source="/art/connection.jpg" /> : null}
-      <Reveal className="contact-copy">
-        <span className="contact-plus">+</span>
-        <p>
-          A microphone should open a door.
-          <br />
-          Especially when a mouse can’t.
-        </p>
-      </Reveal>
     </section>
   );
 }
@@ -631,6 +575,45 @@ function Install() {
     </section>
   );
 }
+function FaqItem({ question, answer }: { question: string; answer: string }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const reduced = useReducedMotion();
+  return (
+    <div className="faq-item">
+      <h3>
+        <button
+          id={`${id}-trigger`}
+          aria-expanded={open}
+          aria-controls={`${id}-panel`}
+          onClick={() => setOpen(!open)}
+        >
+          {question}
+          <span aria-hidden="true">+</span>
+        </button>
+      </h3>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            id={`${id}-panel`}
+            role="region"
+            aria-labelledby={`${id}-trigger`}
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{
+              duration: reduced ? 0 : 0.24,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            className="faq-answer"
+          >
+            <p>{answer}</p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
 function Faq() {
   const questions = [
     [
@@ -669,13 +652,7 @@ function Faq() {
         </div>
         <div>
           {questions.map(([q, a]) => (
-            <details key={q}>
-              <summary>
-                {q}
-                <span aria-hidden="true">+</span>
-              </summary>
-              <p>{a}</p>
-            </details>
+            <FaqItem key={q} question={q} answer={a} />
           ))}
         </div>
       </Reveal>
@@ -692,6 +669,7 @@ function Footer() {
       </div>
       <a className="footer-wordmark" href="/playground">
         say <em>hello.</em>
+        <span aria-hidden="true">↗</span>
       </a>
       <div className="footer-bottom">
         <span>the voice © {new Date().getFullYear()}</span>
@@ -712,7 +690,6 @@ function Landing() {
     <>
       <Hero />
       <Framework />
-      <DissolveSection />
       <Ownership />
       <Install />
       <Faq />

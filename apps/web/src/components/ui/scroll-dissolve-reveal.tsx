@@ -245,9 +245,15 @@ interface SceneProps {
   imageFront: string;
   imageBack: string;
   scrollYProgress: any;
+  dissolveToBackground?: boolean;
 }
 
-const Scene = ({ imageFront, imageBack, scrollYProgress }: SceneProps) => {
+const Scene = ({
+  imageFront,
+  imageBack,
+  scrollYProgress,
+  dissolveToBackground,
+}: SceneProps) => {
   const [texture1, texture2] = useTexture([imageFront, imageBack]);
   const material1Ref = useRef<THREE.ShaderMaterial>(null);
   const material2Ref = useRef<THREE.ShaderMaterial>(null);
@@ -336,16 +342,18 @@ const Scene = ({ imageFront, imageBack, scrollYProgress }: SceneProps) => {
 
   return (
     <>
-      <mesh position={[0, 0, -0.1]}>
-        <planeGeometry args={[2, 2]} />
-        <shaderMaterial
-          ref={material2Ref}
-          vertexShader={coverVertexShader}
-          fragmentShader={coverFragmentShaderReverse}
-          uniforms={uniforms2}
-          transparent={true}
-        />
-      </mesh>
+      {!dissolveToBackground && (
+        <mesh position={[0, 0, -0.1]}>
+          <planeGeometry args={[2, 2]} />
+          <shaderMaterial
+            ref={material2Ref}
+            vertexShader={coverVertexShader}
+            fragmentShader={coverFragmentShaderReverse}
+            uniforms={uniforms2}
+            transparent={true}
+          />
+        </mesh>
+      )}
       <mesh position={[0, 0, 0]}>
         <planeGeometry args={[2, 2]} />
         <shaderMaterial
@@ -366,6 +374,8 @@ export interface ScrollDissolveRevealProps {
   className?: string;
   containerClassName?: string;
   scrollContainerRef?: React.RefObject<HTMLElement | null>;
+  scrollTargetRef?: React.RefObject<HTMLElement | null>;
+  dissolveToBackground?: boolean;
 }
 
 export function ScrollDissolveReveal({
@@ -374,10 +384,12 @@ export function ScrollDissolveReveal({
   className,
   containerClassName,
   scrollContainerRef,
+  scrollTargetRef,
+  dissolveToBackground = false,
 }: ScrollDissolveRevealProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
-    target: containerRef,
+    target: scrollTargetRef ?? containerRef,
     offset: ["start start", "end end"],
     ...(scrollContainerRef && { container: scrollContainerRef }),
   });
@@ -391,7 +403,7 @@ export function ScrollDissolveReveal({
         <Canvas
           dpr={[1, 2]}
           frameloop="demand"
-          gl={{ antialias: true, alpha: false }}
+          gl={{ antialias: true, alpha: dissolveToBackground }}
         >
           <OrthographicCamera
             makeDefault
@@ -409,6 +421,7 @@ export function ScrollDissolveReveal({
               imageFront={imageFront}
               imageBack={imageBack}
               scrollYProgress={scrollYProgress}
+              dissolveToBackground={dissolveToBackground}
             />
           </React.Suspense>
         </Canvas>
