@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { AgentPageTools } from "./components/AgentPageTools";
 import { CopyCode, Icon } from "./App";
 import "./docs-code.css";
 import Prism from "prismjs";
@@ -6,6 +7,7 @@ import "prismjs/components/prism-typescript";
 import "prismjs/components/prism-jsx";
 import "prismjs/components/prism-tsx";
 import "prismjs/components/prism-bash";
+import "prismjs/components/prism-json";
 const sections = [
   ["start", "start here"],
   ["backend", "backend & testing"],
@@ -17,11 +19,14 @@ const sections = [
   ["policy", "execution & approvals"],
   ["privacy", "privacy & persistence"],
   ["deployment", "deployment"],
+  ["agents", "AI agents & MCP"],
 ];
 function Code({ children }: { children: string }) {
-  const language = /\b(import|export|const|return)\b/.test(children)
-    ? "tsx"
-    : "bash";
+  const language = children.trim().startsWith("{")
+    ? "json"
+    : /\b(import|export|const|return)\b/.test(children)
+      ? "tsx"
+      : "bash";
   const highlighted = Prism.highlight(
     children,
     Prism.languages[language],
@@ -78,6 +83,7 @@ export default function Docs() {
         <span className="docs-version mono">v0.1.0 / MIT licensed</span>
       </aside>
       <article className="docs-article">
+        <AgentPageTools />
         <div className="docs-intro">
           <span className="mono">a voice for every interface</span>
           <h1>
@@ -93,6 +99,17 @@ export default function Docs() {
         </div>
         <section id="start">
           <h2>start here.</h2>
+          <p>
+            To try it right now, click Speak now in the navbar. A widget opens
+            in the bottom-right corner. Choose Scroll down and watch this page
+            move, or use the microphone to say it yourself. Click the microphone
+            again to finish your recording.
+          </p>
+          <p>
+            The workspace example at /playground demonstrates tasks and forms.
+            You do not need to leave this page to try scrolling, finding text,
+            or opening the docs.
+          </p>
           <p>
             This repository is the source distribution. Build and run it locally
             before integrating the packages into another app. Registry
@@ -365,6 +382,42 @@ export default function Docs() {
             The repository includes a Workers deployment example and a Next.js
             client/router integration example. They must be wired to your
             existing authentication and application backend.
+          </p>
+        </section>
+        <section id="agents">
+          <h2>give your agent the context.</h2>
+          <p>
+            Use Copy page for AI to get this guide as an integration prompt,
+            with code snippets included. Open Markdown gives you a plain-text
+            version.
+          </p>
+          <p>
+            For repeat use, connect the read-only MCP server. Build it from this
+            checkout, then use the configuration below with your actual absolute
+            path.
+          </p>
+          <Code>{"npm run build --workspace @thevoice/mcp"}</Code>
+          <Code>
+            {JSON.stringify(
+              {
+                mcpServers: {
+                  "the-voice": {
+                    command: "node",
+                    args: [
+                      "/absolute/path/to/thevoice/packages/mcp/dist/stdio.js",
+                    ],
+                  },
+                },
+              },
+              null,
+              2,
+            )}
+          </Code>
+          <p>
+            Ask your agent to use get_integration_guide or search_docs, read
+            thevoice://docs/integration, or use the integrate_the_voice prompt.
+            It provides integration knowledge; your host app still owns
+            execution and permissions. No API key is needed for the MCP itself.
           </p>
         </section>
       </article>
