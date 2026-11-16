@@ -9,3 +9,7 @@ Prompt: wide 16:9 fine-art digital print for The Voice. Two enormous anatomicall
 ## speech.png
 
 Prompt: wide 16:9 experimental software-site background. Monumental fine-stippled classical marble head in right-facing profile, mouth slightly open, right half of frame, dissolving horizontally into ordered dithering pixels and ASCII-like specks toward the left. Warm ivory and black engraving with defined anatomy. Charcoal background, burnt orange light at the mouth and thin organic waveform extending across the empty left half. Museum lithography meets early computer graphics. No text, logos, border, or watermark.
+
+## replacement connection illustration
+
+Generated with the built-in image tool: a crisp ivory ceramic soundwave becomes an upright cursor, with restrained orange signal rings on charcoal. No portrait, grain, stippling, or ASCII texture. Runtime JPEG preserves the high-resolution original PNG in assets/generated/connection.png.

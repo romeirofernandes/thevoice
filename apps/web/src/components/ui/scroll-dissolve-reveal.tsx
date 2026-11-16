@@ -389,9 +389,9 @@ export function ScrollDissolveReveal({
     >
       <div className={cn("sticky top-0 h-screen w-full", className)}>
         <Canvas
-          dpr={1}
+          dpr={[1, 2]}
           frameloop="demand"
-          gl={{ antialias: false, alpha: false }}
+          gl={{ antialias: true, alpha: false }}
         >
           <OrthographicCamera
             makeDefault
