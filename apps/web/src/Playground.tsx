@@ -10,6 +10,7 @@ import {
 import { httpPlanner, z, type VoiceOptions } from "@thevoice/core";
 import { Icon } from "./App";
 import "./playground.css";
+import SpeakingWaveform from "./components/SpeakingWaveform";
 import GlideSelect from "./components/ui/GlideSelect";
 import type { VoiceMode, Step } from "@thevoice/core";
 type Task = { id: string; title: string; owner: string; overdue: boolean };
@@ -93,61 +94,97 @@ function VoicePanel({ provider }: { provider: string }) {
       <h2>Your request</h2>
       <p>Speak naturally. You can navigate, fill forms, or complete a task.</p>
       <div className="voice-input-card">
-        <button
-          className={`record-button ${recording ? "is-recording" : ""}`}
-          aria-label={recording ? "Finish recording" : "Start voice input"}
-          aria-pressed={recording || voice.active}
-          onClick={() => void voice.toggleRecording()}
-        >
-          <Icon name="mic" size={24} />
-          <span>
-            {recording
-              ? "Finish recording"
-              : voice.active
-                ? "Stop listening"
-                : "Start speaking"}
-          </span>
-        </button>
-        <p className="record-help">
-          {recording
-            ? "Listening. Click again when you’re finished."
-            : voice.audioStatus === "transcribing"
-              ? "Turning your speech into text…"
-              : voice.audioStatus === "loading"
-                ? "Opening the microphone…"
-                : "Click, speak, then click again to finish."}
-        </p>
-        <div className="tv-level" aria-hidden="true">
-          <span style={{ transform: `scaleX(${voice.level})` }} />
-        </div>
-        <div className="input-divider">
-          <span>or type a request</span>
-        </div>
         <form
           className="simple-command-form"
           onSubmit={(e) => {
             e.preventDefault();
-            if (!text.trim() || busy) return;
+            if (
+              !text.trim() ||
+              busy ||
+              recording ||
+              voice.audioStatus === "transcribing"
+            )
+              return;
             const request = text;
             setText("");
             void voice.submit(request);
           }}
         >
-          <label className="sr-only" htmlFor="play-command">
-            Your request
-          </label>
-          <textarea
-            id="play-command"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="For example, show me the overdue tasks"
-            disabled={busy}
-            rows={3}
-          />
+          <div className="unified-speech-input">
+            <label className="sr-only" htmlFor="play-command">
+              Your request
+            </label>
+            <textarea
+              id="play-command"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder={
+                recording ? "" : "For example, show me the overdue tasks"
+              }
+              disabled={busy}
+              readOnly={
+                recording ||
+                voice.audioStatus === "loading" ||
+                voice.audioStatus === "transcribing"
+              }
+              className={recording ? "is-listening" : ""}
+              rows={3}
+              maxLength={4000}
+            />
+            {recording && (
+              <div className="unified-waveform-overlay">
+                <SpeakingWaveform level={voice.level} />
+              </div>
+            )}
+            <div className="unified-input-toolbar">
+              <button
+                type="button"
+                className={`unified-mic ${recording ? "is-recording" : ""}`}
+                aria-label={
+                  recording
+                    ? "Finish recording"
+                    : voice.active
+                      ? "Stop listening"
+                      : "Start voice input"
+                }
+                aria-pressed={recording || voice.active}
+                disabled={
+                  !voice.active &&
+                  !recording &&
+                  ((busy && voice.state.status !== "approval") ||
+                    voice.audioStatus === "loading" ||
+                    voice.audioStatus === "transcribing")
+                }
+                onClick={() => void voice.toggleRecording()}
+              >
+                <Icon
+                  name={recording || voice.active ? "stop" : "mic"}
+                  size={20}
+                />
+              </button>
+            </div>
+          </div>
+          <p className="record-help" aria-live="polite">
+            {recording
+              ? "Recording. Stop when you’re finished."
+              : voice.audioStatus === "transcribing"
+                ? "Transcribing your recording…"
+                : voice.audioStatus === "loading"
+                  ? "Opening the microphone…"
+                  : voice.active
+                    ? "Listening for your next request."
+                    : "Type a request, or use the microphone."}
+          </p>
           <button
             className="button button-ink"
             aria-label="Send request"
-            disabled={busy || !text.trim()}
+            disabled={
+              busy ||
+              recording ||
+              voice.audioStatus === "loading" ||
+              voice.audioStatus === "transcribing" ||
+              !text.trim()
+            }
           >
             Send request
           </button>

@@ -52,45 +52,12 @@
   border-radius: 14px;
   padding: 24px;
 }
-.record-button {
-  min-height: 58px;
-  display: flex;
-  gap: 14px;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  border: 0;
-  border-radius: 8px;
-  background: var(--orange);
-  color: #171914;
-  font-size: 17px;
-  font-weight: 500;
-}
-.record-button.is-recording {
-  background: var(--ink);
-  color: var(--paper);
-}
 .record-help {
   font-size: 14px;
   line-height: 1.5;
   text-align: center;
   color: var(--muted);
   margin-top: 13px;
-}
-.input-divider {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin: 25px 0 18px;
-  color: var(--muted);
-  font-size: 14px;
-}
-.input-divider:before,
-.input-divider:after {
-  content: "";
-  height: 1px;
-  background: var(--line);
-  flex: 1;
 }
 .simple-command-form {
   display: grid;
@@ -565,4 +532,104 @@
 }
 .simple-status:empty {
   display: none;
+}
+
+/* Match the navbar edges and Unified's inset microphone input. */
+.playground-page {
+  max-width: none;
+  margin: 0;
+  padding-left: var(--gutter);
+  padding-right: var(--gutter);
+}
+.unified-speech-input {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 1px 2px #00000008;
+  transition:
+    border-color 150ms,
+    box-shadow 150ms;
+}
+.unified-speech-input:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent);
+}
+.simple-command-form .unified-speech-input textarea {
+  min-height: 96px;
+  resize: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+}
+.unified-speech-input textarea.is-listening {
+  color: transparent;
+  caret-color: transparent;
+}
+.unified-input-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  min-height: 40px;
+}
+.unified-mic {
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  transition:
+    background 150ms,
+    transform 150ms;
+}
+.unified-mic:hover {
+  background: var(--line);
+}
+.unified-mic:active {
+  transform: scale(0.96);
+}
+.unified-mic.is-recording {
+  color: white;
+  background: #c5322c;
+  border-color: #c5322c;
+}
+.unified-mic:disabled {
+  opacity: 0.5;
+}
+.unified-waveform-overlay {
+  position: absolute;
+  pointer-events: none;
+  left: 24px;
+  right: 24px;
+  top: 16px;
+  height: 96px;
+  display: flex;
+  align-items: center;
+}
+.speaking-waveform {
+  height: 36px;
+  min-width: 0;
+  flex: 1;
+}
+.speaking-waveform-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  --waveform-color: var(--accent);
+  --waveform-bar-radius: 2px;
+}
+.simple-command-form .record-help {
+  text-align: left;
+  margin: 0;
+  min-height: 22px;
 }

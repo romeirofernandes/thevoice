@@ -10,7 +10,7 @@ The scroll dissolve component was installed using the requested shadcn registry 
 
 ## Unified
 
-Theme-transition behavior is adapted from the user's Unified project: https://github.com/romeirofernandes/unified. Reference source is retained under docs/references. The Voice adds a stepped wipe and keeps reduced-motion and capability fallbacks.
+Theme-transition behavior is adapted from the user's Unified project: https://github.com/romeirofernandes/unified. The textarea, inset microphone control, and live audio/ui waveform are also adapted from Unified’s VoiceFormBuilder and SpeakingWaveform components. The waveform uses the installed MIT-licensed @audio-ui/react package and the existing microphone meter. Reference source is retained under docs/references. The Voice adds a stepped wipe and keeps reduced-motion and capability fallbacks.
 
 ## fonts and icons
 
