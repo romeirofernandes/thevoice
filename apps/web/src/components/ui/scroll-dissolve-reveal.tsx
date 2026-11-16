@@ -102,7 +102,8 @@ const coverFragmentShader = `
     );
 
     vec4 texColor = texture2D(uTexture, uv);
-    
+    // At rest, render the original texture exactly: no rim, sparkle, or hole.
+    if (uDissolve <= 0.0) { gl_FragColor = texColor; return; }
     float gray = getLuminance(texColor.rgb);
     vec3 grayscaleColor = vec3(gray);
     texColor.rgb = mix(texColor.rgb, grayscaleColor, uGrayscale);
@@ -326,9 +327,8 @@ const Scene = ({
       material1Ref.current.uniforms.uGrayscale.value = grayscaleProgress;
       material1Ref.current.uniforms.uEdgeIntensity.value =
         progress * (preserveColor ? 0.12 : 0.5);
-      material1Ref.current.uniforms.uEdgeBrightness.value = preserveColor
-        ? 0
-        : 1.0 - progress;
+      material1Ref.current.uniforms.uEdgeBrightness.value =
+        progress <= 0 ? 0 : 1.0 - progress;
     }
 
     if (material2Ref.current) {
