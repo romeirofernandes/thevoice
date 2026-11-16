@@ -36,3 +36,15 @@ Generated with the built-in image tool for this revision and saved as high-quali
 - `apps/web/public/art/speech-clean-light.jpg`: palette edit of the new dark portrait, retaining its composition and soundwave positions while changing to warm ivory paper and graphite ink, with no blue/cyan.
 
 One sticky canvas now holds the hero and portrait backgrounds. The dissolve is driven by page scroll from y=0, without restarting at the section boundary. The next section explains the speech-accessibility motivation. Reduced-motion mode shows the two matched still images instead of pinning or dissolving them.
+
+
+## readable, centred hero pair
+
+Generated with the built-in image tool and encoded as JPEG at quality 94, retaining the generated 1672 × 941 dimensions.
+
+- `apps/web/public/art/hero-readable-dark.jpg`: referenced the original dark hero. Prompt: redesign the engraved Creation of Adam hands for readable website typography, leave the upper 38% quiet near-black, place the fingertip glow at the exact centre, keep hands below the headline, preserve sharp Renaissance engraving and restrained dithering, warm charcoal and ivory with one orange glow, no text or blue.
+- `apps/web/public/art/hero-readable-light.jpg`: edit of that new dark image. Prompt: preserve the exact hands, gap, framing and empty upper area, change only the palette to warm ivory paper and graphite ink, retain the orange glow, no blue or lettering.
+
+The shader aligns each image's measured glow to viewport centre, which is also the dissolve origin. Its sparkle rim is orange and remains completely absent at scroll zero. Both themes use warm charcoal tokens derived from the original dark artwork. The speaking portrait assets remain unchanged.
+
+Validation: typecheck, all 32 unit tests, production build, and 56 browser checks passed across Chromium, Firefox and WebKit (four unsupported microphone fixtures skipped). Inspected desktop light/dark hero, scrolled glass navigation, the separate browser-preview section, and a 390px mobile hero. The headline stays above the hands and the portrait CTA sits directly below its copy.

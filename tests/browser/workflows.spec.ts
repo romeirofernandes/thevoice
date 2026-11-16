@@ -424,7 +424,7 @@ test("theme shortcut, hero launcher visibility and polished widget controls", as
   await expect(page.locator(".voice-launcher")).toHaveCount(0);
   await expect(page.locator(".experience-fallback")).toHaveAttribute(
     "src",
-    "/art/creation-light-aligned.jpg",
+    "/art/hero-readable-light.jpg",
   );
   const theme = await page.locator("html").getAttribute("data-theme");
   await page.keyboard.press("d");
