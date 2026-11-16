@@ -500,48 +500,16 @@ const features = [
   },
 ];
 function FeatureArt({ type }: { type: string }) {
-  if (type === "infrastructure")
-    return (
-      <div className="infra-art">
-        <span className="infra-user mono">your user</span>
-        <span className="infra-line" />
-        <span className="infra-core">
-          <span className="brand-mark mini">
-            {[8, 15, 22, 13, 7].map((h, i) => (
-              <i key={i} style={{ height: h }} />
-            ))}
-          </span>
-        </span>
-        <span className="infra-line" />
-        <div className="infra-providers mono">
-          <span>cloud</span>
-          <span>local</span>
-        </div>
-      </div>
-    );
-  if (type === "discovery")
-    return (
-      <div className="discovery-art mono">
-        <div>
-          <span>↳</span> /projects <b>route</b>
-        </div>
-        <div>
-          <span>↳</span> createProject() <b>action</b>
-        </div>
-        <div>
-          <span>↳</span> “project name” <b>field</b>
-        </div>
-      </div>
-    );
   return (
-    <div className="approval-art">
-      <span className="mono">ready for your review</span>
-      <div>
-        <span className="tiny-check">✓</span> move 3 tasks to next week
-      </div>
-      <span className="approval-button">
-        approve changes <span></span>
-      </span>
+    <div className="feature-illustration">
+      <img
+        src={`/art/${type}.png`}
+        alt=""
+        width="1280"
+        height="1280"
+        loading="lazy"
+        decoding="async"
+      />
     </div>
   );
 }

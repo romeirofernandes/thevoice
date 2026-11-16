@@ -13,3 +13,7 @@ Prompt: wide 16:9 experimental software-site background. Monumental fine-stipple
 ## replacement connection illustration
 
 Generated with the built-in image tool: a crisp ivory ceramic soundwave becomes an upright cursor, with restrained orange signal rings on charcoal. No portrait, grain, stippling, or ASCII texture. Runtime JPEG preserves the high-resolution original PNG in assets/generated/connection.png.
+
+## transparent feature illustrations
+
+Generated separately with transparent_background=true using the built-in image tool. Three matching, sharp ivory/graphite/orange ceramic objects: server stack and cloud (infrastructure.png), magnifying glass and connected interface tiles (discovery.png), shield and approval cards (approval.png). All retain real PNG alpha. No grain, dither, text, or background plane was requested. Displayed below their native 1280×1280 resolution.
