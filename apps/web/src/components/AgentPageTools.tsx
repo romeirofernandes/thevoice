@@ -39,7 +39,7 @@ export function AgentPageTools() {
       <a href="#agents">MCP setup</a>
       <ActionSwapBlurButton
         className="copy-page-button"
-        style={{ borderRadius: 6, width: 236, justifyContent: "flex-start" }}
+        style={{ borderRadius: 6, justifyContent: "center" }}
         items={[
           { id: "copy", label: "Copy page for AI", icon: <Icon name="copy" size={16} /> },
           { id: "copied", label: "Copied for your agent", icon: <Icon name="check" size={16} /> },
