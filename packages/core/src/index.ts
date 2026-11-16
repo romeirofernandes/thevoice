@@ -148,7 +148,8 @@ export class VoiceController {
       this.update({ results: [...results] });
     }
     const count = (status: StepStatus) => results.filter(r => r.status === status).length;
-    const message = signal.aborted ? 'Stopped. Completed changes remain in place.' : `${count('completed')} completed${count('failed') ? `, ${count('failed')} failed` : ''}${count('skipped') ? `, ${count('skipped')} skipped` : ''}${count('unverified') ? `, ${count('unverified')} unverified` : ''}.`;
+    const detail = results.filter(r=>r.status==='completed').slice(0,3).map(r=>r.message).join(' ');
+    const message = signal.aborted ? 'Stopped. Completed changes remain in place.' : `${count('completed')} completed${count('failed') ? `, ${count('failed')} failed` : ''}${count('skipped') ? `, ${count('skipped')} skipped` : ''}${count('unverified') ? `, ${count('unverified')} unverified` : ''}.${detail ? ` ${detail}` : ''}`;
     const summary = results.map(r => `${r.step.operation} ${r.step.target}: ${r.status} (${r.message})`).join('\n');
     this.update({ status: 'done', results, message, history: [...this.state.history, { role: 'assistant' as const, content: `${message}\n${summary}` }].slice(-24) });
     await this.remember();

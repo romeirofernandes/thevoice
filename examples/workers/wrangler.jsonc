@@ -1,0 +1,11 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "thevoice-host-integration",
+  "main": "index.ts",
+  "compatibility_date": "2026-11-16",
+  "vars": {
+    "HOST_ORIGIN": "https://your-app.example",
+    "HOST_AUTH_URL": "https://your-app.example/api/session/verify"
+  }
+  // Set GROQ_API_KEY and HOST_AUTH_SERVICE_TOKEN with wrangler secret put.
+}

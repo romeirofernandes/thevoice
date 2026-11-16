@@ -1,0 +1,11 @@
+# generated artwork
+
+Both assets were generated with the built-in image_gen tool for this project. Original PNGs remain in the project. The art is inspired by public-domain Renaissance work, not a claim that these are photographs of an original fresco.
+
+## creation.png
+
+Prompt: wide 16:9 fine-art digital print for The Voice. Two enormous anatomically convincing Renaissance sculptural hands reaching toward each other, fingertips almost touching at center, left hand entering from lower left and right hand entering from upper right. Classical engraving with extremely fine stippling, ordered black-and-white dither pixels, and occasional ASCII-like tiny marks in shadows. Ivory chalk marble flesh against near-black charcoal paper. A restrained burnt orange point in the fingertip gap. Hands in the middle 55%, clean upper and lower negative space for typography. No text, UI, border, or watermark.
+
+## speech.png
+
+Prompt: wide 16:9 experimental software-site background. Monumental fine-stippled classical marble head in right-facing profile, mouth slightly open, right half of frame, dissolving horizontally into ordered dithering pixels and ASCII-like specks toward the left. Warm ivory and black engraving with defined anatomy. Charcoal background, burnt orange light at the mouth and thin organic waveform extending across the empty left half. Museum lithography meets early computer graphics. No text, logos, border, or watermark.

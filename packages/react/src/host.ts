@@ -15,15 +15,16 @@ export function browserHost(options: BrowserHostOptions = {}): HostAdapter {
   const nodes = new Map<string, HTMLElement>();
   const blocked = (el: Element) => !!el.closest('[data-voice-private],[data-thevoice],input[type=password],input[type=hidden],[autocomplete="current-password"],[autocomplete="new-password"]') || !!(options.exclude && el.closest(options.exclude));
   const visible = (el: HTMLElement) => !blocked(el) && !el.closest('[hidden],[inert],[aria-hidden="true"]') && el.getClientRects().length>0 && getComputedStyle(el).visibility !== 'hidden';
+  const safeText = (el: Element) => { const clone=el.cloneNode(true) as Element; clone.querySelectorAll('[data-voice-private],[data-thevoice],input[type=password],input[type=hidden]').forEach(n=>n.remove()); if(options.exclude)clone.querySelectorAll(options.exclude).forEach(n=>n.remove()); return clone.textContent || ''; };
   const name = (el: HTMLElement) => {
-    const labelled = el.getAttribute('aria-labelledby')?.split(/\s+/).map(id=>document.getElementById(id)).filter((n): n is HTMLElement=>!!n&&!blocked(n)).map(n=>n.textContent).join(' ');
+    const labelled = el.getAttribute('aria-labelledby')?.split(/\s+/).map(id=>document.getElementById(id)).filter((n): n is HTMLElement=>!!n&&!blocked(n)).map(n=>safeText(n)).join(' ');
     const labels = (el as HTMLInputElement).labels;
-    return (el.getAttribute('aria-label') || labelled || (labels && [...labels].filter(n=>!blocked(n)).map(l=>l.textContent).join(' ')) || el.getAttribute('placeholder') || el.textContent || el.getAttribute('name') || '').trim().replace(/\s+/g,' ').slice(0,200);
+    return (el.getAttribute('aria-label') || labelled || (labels && [...labels].filter(n=>!blocked(n)).map(l=>safeText(l)).join(' ')) || el.getAttribute('placeholder') || safeText(el) || el.getAttribute('name') || '').trim().replace(/\s+/g,' ').slice(0,200);
   };
   const getRoute=()=>options.route?.() ?? `${location.pathname}${location.search}${location.hash}`;
   const snapshot = () => {
     nodes.clear(); const capabilities: Capability[]=[];
-    const root=options.root?.() ?? document.body;
+    const root=options.root?options.root():document.body;
     if(root) for(const el of root.querySelectorAll<HTMLElement>('a[href],button,input,textarea,select,[role="button"],[data-voice-content]')) {
       if(!visible(el)) continue;
       const label=name(el); if(!label) continue;
@@ -40,7 +41,7 @@ export function browserHost(options: BrowserHostOptions = {}): HostAdapter {
         if(el instanceof HTMLInputElement && ['submit','button','reset','file','image','checkbox','radio'].includes(el.type)) continue;
         if((el as HTMLInputElement).readOnly) continue;
         cap={id,name:label,kind:'field',value:options.includeValues===false?undefined:el.value,disabled};
-      } else if(el.hasAttribute('data-voice-content')) cap={id,name:label,kind:'content',value:(el.textContent||'').slice(0,1000)};
+      } else if(el.hasAttribute('data-voice-content')) cap={id,name:label,kind:'content',value:safeText(el).slice(0,1000)};
       else cap={id,name:label,kind:'button',consequential:true,disabled};
       nodes.set(id,el);capabilities.push(cap);
       if(capabilities.length>=120) break;
@@ -73,7 +74,7 @@ export function browserHost(options: BrowserHostOptions = {}): HostAdapter {
       return {verified:getRoute()===path,evidence:`Navigation to ${path}${getRoute()===path?' completed.':' was requested; router completion was not observed.'}`};
     }
     if(!el || !visible(el) || (el as HTMLButtonElement).disabled) throw new Error('Control is no longer available.');
-    if(step.operation==='read') return {verified:true,evidence:'Read the current control.',data:(el as HTMLInputElement).value??el.textContent};
+    if(step.operation==='read') { const value=(el as HTMLInputElement).value??safeText(el); return {verified:true,evidence:`${name(el)}: ${value}`.slice(0,1200),data:value}; }
     if(step.operation==='fill' || step.operation==='select') {
       const value=step.args.value;
       if(typeof value!=='string') throw new Error('Provide a text value for this control.');

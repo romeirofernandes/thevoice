@@ -1,0 +1,52 @@
+/* Reveal the incoming theme like anatomycn, keyed to next-themes' html class. */
+::view-transition-old(root) {
+  animation: none;
+  z-index: -1;
+}
+
+html.dark::view-transition-new(root) {
+  will-change: clip-path, filter;
+  animation: theme-reveal-bottom-up 850ms cubic-bezier(0.45, 0, 0.55, 1) both;
+}
+
+html:not(.dark)::view-transition-new(root) {
+  will-change: clip-path, filter;
+  animation: theme-reveal-top-down 850ms cubic-bezier(0.45, 0, 0.55, 1) both;
+}
+
+@keyframes theme-reveal-bottom-up {
+  from {
+    clip-path: polygon(0 100%, 100% 100%, 100% 100%, 0 100%);
+    filter: blur(8px);
+  }
+  50% { filter: blur(4px); }
+  to {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    filter: blur(0);
+  }
+}
+
+@keyframes theme-reveal-top-down {
+  from {
+    clip-path: polygon(0 0, 100% 0, 100% 0, 0 0);
+    filter: blur(8px);
+  }
+  50% { filter: blur(4px); }
+  to {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    filter: blur(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root) { animation: none; }
+  ::view-transition-new(root) {
+    animation: theme-reveal-fade 150ms ease-out;
+    filter: none;
+  }
+}
+
+@keyframes theme-reveal-fade {
+  from { opacity: 0; }
+}
+

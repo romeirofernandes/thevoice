@@ -8,3 +8,7 @@ test-results/
 .taste-skill/chrome-*/
 .taste-skill/shots/
 .DS_Store
+.scratch/packages/
+.scratch/consumer/
+.scratch/worker-build/
+.taste-skill/gate/
