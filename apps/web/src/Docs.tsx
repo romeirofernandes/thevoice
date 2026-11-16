@@ -1,5 +1,11 @@
 import { useEffect, useState } from "react";
 import { CopyCode, Icon } from "./App";
+import "./docs-code.css";
+import Prism from "prismjs";
+import "prismjs/components/prism-typescript";
+import "prismjs/components/prism-jsx";
+import "prismjs/components/prism-tsx";
+import "prismjs/components/prism-bash";
 const sections = [
   ["start", "start here"],
   ["integration", "React integration"],
@@ -10,13 +16,23 @@ const sections = [
   ["policy", "execution & approvals"],
   ["privacy", "privacy & persistence"],
   ["deployment", "deployment"],
-  ["credits", "credits & limits"],
 ];
 function Code({ children }: { children: string }) {
+  const language = /\b(import|export|const|return)\b/.test(children)
+    ? "tsx"
+    : "bash";
+  const highlighted = Prism.highlight(
+    children,
+    Prism.languages[language],
+    language,
+  );
   return (
     <div className="docs-code">
       <pre>
-        <code>{children}</code>
+        <code
+          className={`language-${language}`}
+          dangerouslySetInnerHTML={{ __html: highlighted }}
+        />
       </pre>
       <CopyCode code={children} />
     </div>
@@ -49,7 +65,6 @@ export default function Docs() {
               aria-current={active === id ? "location" : undefined}
             >
               {label}
-              <span aria-hidden="true">↗</span>
             </a>
           ))}
         </nav>
@@ -318,44 +333,6 @@ export default function Docs() {
             client/router integration example. They must be wired to your
             existing authentication and application backend.
           </p>
-        </section>
-        <section id="credits">
-          <h2>credits & honest limits.</h2>
-          <p>
-            The landing uses generated artwork inspired by Michelangelo’s
-            public-domain Creation of Adam. The scroll dissolve component comes
-            from{" "}
-            <a href="https://github.com/Ashutoshx7/VengeanceUI">VengeanceUI</a>.
-            Magnetic button code comes from <a href="https://beui.dev">beUI</a>.
-            Theme transitions build on{" "}
-            <a href="https://github.com/romeirofernandes/unified">Unified</a>.
-            Interaction choices follow{" "}
-            <a href="https://github.com/emilkowalski/skills">
-              Emil Kowalski’s design-engineering guidance
-            </a>
-            .
-          </p>
-          <p>
-            Fonts: Bricolage Grotesque, Instrument Serif, and DM Mono. Icons:
-            Hugeicons, free Stroke Rounded. Third-party notices and source
-            licenses are retained in the repository.
-          </p>
-          <p>
-            The initial target is English on desktop Chrome, Edge, Firefox, and
-            Safari. Automated Chromium, Firefox, and WebKit checks are
-            supplemented by a real-browser verification checklist. Real
-            microphone, local-model hardware, and cloud credentials are
-            environment-dependent checks, not things a passing mocked test
-            proves.
-          </p>
-          <p>
-            The framework cannot automatically operate every custom widget,
-            bypass permissions, or control unrelated websites. Register actions
-            where correctness matters.
-          </p>
-          <a className="button button-ink" href="/playground">
-            try the playground <Icon />
-          </a>
         </section>
       </article>
     </div>

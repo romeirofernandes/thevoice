@@ -1,0 +1,92 @@
+/* Readable code tokens in both themes. */
+.docs-code pre {
+  font-size: 13px;
+  line-height: 1.8;
+  tab-size: 2;
+}
+.docs-code .token.comment,
+.docs-code .token.prolog {
+  color: var(--muted);
+  font-style: italic;
+}
+.docs-code .token.keyword,
+.docs-code .token.atrule,
+.docs-code .token.tag {
+  color: var(--accent);
+}
+.docs-code .token.string,
+.docs-code .token.attr-value {
+  color: #356747;
+}
+.docs-code .token.function,
+.docs-code .token.class-name {
+  color: #39688c;
+}
+.docs-code .token.number,
+.docs-code .token.boolean,
+.docs-code .token.constant {
+  color: #83592a;
+}
+.docs-code .token.operator,
+.docs-code .token.punctuation {
+  color: var(--muted);
+}
+.docs-code .token.property,
+.docs-code .token.attr-name {
+  color: #875c31;
+}
+[data-theme="dark"] .docs-code .token.string,
+[data-theme="dark"] .docs-code .token.attr-value {
+  color: #a3c59a;
+}
+[data-theme="dark"] .docs-code .token.function,
+[data-theme="dark"] .docs-code .token.class-name {
+  color: #a0c6e2;
+}
+[data-theme="dark"] .docs-code .token.number,
+[data-theme="dark"] .docs-code .token.boolean,
+[data-theme="dark"] .docs-code .token.constant,
+[data-theme="dark"] .docs-code .token.property,
+[data-theme="dark"] .docs-code .token.attr-name {
+  color: #ddbd8b;
+}
+.docs-article p {
+  font-size: 16px;
+  line-height: 1.75;
+}
+.docs-article p code {
+  font-size: 13px;
+}
+.docs-sidebar nav > a {
+  font-size: 14px;
+}
+.docs-sidebar > .mono,
+.docs-sidebar > .docs-version {
+  font-size: 12px;
+}
+.docs-intro > .mono {
+  display: none;
+}
+.docs-callout {
+  font-size: 15px;
+}
+.docs-article h2 {
+  font-size: 34px;
+  letter-spacing: -0.025em;
+}
+@media (max-width: 600px) {
+  .docs-code pre {
+    font-size: 12px;
+    padding: 18px;
+  }
+  .docs-article p {
+    font-size: 16px;
+  }
+  .docs-sidebar nav > a {
+    font-size: 13px;
+    min-height: 44px;
+  }
+  .docs-sidebar > .mono {
+    font-size: 12px;
+  }
+}
