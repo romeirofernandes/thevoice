@@ -926,3 +926,6 @@ h2 em,
 .experience-hero:focus-within {
   opacity: 1 !important;
 }
+.footer.section-pad {
+  padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+}
