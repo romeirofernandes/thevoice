@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ActionSwapBlurButton } from "./motion/action-swap-blur";
 import { Icon } from "../App";
 export function pageAgentPrompt(article: HTMLElement) {
@@ -18,13 +18,28 @@ export function pageAgentPrompt(article: HTMLElement) {
 }
 export function AgentPageTools() {
   const [state, setState] = useState("copy");
+  const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => {
+    if (resetTimer.current) clearTimeout(resetTimer.current);
+  }, []);
+
+  const showFeedback = (nextState: "copied" | "error") => {
+    if (resetTimer.current) clearTimeout(resetTimer.current);
+    setState(nextState);
+    resetTimer.current = setTimeout(() => {
+      setState("copy");
+      resetTimer.current = null;
+    }, 1800);
+  };
+
   return (
     <div className="agent-page-tools" data-agent-exclude="">
       <a href="/llms-full.txt">Open Markdown</a>
       <a href="#agents">MCP setup</a>
       <ActionSwapBlurButton
         className="copy-page-button"
-        style={{ borderRadius: 6 }}
+        style={{ borderRadius: 6, width: 236, justifyContent: "flex-start" }}
         items={[
           { id: "copy", label: "Copy page for AI", icon: <Icon name="copy" size={16} /> },
           { id: "copied", label: "Copied for your agent", icon: <Icon name="check" size={16} /> },
@@ -37,9 +52,9 @@ export function AgentPageTools() {
           if (!article) return;
           try {
             await navigator.clipboard.writeText(pageAgentPrompt(article));
-            setState("copied");
+            showFeedback("copied");
           } catch {
-            setState("error");
+            showFeedback("error");
           }
         }}
         aria-live="polite"

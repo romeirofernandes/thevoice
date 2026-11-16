@@ -49,11 +49,10 @@ export interface ActionSwapIconProps {
   className?: string;
 }
 
-// The arriving layer springs in, so a second press mid-swap bends it toward
-// the new target instead of restarting. The leaving layer is a little quicker,
-// still long enough to cross the arrival so the swap reads as one morph.
-const BLUR_TRANSITION = SPRING_SWAP;
-const BLUR_EXIT_TRANSITION = { duration: 0.16, ease: EASE_OUT } as const;
+// Blur swaps use a short eased crossfade so tiny controls do not wobble when
+// labels differ in width. Roll and cascade keep their spring timing below.
+const BLUR_TRANSITION = { duration: 0.18, ease: EASE_OUT } as const;
+const BLUR_EXIT_TRANSITION = { duration: 0.12, ease: EASE_OUT } as const;
 const ROLL_TRANSITION = SPRING_SWAP;
 const ROLL_EXIT_TRANSITION = { duration: 0.14, ease: EASE_OUT } as const;
 // A light blur softens the crossing without smearing small glyphs.
@@ -84,7 +83,7 @@ const CASCADE_LETTER_VARIANTS: Variants = {
 
 const TEXT_VARIANTS: Record<CoreAnimation, Variants> = {
   blur: {
-    initial: { opacity: 0, scale: 0.9, filter: SWAP_BLUR },
+    initial: { opacity: 0, scale: 1, filter: SWAP_BLUR },
     animate: {
       opacity: 1,
       scale: 1,
@@ -93,7 +92,7 @@ const TEXT_VARIANTS: Record<CoreAnimation, Variants> = {
     },
     exit: {
       opacity: 0,
-      scale: 0.96,
+      scale: 1,
       filter: SWAP_BLUR,
       transition: BLUR_EXIT_TRANSITION,
     },
@@ -117,7 +116,7 @@ const TEXT_VARIANTS: Record<CoreAnimation, Variants> = {
 
 const ICON_VARIANTS: Record<CoreAnimation, Variants> = {
   blur: {
-    initial: { opacity: 0, scale: 0.25, filter: SWAP_BLUR },
+    initial: { opacity: 0, scale: 0.9, filter: SWAP_BLUR },
     animate: {
       opacity: 1,
       scale: 1,
@@ -126,7 +125,7 @@ const ICON_VARIANTS: Record<CoreAnimation, Variants> = {
     },
     exit: {
       opacity: 0,
-      scale: 0.25,
+      scale: 0.9,
       filter: SWAP_BLUR,
       transition: BLUR_EXIT_TRANSITION,
     },
