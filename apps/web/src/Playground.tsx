@@ -53,8 +53,8 @@ const initial: HostState = {
 };
 const suggestions = [
   "show me the overdue tasks",
-  "create a project called Launch, invite Sarah, and add a task",
-  "I’m Alex, a designer in a team of five",
+  "create a project called Launch, invite Sarah, and add a task called Plan the launch",
+  "Open onboarding and fill out my profile: I’m Alex, a designer in a team of five",
   "assign it to Sarah",
 ];
 function describeStep(step: Step) {
@@ -85,7 +85,7 @@ function VoicePanel({ provider }: { provider: string }) {
   const examples = [
     { label: "Show overdue tasks", request: suggestions[0] },
     { label: "Fill out my profile", request: suggestions[2] },
-    { label: "Create a project", request: suggestions[1] },
+    { label: "Run a project workflow", request: suggestions[1] },
   ];
   const recording = voice.audioStatus === "listening";
   return (
@@ -195,9 +195,7 @@ function VoicePanel({ provider }: { provider: string }) {
         </div>
       ) : null}
       <p className="tv-message simple-status" role="status" aria-live="polite">
-        {voice.state.status === "idle"
-          ? "Choose an example below to see how it works."
-          : voice.state.message}
+        {voice.state.status === "idle" ? "" : voice.state.message}
       </p>
       {voice.state.status === "approval" && voice.state.plan ? (
         <div className="simple-approval">

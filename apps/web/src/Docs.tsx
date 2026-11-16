@@ -109,7 +109,7 @@ export default function Docs() {
           </p>
           <Code>
             {
-              "cp .env.example .env\n# Set VOICE_PROVIDER=groq and GROQ_API_KEY in .env\n# Or choose VOICE_PROVIDER=local and your model endpoints\nnpm run dev"
+              "cp .env.example .env\n# Set VOICE_PROVIDER=groq and GROQ_API_KEYS in .env\n# Or choose VOICE_PROVIDER=local and your model endpoints\nnpm run dev"
             }
           </Code>
           <div className="docs-callout">
@@ -168,7 +168,7 @@ export default function Docs() {
             separately host Whisper and Ollama for a local-infrastructure
             deployment.
           </p>
-          <Code>{`import { createVoiceApp, groqProviders } from "@thevoice/server";\n\nconst voice = createVoiceApp({\n  allowedOrigins: ["https://your-app.example"],\n  authenticate: async (request) => {\n    // Replace this with your existing authenticated session lookup.\n    const session = await getHostSession(request);\n    return session\n      ? { userId: session.userId, projectId: session.projectId }\n      : null;\n  },\n  providers: groqProviders({\n    apiKey: process.env.GROQ_API_KEY!,\n    transcriptionModel: "whisper-large-v3",\n    model: "qwen/qwen3.8-27b",\n  }),\n});\n// Mount with your Hono app: app.route("/api/voice", voice);`}</Code>
+          <Code>{`import { createVoiceApp, groqProviders } from "@thevoice/server";\n\nconst voice = createVoiceApp({\n  allowedOrigins: ["https://your-app.example"],\n  authenticate: async (request) => {\n    // Replace this with your existing authenticated session lookup.\n    const session = await getHostSession(request);\n    return session\n      ? { userId: session.userId, projectId: session.projectId }\n      : null;\n  },\n  providers: groqProviders({\n    apiKeys: process.env.GROQ_API_KEYS!.split(","),\n    transcriptionModel: "whisper-large-v3",\n    model: "qwen/qwen3.8-27b",\n  }),\n});\n// Mount with your Hono app: app.route("/api/voice", voice);`}</Code>
           <p>
             <code>getHostSession</code> is your host application’s
             authentication hook, not a built-in function. There is deliberately

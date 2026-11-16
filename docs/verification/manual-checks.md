@@ -15,7 +15,7 @@ Automated fixtures do not establish microphone quality, actual Safari behavior, 
 
 ## providers and deployment
 
-- [ ] With developer-supplied credentials, run Groq transcription and validated Qwen plans against the reference host.
+- [x] With developer-supplied credentials, run Groq transcription and validated Qwen plans against the reference host. Verified with a known spoken WAV fixture and live browser execution.
 - [ ] Run a local Whisper server and Ollama with an installed model. Repeat navigation, form filling, and registered actions.
 - [ ] Disable cloud networking in local-only mode. Verify inference continues or reports an error without fallback.
 - [ ] Deploy the Worker example with host authentication and rate limits. Check requests from the allowed origin and rejected origins.

@@ -23,3 +23,12 @@ The creation and speech artwork was generated using the built-in image-generatio
 ## local wake recognition
 
 The opt-in wake integration loads Transformers.js from jsDelivr and Whisper Tiny English weights from Hugging Face. Review the licenses and deployment terms for those separately hosted dependencies when distributing or mirroring them. Microphone audio is processed in the browser worker in this mode.
+
+
+## React Bits Glide Select
+
+The Glide Select source comes from https://github.com/DavidHDev/react-bits/tree/main/src/ts-default/Micro/GlideSelect and is used in the website only. Its MIT + Commons Clause license is retained at docs/references/react-bits/LICENSE.
+
+## Lenis and Prism
+
+Lenis supplies smooth scrolling, and Prism supplies documentation syntax highlighting. Their licenses remain with their installed packages.

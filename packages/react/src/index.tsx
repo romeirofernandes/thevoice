@@ -436,7 +436,7 @@ export function VoiceWidget({
           aria-label="Send request"
           type="submit"
         >
-          ↗
+          Send
         </button>
       </form>
       <div className="tv-toolbar">

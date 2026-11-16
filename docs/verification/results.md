@@ -5,8 +5,8 @@ GATE: FAIL 37 on the custom landing checker. No design-gate pass is claimed.
 ## automated checks
 
 - TypeScript checking passes.
-- 26 unit/integration tests pass across workflow execution, server boundaries, local-only provider routing, DOM privacy, CLI setup and installed-bin invocation, audio cancellation, and wake-detector lifecycle.
-- 22 Playwright checks pass across Chromium, Firefox, and WebKit. Two microphone tests are intentionally skipped outside Chromium because that fixture uses Chromium's fake audio device.
+- 27 unit/integration tests pass across workflow execution, server boundaries, local-only provider routing, DOM privacy, CLI setup and installed-bin invocation, audio cancellation, and wake-detector lifecycle.
+- 25 Playwright checks pass across Chromium, Firefox, and WebKit. Two microphone tests are intentionally skipped outside Chromium because that fixture uses Chromium's fake audio device.
 - the browser suite covers actual host-state changes, approval, clarification, cancellation, keyboard focus, theme persistence, and overflow at 320, 768, 1024, and 1440 pixels.
 - all four distributable packages build with typed exports. Packed tarballs install and import in a separate consumer project. Licenses and readmes are included.
 - the CLI previews client, server, and configuration scaffolding without writing until --apply. Existing setup is not overwritten.
@@ -64,7 +64,7 @@ notable mismatches include treating Three.js #include <common> as a reserved ide
 
 ## not verified in this environment
 
-- live Groq transcription and Qwen responses: no API credential was available.
+- live Groq transcription and Qwen responses are now verified with developer-supplied credentials. The browser microphone path using a known spoken WAV fixture also completed a real host filter action. Credentials are kept only in ignored local configuration.
 - live Whisper/Ollama inference and local hardware performance: model services were not provisioned. whisper.cpp needs FFmpeg and --convert for browser recording formats.
 - real-microphone accuracy, long hands-free sessions, and local wake-model performance across physical devices. Mocked tests establish lifecycle and routing behavior, not recognition quality.
 - real Chrome, Edge, Firefox, and Safari audio permissions/codecs and screen-reader checks with VoiceOver/NVDA. WebKit automation is not certification of real Safari audio.
@@ -72,3 +72,20 @@ notable mismatches include treating Three.js #include <common> as a reserved ide
 - authenticated production hosting and npm registry publication. Source packaging and deployment dry runs are complete.
 
 the actionable checklist is in manual-checks.md. These limitations are also described in the integration documentation.
+
+
+## interface revision
+
+- simplified the playground into a request panel and a live workspace, with a larger microphone control, textarea, examples, and optional voice settings.
+- integrated the requested React Bits Glide Select in activation and task-filter controls, with its license retained.
+- removed the public credits section, added code syntax highlighting, and increased small body/code/label sizes.
+- loosened hero letter spacing, removed repeated diagonal arrows, and added the linked crafted-by attribution with a wavy underline.
+- added Lenis scrolling and ordered section-part entrances, with reduced-motion and keyboard alternatives.
+- replaced the portrait with a clean abstract signal illustration and generated three sharp transparent feature illustrations. Native alpha channels were verified.
+- browser tests run on a separate sandbox port so automated fixtures never consume the developer's live Groq keys.
+
+### live workflow follow-up
+
+The microphone E2E check used a known spoken WAV fixture as Chromium's audio input; it was not a physical microphone accuracy test. The requested models were used without switching providers or models. A live profile check initially asked for clarification because the example supplied a statement rather than a command; the example was updated to request opening and filling onboarding explicitly.
+
+After making the examples explicit (including a task title), live profile filling and the approved three-step workflow both passed against the configured Groq/Qwen models. The completed workflow created Launch, added Sarah to the local workspace, and added the specified task. Required missing values still produce clarifications rather than invented inputs.

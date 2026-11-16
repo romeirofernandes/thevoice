@@ -21,7 +21,7 @@ the no-key playground uses a deterministic interpreter for its suggested typed c
 cp .env.example .env
 ```
 
-set `VOICE_PROVIDER=groq` and `GROQ_API_KEY` in `.env`, then restart. credentials stay on the backend. alternatively set `VOICE_PROVIDER=local`, start Whisper and Ollama, and configure their endpoints and installed model. with whisper.cpp, install FFmpeg and start whisper-server with `--convert` to accept browser recordings.
+set `VOICE_PROVIDER=groq` and `GROQ_API_KEYS` (comma-separated) in `.env`, then restart. credentials stay on the backend. alternatively set `VOICE_PROVIDER=local`, start Whisper and Ollama, and configure their endpoints and installed model. with whisper.cpp, install FFmpeg and start whisper-server with `--convert` to accept browser recordings.
 
 ## what is here
 

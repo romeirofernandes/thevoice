@@ -563,3 +563,6 @@
 .host-nav > button > span:empty {
   display: none;
 }
+.simple-status:empty {
+  display: none;
+}
