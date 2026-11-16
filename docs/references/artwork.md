@@ -17,3 +17,12 @@ Generated with the built-in image tool: a crisp ivory ceramic soundwave becomes 
 ## transparent feature illustrations
 
 Generated separately with transparent_background=true using the built-in image tool. Three matching, sharp ivory/graphite/orange ceramic objects: server stack and cloud (infrastructure.png), magnifying glass and connected interface tiles (discovery.png), shield and approval cards (approval.png). All retain real PNG alpha. No grain, dither, text, or background plane was requested. Displayed below their native 1280×1280 resolution.
+
+## warm light hero and intent transition
+
+Generated with the built-in image-generation tool, then encoded as high-quality JPEG derivatives without changing dimensions.
+
+- `apps/web/public/art/creation-light.jpg`: wide 16:9 Creation of Adam inspired engraved hands, warm ivory #eeece4 paper, charcoal/graphite stipple and refined dithering, tiny burnt-orange spark, generous upper negative space, no lettering and explicitly no blue/cyan/cool gray.
+- `apps/web/public/art/intent-signal.jpg`: wide Renaissance engraved hand releasing an orange point into charcoal particles, dither squares and fine soundwave lines, warm ivory paper, clean sparse editorial composition, no lettering or blue. Used as the second texture of the new scroll-dissolve chapter.
+
+The dark hero retains the original artwork. Light mode now uses its own illustration rather than a CSS-inverted dark image.

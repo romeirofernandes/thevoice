@@ -403,7 +403,7 @@ export function ScrollDissolveReveal({
         <Canvas
           dpr={[1, 2]}
           frameloop="demand"
-          gl={{ antialias: true, alpha: dissolveToBackground }}
+          gl={{ antialias: true, alpha: true }}
         >
           <OrthographicCamera
             makeDefault

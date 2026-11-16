@@ -85,7 +85,6 @@ export function Brand() {
   );
 }
 function Header() {
-  const openVoice = useOpenVoice();
   const [open, setOpen] = useState(false);
   return (
     <header className="site-header">
@@ -106,7 +105,7 @@ function Header() {
       </nav>
       <div className="header-actions">
         <ThemeToggle />
-        <button className="nav-cta" data-thevoice="" onClick={openVoice}>Speak now</button>
+
         <button
           className="menu-button icon-button"
           aria-label={open ? "Close navigation" : "Open navigation"}
@@ -207,11 +206,6 @@ function Reveal({
 function Hero() {
   const openVoice = useOpenVoice();
   const scrollRef = useRef<HTMLDivElement>(null);
-  const [enhanced, setEnhanced] = useState(false);
-  useEffect(() => {
-    if (!matchMedia("(prefers-reduced-motion:reduce)").matches)
-      setEnhanced(true);
-  }, []);
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
@@ -228,23 +222,20 @@ function Hero() {
     <div className="hero-scroll" ref={scrollRef}>
       <section className="hero" ref={ref} data-enter="">
         <div className="hero-art" aria-hidden="true">
-          <img src="/art/creation.jpg" alt="" fetchPriority="high" />
-          {enhanced && (
-            <div className="hero-dissolve">
-              <ArtBoundary>
-                <Suspense fallback={null}>
-                  <Dissolve
-                    imageFront="/art/creation.jpg"
-                    imageBack="/art/creation.jpg"
-                    scrollTargetRef={scrollRef}
-                    dissolveToBackground
-                    containerClassName="hero-dissolve-container"
-                    className="hero-dissolve-stage"
-                  />
-                </Suspense>
-              </ArtBoundary>
-            </div>
-          )}
+          <picture>
+            <img
+              className="hero-art-dark"
+              src="/art/creation.jpg"
+              alt=""
+              fetchPriority="high"
+            />
+            <img
+              className="hero-art-light"
+              src="/art/creation-light.jpg"
+              alt=""
+              fetchPriority="high"
+            />
+          </picture>
         </div>
         <div className="hero-topline" data-hero-enter>
           <span>
@@ -406,12 +397,49 @@ function ProductPreview() {
     </div>
   );
 }
+function IntentTransition() {
+  const reduced = useReducedMotion();
+  return (
+    <section
+      className="intent-transition"
+      aria-label="From spoken intent to action"
+    >
+      {reduced ? (
+        <img className="intent-still" src="/art/intent-signal.jpg" alt="" />
+      ) : (
+        <ArtBoundary>
+          <Suspense
+            fallback={
+              <img
+                src="/art/intent-signal.jpg"
+                alt=""
+                className="dissolve-fallback"
+              />
+            }
+          >
+            <Dissolve
+              imageFront="/art/creation-light.jpg"
+              imageBack="/art/intent-signal.jpg"
+              containerClassName="intent-dissolve"
+              className="intent-stage"
+            />
+          </Suspense>
+        </ArtBoundary>
+      )}
+      <div className="intent-caption">
+        <h2>
+          intent, <em>in motion.</em>
+        </h2>
+        <p>A few words. A way forward.</p>
+      </div>
+    </section>
+  );
+}
 function Framework() {
   return (
     <section className="framework section-pad" id="how-it-works">
       <div className="framework-layout">
         <Reveal className="framework-copy">
-          <span className="section-label">The framework</span>
           <h2>
             your app.
             <br />
@@ -690,6 +718,7 @@ function Landing() {
   return (
     <>
       <Hero />
+      <IntentTransition />
       <Framework />
       <Ownership />
       <Install />
@@ -699,6 +728,9 @@ function Landing() {
   );
 }
 export default function App() {
+  useEffect(() => {
+    document.documentElement.removeAttribute("data-app-loading");
+  }, []);
   useEffect(() => {
     const keys = () => {
       document.documentElement.dataset.keyboard = "true";
