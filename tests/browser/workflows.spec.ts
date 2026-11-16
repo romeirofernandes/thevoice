@@ -173,3 +173,28 @@ test("keyboard focus reveals below-fold interactive content immediately", async 
     ),
   ).toBe("1");
 });
+test("requested select, code highlighting, and attribution are usable", async ({
+  page,
+}) => {
+  await page.goto("/playground");
+  const filter = page.getByRole("combobox", { name: "Filter tasks" });
+  await filter.focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(filter).toContainText("Overdue only");
+  await expect(page.locator(".task-table-row")).toHaveCount(3);
+  await page.goto("/docs");
+  await expect(page.locator(".docs-code .token").first()).toBeVisible();
+  await expect(page.locator("#credits")).toHaveCount(0);
+  await expect(page.getByText("credits & limits", { exact: true })).toHaveCount(
+    0,
+  );
+  await page.goto("/");
+  await expect(
+    page.getByRole("link", { name: "romeiro’s", exact: true }),
+  ).toHaveAttribute("href", "https://romeiro.dev");
+  await expect(
+    page.getByRole("link", { name: "romeiro’s", exact: true }),
+  ).toHaveCSS("text-decoration-style", "wavy");
+});

@@ -3,7 +3,6 @@ import { flushSync } from "react-dom";
 import {
   browserHost,
   VoiceProvider,
-  VoiceWidget,
   useVoice,
   localWakeDetector,
   type RegisteredAction,
@@ -470,7 +469,7 @@ function PlaygroundApp({ provider }: { provider: string }) {
                     ? state.tasks.length
                     : page === "projects"
                       ? state.projects.length
-                      : "↗"}
+                      : ""}
                 </span>
               </button>
             ))}

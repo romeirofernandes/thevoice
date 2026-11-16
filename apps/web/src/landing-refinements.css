@@ -455,3 +455,14 @@ html[data-keyboard="true"] .reveal-content > * {
     margin: 0;
   }
 }
+html[data-keyboard="true"] [data-reveal-part],
+.reveal-content:focus-within [data-reveal-part] {
+  opacity: 1 !important;
+  transform: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal-part] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

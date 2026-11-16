@@ -557,3 +557,9 @@
     min-width: 0;
   }
 }
+.playground-heading h1 {
+  color: var(--ink);
+}
+.host-nav > button > span:empty {
+  display: none;
+}

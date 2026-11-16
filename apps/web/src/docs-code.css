@@ -90,3 +90,6 @@
     font-size: 12px;
   }
 }
+.docs-intro h1 {
+  letter-spacing: -0.03em;
+}

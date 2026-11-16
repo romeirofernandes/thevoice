@@ -156,8 +156,19 @@ function Reveal({
   useEffect(() => {
     const el = ref.current;
     if (!el || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+    const parts = Array.from(
+      el.querySelectorAll(
+        ":scope > h2, :scope > h3, :scope > p, :scope > .feature-illustration, :scope > div > h2, :scope > div > p, :scope > div > a.button, :scope > .code-window, :scope > div > details",
+      ),
+    );
+    const targets = parts.length
+      ? parts
+      : Array.from(el.children).length > 1
+        ? Array.from(el.children)
+        : [el];
+    targets.forEach((target) => target.setAttribute("data-reveal-part", ""));
     const animation = gsap.fromTo(
-      Array.from(el.children).length > 1 ? Array.from(el.children) : el,
+      targets,
       { y: 28, opacity: 0 },
       {
         y: 0,
@@ -424,7 +435,7 @@ function DissolveSection() {
   }, []);
   return (
     <section className="contact-section" ref={ref}>
-      <div className="contact-heading">
+      <Reveal className="contact-heading">
         <span className="contact-eyebrow">From words to action</span>
         <button
           className="ascii-toggle mono"
@@ -439,7 +450,7 @@ function DissolveSection() {
           <br />
           <em>intent and action.</em>
         </h2>
-      </div>
+      </Reveal>
       <div className="contact-visual" aria-hidden="true">
         {visible ? (
           <Suspense
@@ -465,14 +476,14 @@ function DissolveSection() {
         )}
       </div>
       {ascii ? <AsciiArt source="/art/connection.jpg" /> : null}
-      <div className="contact-copy">
+      <Reveal className="contact-copy">
         <span className="contact-plus">+</span>
         <p>
           A microphone should open a door.
           <br />
           Especially when a mouse can’t.
         </p>
-      </div>
+      </Reveal>
     </section>
   );
 }
@@ -649,13 +660,13 @@ function Faq() {
         <span>Questions</span>
       </div>
       <Reveal className="faq-layout">
-        <Reveal>
+        <div>
           <h2>
             before you
             <br />
             <em>say hello.</em>
           </h2>
-        </Reveal>
+        </div>
         <div>
           {questions.map(([q, a]) => (
             <details key={q}>
