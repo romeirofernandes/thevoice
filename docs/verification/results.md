@@ -137,3 +137,11 @@ After making the examples explicit (including a task title), live profile fillin
 - the portrait section now relates the imagery to speech accessibility: a microphone opening a door when a mouse cannot. the launcher visibility follows only the hero foreground, not the entire shared scene.
 - typechecking, 32 unit tests, and workspace builds passed. the full browser suite passed 50 tests with four microphone-fixture skips. focused checks cover early scroll response, one shared scene, sticky positioning, and switching to still images when reduced motion changes at runtime.
 - visually inspected initial, early, intermediate, and completed scroll states, plus the light hero. WebGL failure uses the selected theme's front image as its fallback.
+
+### overlay navbar and shorter scene
+
+- the landing navbar now overlays the hero artwork at the top. a separate backdrop/border surface fades in on scroll and out on returning to y=0; other pages retain their existing header layout.
+- restored the bright dissolve rim after scrolling begins. at y=0 the fragment shader returns the original texture directly, excluding all sparkle, edge glow and dissolve masking.
+- shortened the portrait chapter from a full viewport to roughly 62svh, with a mobile content-height minimum.
+- fixed framework clipping by preventing the browser body's contents from shrinking and removing the preferred frame aspect ratio at narrower widths, letting the frame grow around its content.
+- typechecking, 32 unit tests and builds passed. browser checks passed for the existing 53 cases plus all three final header/layout regression cases after fixing the tablet breakpoint. four synthetic microphone cases remain intentionally skipped. regression checks measure actual preview content bounds at 1440, 1024 and 390px, and backdrop opacity at top/scroll/return-to-top.

@@ -515,7 +515,7 @@ test("hero and speech section share one scene that responds to the first scroll"
     )
     .toBeLessThan(0.95);
   await page.evaluate(() =>
-    window.scrollTo({ top: 1000, behavior: "instant" }),
+    window.scrollTo({ top: innerHeight * 0.5, behavior: "instant" }),
   );
   await expect
     .poll(async () =>
@@ -525,4 +525,42 @@ test("hero and speech section share one scene that responds to the first scroll"
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(page.locator(".experience-visual")).toHaveCount(0);
   await expect(page.locator(".experience-static-image")).toHaveCount(2);
+});
+
+test("landing header fades its surface and the framework preview does not clip", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const header = page.locator(".site-header");
+  await expect(header).toHaveClass(/is-landing/);
+  await expect
+    .poll(() =>
+      header.evaluate((el) => getComputedStyle(el, "::before").opacity),
+    )
+    .toBe("0");
+  await page.evaluate(() => window.scrollTo({ top: 120, behavior: "instant" }));
+  await expect
+    .poll(() =>
+      header.evaluate((el) => getComputedStyle(el, "::before").opacity),
+    )
+    .toBe("1");
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await expect
+    .poll(() =>
+      header.evaluate((el) => getComputedStyle(el, "::before").opacity),
+    )
+    .toBe("0");
+  for (const width of [1440, 1024, 390]) {
+    await page.setViewportSize({ width, height: 1000 });
+    const result = await page.locator(".product-preview").evaluate((frame) => {
+      const box = frame.getBoundingClientRect();
+      return [
+        ...frame.querySelectorAll(
+          ".preview-content,.preview-voice,.preview-tabs",
+        ),
+      ].every((el) => el.getBoundingClientRect().bottom <= box.bottom + 1);
+    });
+    expect(result, `Preview content clipped at ${width}px`).toBe(true);
+  }
 });
