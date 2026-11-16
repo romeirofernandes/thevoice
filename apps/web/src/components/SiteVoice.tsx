@@ -12,6 +12,13 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { VoiceProvider, browserHost, useVoice } from "@thevoice/react";
 import { httpPlanner } from "@thevoice/core";
 import { Icon } from "../App";
+import { Checkbox } from "./motion/checkbox";
+import {
+  Collapsible,
+  CollapsibleTrigger,
+  CollapsibleContent,
+  CollapsibleIndicator,
+} from "./motion/collapsible";
 import SpeakingWaveform from "./SpeakingWaveform";
 import "./site-voice.css";
 
@@ -78,6 +85,16 @@ function useLiveCaptions(recording: boolean, enabled: boolean) {
 function SiteVoiceRuntime({ children }: { children: ReactNode }) {
   const voice = useVoice();
   const [open, setOpen] = useState(false);
+  const [overHero, setOverHero] = useState(!!document.querySelector(".hero"));
+  useEffect(() => {
+    const check = () => {
+      const hero = document.querySelector(".hero-scroll");
+      setOverHero(!!hero && hero.getBoundingClientRect().bottom > 100);
+    };
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    return () => window.removeEventListener("scroll", check);
+  }, []);
   const [provider, setProvider] = useState("loading");
   const [request, setRequest] = useState("");
   const [captions, setCaptions] = useState(false);
@@ -160,7 +177,7 @@ function SiteVoiceRuntime({ children }: { children: ReactNode }) {
     <OpenVoice.Provider value={show}>
       {children}
       <div className="site-voice" data-thevoice="">
-        {!open && (
+        {!open && !overHero && (
           <button
             className="voice-launcher"
             onClick={show}
@@ -286,21 +303,20 @@ function SiteVoiceRuntime({ children }: { children: ReactNode }) {
                   </button>
                 </form>
                 {preview.available && (
-                  <details className="caption-settings">
-                    <summary>Live captions</summary>
-                    <label>
-                      <input
-                        type="checkbox"
+                  <Collapsible className="caption-settings">
+                    <CollapsibleTrigger>
+                      Live captions
+                      <CollapsibleIndicator />
+                    </CollapsibleTrigger>
+                    <CollapsibleContent>
+                      <Checkbox
                         checked={captions}
-                        onChange={(event) => setCaptions(event.target.checked)}
-                      />{" "}
-                      Preview my words while speaking
-                    </label>
-                    <p>
-                      Uses your browser’s speech service, which may process
-                      audio online. Final commands use your configured provider.
-                    </p>
-                  </details>
+                        onCheckedChange={setCaptions}
+                        label="Preview my words while speaking"
+                        description="Uses your browser’s speech service, which may process audio online. Final commands use your configured provider."
+                      />
+                    </CollapsibleContent>
+                  </Collapsible>
                 )}
                 {lastRequest && (
                   <p className="site-voice-transcript">

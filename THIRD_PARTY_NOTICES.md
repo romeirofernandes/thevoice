@@ -32,3 +32,5 @@ The Glide Select source comes from https://github.com/DavidHDev/react-bits/tree/
 ## Lenis and Prism
 
 Lenis supplies smooth scrolling, and Prism supplies documentation syntax highlighting. Their licenses remain with their installed packages.
+
+The animated checkbox and collapsible controls also come from beUI's checkbox and collapsible registries (https://beui.dev/r/checkbox.json and https://beui.dev/r/collapsible.json). They retain the beUI MIT notice above; the icon and localization hooks are adapted to this application's existing dependencies.

@@ -10,6 +10,7 @@ import {
 import { httpPlanner, z, type VoiceOptions } from "@thevoice/core";
 import { Icon } from "./App";
 import "./playground.css";
+import { Checkbox } from "./components/motion/checkbox";
 import SpeakingWaveform from "./components/SpeakingWaveform";
 import GlideSelect from "./components/ui/GlideSelect";
 import type { VoiceMode, Step } from "@thevoice/core";
@@ -210,14 +211,11 @@ function VoicePanel({ provider }: { provider: string }) {
               highlightColor="var(--line)"
             />
           </div>
-          <label className="sound-setting">
-            <input
-              type="checkbox"
-              checked={voice.spoken}
-              onChange={(e) => voice.setSpoken(e.target.checked)}
-            />
-            Read replies aloud
-          </label>
+          <Checkbox
+            checked={voice.spoken}
+            onCheckedChange={voice.setSpoken}
+            label="Read replies aloud"
+          />
         </details>
       </div>
       {voice.audioError ? (
@@ -681,19 +679,21 @@ function PlaygroundApp({ provider }: { provider: string }) {
                   </label>
                   <label>
                     Your role
-                    <select
-                      data-voice-id="profile-role"
+                    <GlideSelect
+                      options={["Designer", "Developer"]}
                       value={state.profile.role}
-                      onChange={(e) =>
+                      ariaLabel="Choose your role"
+                      size="lg"
+                      surfaceColor="var(--surface)"
+                      textColor="var(--ink)"
+                      highlightColor="var(--line)"
+                      onChange={(role) =>
                         setState((s) => ({
                           ...s,
-                          profile: { ...s.profile, role: e.target.value },
+                          profile: { ...s.profile, role },
                         }))
                       }
-                    >
-                      <option>Designer</option>
-                      <option>Developer</option>
-                    </select>
+                    />
                   </label>
                   <label>
                     Team size
