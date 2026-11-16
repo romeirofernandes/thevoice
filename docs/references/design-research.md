@@ -37,3 +37,13 @@ For browser-local STT, [Transformers.js automatic speech recognition](https://hu
 [Microphone capture](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia) and [AudioWorklet](https://developer.mozilla.org/en-US/docs/Web/API/AudioWorklet) are broadly available in Chrome, Edge, Firefox, and Safari under secure context/permission constraints. Runtime-check capture, recorder codecs, and audio context state; resume audio from a user gesture. This shared path supports all four desktop browsers independently of browser dictation services, subject to real-browser testing.
 
 Native [SpeechRecognition](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition) can be an optional convenience. It may use a remote browser-managed service; it does not let this application select its own cloud STT backend and cannot promise offline operation. Feature detect `SpeechRecognition || webkitSpeechRecognition`, handle `error`/`end`, and keep the capture-to-provider path available. Current [MDN compatibility source](https://github.com/mdn/browser-compat-data/blob/main/api/SpeechRecognition.json) lists newer Firefox support at version 160; older Firefox is still relevant. Do not hard-code “Firefox never supports dictation” or infer reliable always-on behavior from API presence. Test actual installed browser versions; capability presence is distinct from service availability.
+
+## portfolio glass reference
+
+Navbar surface checked against `romeirofernandes/me` at commit `85efaf23ee464e6c70e53338c7bc3d28ca716ba3`:
+
+- https://github.com/romeirofernandes/me/blob/85efaf23ee464e6c70e53338c7bc3d28ca716ba3/frontend/src/components/Sidebar.jsx
+- https://github.com/romeirofernandes/me/blob/85efaf23ee464e6c70e53338c7bc3d28ca716ba3/frontend/src/components/ProfileCard.jsx
+- https://github.com/romeirofernandes/me/blob/85efaf23ee464e6c70e53338c7bc3d28ca716ba3/frontend/src/index.css
+
+The reference uses translucent fills, `backdrop-blur-xl`, a faint white border and `shadow-xl`. The Voice adapts that surface to a full-width strip with a bottom edge, retaining the reference's 15% black fill in dark mode and using a translucent warm light fill in light mode for readable dark text. No floating margins, rounded outer corners or directional gradient. Hero-top transparency is retained.
