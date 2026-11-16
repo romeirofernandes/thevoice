@@ -84,15 +84,13 @@ it("validates audio MIME before transcription", async () => {
   expect(response.status).toBe(415);
 });
 it("local adapters only contact explicitly configured endpoints", async () => {
-  const fetcher = vi
-    .spyOn(globalThis, "fetch")
-    .mockResolvedValue(
-      new Response(
-        JSON.stringify({
-          message: { content: JSON.stringify({ message: "ok", steps: [] }) },
-        }),
-      ),
-    );
+  const fetcher = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+    new Response(
+      JSON.stringify({
+        message: { content: JSON.stringify({ message: "ok", steps: [] }) },
+      }),
+    ),
+  );
   const p = localProviders({
     whisperUrl: "http://localhost:8080/inference",
     ollamaUrl: "http://localhost:11434",
@@ -117,4 +115,27 @@ it("provider failures never expose credentials", async () => {
   });
   expect(await (await request(app)).text()).not.toContain("secret-api-key");
   expect(() => groqProviders({ apiKey: "" })).toThrow("backend");
+});
+it("rotates configured Groq keys and retries a rejected key without exposing it", async () => {
+  const fetcher = vi
+    .spyOn(globalThis, "fetch")
+    .mockResolvedValueOnce(new Response("", { status: 401 }))
+    .mockResolvedValue(new Response(JSON.stringify({ text: "hello" })));
+  try {
+    const provider = groqProviders({
+      apiKeys: ["first-test-key", "second-test-key"],
+    });
+    expect(
+      await provider.transcribe(
+        new Blob(["audio"], { type: "audio/wav" }),
+        new AbortController().signal,
+      ),
+    ).toBe("hello");
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(
+      new Headers(fetcher.mock.calls[1][1]?.headers).get("Authorization"),
+    ).toBe("Bearer second-test-key");
+  } finally {
+    fetcher.mockRestore();
+  }
 });

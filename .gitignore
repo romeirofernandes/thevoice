@@ -11,3 +11,5 @@ test-results/
 .scratch/worker-build/
 
 .taste-skill/
+
+.scratch/live-groq/

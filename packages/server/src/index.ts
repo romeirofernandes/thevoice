@@ -207,13 +207,53 @@ async function fetchJson(url: string, init: RequestInit) {
   return response.json();
 }
 export function groqProviders(options: {
-  apiKey: string;
+  apiKey?: string;
+  apiKeys?: string[];
   transcriptionModel?: string;
   model?: string;
 }): Providers {
-  if (!options.apiKey)
-    throw new Error("Configure GROQ_API_KEY on your backend.");
-  const headers = { Authorization: `Bearer ${options.apiKey}` };
+  const keys = [
+    ...new Set(
+      [...(options.apiKeys ?? []), options.apiKey ?? ""]
+        .map((key) => key.trim())
+        .filter(Boolean),
+    ),
+  ];
+  if (!keys.length) throw new Error("Configure GROQ_API_KEYS on your backend.");
+  let cursor = 0;
+  const unavailable = new Map<string, number>();
+  const groqRequest = async (url: string, init: RequestInit) => {
+    let lastStatus = 503;
+    const start = cursor++ % keys.length;
+    for (let attempt = 0; attempt < keys.length; attempt++) {
+      init.signal?.throwIfAborted();
+      const key = keys[(start + attempt) % keys.length];
+      if ((unavailable.get(key) ?? 0) > Date.now()) continue;
+      const headers = new Headers(init.headers);
+      headers.set("Authorization", `Bearer ${key}`);
+      const response = await fetch(url, { ...init, headers });
+      if (response.ok) return response.json();
+      lastStatus = response.status;
+      if (![401, 429, 500, 502, 503, 504].includes(response.status))
+        throw new Error(`Provider returned ${response.status}.`);
+      if (response.status === 401) unavailable.set(key, Infinity);
+      if (response.status === 429) {
+        const retry = Number(response.headers.get("Retry-After"));
+        unavailable.set(
+          key,
+          Date.now() +
+            Math.min(
+              60000,
+              Math.max(1000, Number.isFinite(retry) ? retry * 1000 : 10000),
+            ),
+        );
+      }
+      await response.body?.cancel();
+    }
+    throw new Error(
+      `Groq is unavailable (${lastStatus}). Try again shortly or check the configured keys.`,
+    );
+  };
   return {
     async transcribe(audio, signal) {
       const form = new FormData();
@@ -224,18 +264,18 @@ export function groqProviders(options: {
       );
       form.append("model", options.transcriptionModel ?? "whisper-large-v3");
       form.append("language", "en");
-      const result = await fetchJson(
+      const result = await groqRequest(
         "https://api.groq.com/openai/v1/audio/transcriptions",
-        { method: "POST", headers, body: form, signal },
+        { method: "POST", body: form, signal },
       );
       return z.object({ text: z.string() }).parse(result).text;
     },
     async plan(request, signal) {
-      const result = await fetchJson(
+      const result = await groqRequest(
         "https://api.groq.com/openai/v1/chat/completions",
         {
           method: "POST",
-          headers: { ...headers, "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json" },
           signal,
           body: JSON.stringify({
             model: options.model ?? "qwen/qwen3.8-27b",

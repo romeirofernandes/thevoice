@@ -19,11 +19,13 @@ const origins = (
   `http://127.0.0.1:5173,http://localhost:5173,http://127.0.0.1:${port},http://localhost:${port}`
 ).split(",");
 const mode =
-  process.env.VOICE_PROVIDER || (process.env.GROQ_API_KEY ? "groq" : "sandbox");
+  process.env.VOICE_PROVIDER ||
+  (process.env.GROQ_API_KEYS || process.env.GROQ_API_KEY ? "groq" : "sandbox");
 const providers: Providers =
   mode === "groq"
     ? groqProviders({
-        apiKey: process.env.GROQ_API_KEY || "",
+        apiKey: process.env.GROQ_API_KEY,
+        apiKeys: process.env.GROQ_API_KEYS?.split(/[,\s]+/),
         model: process.env.GROQ_MODEL,
         transcriptionModel: process.env.GROQ_TRANSCRIPTION_MODEL,
       })
