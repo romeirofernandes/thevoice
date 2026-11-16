@@ -96,8 +96,17 @@ export function Brand() {
 }
 function Header() {
   const [open, setOpen] = useState(false);
+  const landing = location.pathname === "/";
+  const [scrolled, setScrolled] = useState(window.scrollY > 0);
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 0);
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
   return (
-    <header className="site-header">
+    <header
+      className={`site-header ${landing ? "is-landing" : ""} ${scrolled ? "is-scrolled" : ""}`}
+    >
       <Brand />
       <nav
         className={open ? "nav-links is-open" : "nav-links"}

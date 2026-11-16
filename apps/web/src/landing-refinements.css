@@ -929,3 +929,68 @@ h2 em,
 .footer.section-pad {
   padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
 }
+.site-header.is-landing {
+  position: fixed;
+  inset: 0 0 auto;
+  background: transparent;
+  border-bottom-color: transparent;
+  isolation: isolate;
+}
+.site-header.is-landing::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(16px);
+  opacity: 0;
+  transition: opacity 280ms var(--ease-out);
+}
+.site-header.is-landing.is-scrolled::before {
+  opacity: 1;
+}
+.hero-experience .hero {
+  min-height: 100svh;
+  height: 100svh;
+  padding-top: 122px;
+  max-height: none;
+}
+.hero-experience .experience-next {
+  min-height: 62svh;
+  padding-top: 48px;
+  padding-bottom: 48px;
+}
+.framework .preview-body {
+  flex: 1 0 auto;
+  min-height: 460px;
+}
+.framework .preview-content > * {
+  flex-shrink: 0;
+}
+.framework .preview-voice {
+  margin-top: 28px;
+}
+@media (max-width: 600px) {
+  .hero-experience .hero {
+    padding-top: 100px;
+    min-height: max(740px, 100svh);
+    height: auto;
+  }
+  .hero-experience .experience-next {
+    min-height: 440px;
+    padding-top: 40px;
+    padding-bottom: 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-header.is-landing::before {
+    transition: none;
+  }
+}
+@media (max-width: 1200px) {
+  .framework .product-preview {
+    aspect-ratio: auto;
+    min-height: 580px;
+  }
+}
