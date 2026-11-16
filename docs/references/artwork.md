@@ -26,3 +26,13 @@ Generated with the built-in image-generation tool, then encoded as high-quality 
 - `apps/web/public/art/intent-signal.jpg`: wide Renaissance engraved hand releasing an orange point into charcoal particles, dither squares and fine soundwave lines, warm ivory paper, clean sparse editorial composition, no lettering or blue. Used as the second texture of the new scroll-dissolve chapter.
 
 The dark hero retains the original artwork. Light mode now uses its own illustration rather than a CSS-inverted dark image.
+
+## composition-preserving hero and speaking portrait
+
+Generated with the built-in image tool for this revision and saved as high-quality JPEG derivatives:
+
+- `apps/web/public/art/creation-light-aligned.jpg`: edit target was the original `creation.jpg`, with instructions to retain hand geometry, fingertip coordinates, scale, engraving and framing exactly, changing only the black/ivory palette to warm paper/graphite and retaining the orange glow. The original dark hero is unchanged.
+- `apps/web/public/art/speech-clean-dark.jpg`: new 16:9 classical marble speaking face in right profile on the right half, crisp ordered dithering dissolving the left edge, one restrained orange soundwave, calm charcoal negative space on the left, no text or logos. This returns to the original speaking-portrait concept with cleaner detail.
+- `apps/web/public/art/speech-clean-light.jpg`: palette edit of the new dark portrait, retaining its composition and soundwave positions while changing to warm ivory paper and graphite ink, with no blue/cyan.
+
+One sticky canvas now holds the hero and portrait backgrounds. The dissolve is driven by page scroll from y=0, without restarting at the section boundary. The next section explains the speech-accessibility motivation. Reduced-motion mode shows the two matched still images instead of pinning or dissolving them.
