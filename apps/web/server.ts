@@ -9,7 +9,15 @@ import {
   type Providers,
 } from "../../packages/server/src/index";
 import { sandboxPlan } from "./sandbox";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import {
+  agentGuide,
+  llmsIndex,
+  renderSeoHtml,
+  robots,
+  sitemap,
+  siteOrigin,
+} from "./seo";
 import { spawn } from "node:child_process";
 if (existsSync(".env")) process.loadEnvFile(".env");
 const port = Number(process.env.PORT || 8787);
@@ -43,6 +51,19 @@ const providers: Providers =
           },
         };
 const app = new Hono();
+const canonicalOrigin = siteOrigin(process.env.SITE_URL);
+app.get("/robots.txt", (c) =>
+  c.text(robots(canonicalOrigin ?? new URL(c.req.url).origin)),
+);
+app.get("/sitemap.xml", (c) =>
+  c.body(sitemap(canonicalOrigin ?? new URL(c.req.url).origin), 200, {
+    "Content-Type": "application/xml; charset=utf-8",
+  }),
+);
+app.get("/llms.txt", (c) =>
+  c.text(llmsIndex(canonicalOrigin ?? new URL(c.req.url).origin)),
+);
+app.get("/llms-full.txt", (c) => c.text(agentGuide));
 const sessions = new Map<string, number>();
 app.get("/api/config", (c) => {
   const origin = c.req.header("origin");
@@ -81,8 +102,26 @@ app.route(
   }),
 );
 if (production) {
+  const template = readFileSync("./apps/web/dist/index.html", "utf8");
+  for (const path of ["/", "/docs", "/playground"])
+    app.get(path, (c) =>
+      c.html(
+        renderSeoHtml(
+          template,
+          c.req.path,
+          canonicalOrigin ?? new URL(c.req.url).origin,
+        ),
+      ),
+    );
+  for (const path of ["/docs/", "/playground/"])
+    app.get(path, (c) => c.redirect(c.req.path.slice(0, -1), 308));
   app.use("*", serveStatic({ root: "./apps/web/dist" }));
-  app.get("*", serveStatic({ path: "./apps/web/dist/index.html" }));
+  app.notFound((c) =>
+    c.html(
+      '<!doctype html><html lang="en"><head><title>the voice</title><meta name="robots" content="noindex" /></head><body><main><h1>Page not found</h1><a href="/">Back to the voice</a></main></body></html>',
+      404,
+    ),
+  );
 }
 serve({
   fetch: app.fetch,

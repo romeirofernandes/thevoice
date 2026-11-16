@@ -1,0 +1,128 @@
+[
+  {
+    "url": "http://127.0.0.1:8790/",
+    "date": "2026-11-16T14:45:00.033Z",
+    "lighthouseVersion": "13.6.0",
+    "seoScore": 1,
+    "audits": [
+      {
+        "id": "is-crawlable",
+        "title": "Page isn’t blocked from indexing",
+        "score": 1
+      },
+      {
+        "id": "document-title",
+        "title": "Document has a `<title>` element",
+        "score": 1
+      },
+      {
+        "id": "meta-description",
+        "title": "Document has a meta description",
+        "score": 1
+      },
+      {
+        "id": "http-status-code",
+        "title": "Page has successful HTTP status code",
+        "score": 1
+      },
+      {
+        "id": "link-text",
+        "title": "Links have descriptive text",
+        "score": 1
+      },
+      {
+        "id": "crawlable-anchors",
+        "title": "Links are crawlable",
+        "score": 1
+      },
+      {
+        "id": "robots-txt",
+        "title": "robots.txt is valid",
+        "score": 1
+      },
+      {
+        "id": "image-alt",
+        "title": "Image elements have `[alt]` attributes",
+        "score": 1
+      },
+      {
+        "id": "hreflang",
+        "title": "Document has a valid `hreflang`",
+        "score": 1
+      },
+      {
+        "id": "canonical",
+        "title": "Document has a valid `rel=canonical`",
+        "score": 1
+      },
+      {
+        "id": "structured-data",
+        "title": "Structured data is valid",
+        "score": null
+      }
+    ]
+  },
+  {
+    "url": "http://127.0.0.1:8790/docs",
+    "date": "2026-11-16T14:46:42.261Z",
+    "lighthouseVersion": "13.6.0",
+    "seoScore": 1,
+    "audits": [
+      {
+        "id": "is-crawlable",
+        "title": "Page isn’t blocked from indexing",
+        "score": 1
+      },
+      {
+        "id": "document-title",
+        "title": "Document has a `<title>` element",
+        "score": 1
+      },
+      {
+        "id": "meta-description",
+        "title": "Document has a meta description",
+        "score": 1
+      },
+      {
+        "id": "http-status-code",
+        "title": "Page has successful HTTP status code",
+        "score": 1
+      },
+      {
+        "id": "link-text",
+        "title": "Links have descriptive text",
+        "score": 1
+      },
+      {
+        "id": "crawlable-anchors",
+        "title": "Links are crawlable",
+        "score": 1
+      },
+      {
+        "id": "robots-txt",
+        "title": "robots.txt is valid",
+        "score": 1
+      },
+      {
+        "id": "image-alt",
+        "title": "Image elements have `[alt]` attributes",
+        "score": null
+      },
+      {
+        "id": "hreflang",
+        "title": "Document has a valid `hreflang`",
+        "score": 1
+      },
+      {
+        "id": "canonical",
+        "title": "Document has a valid `rel=canonical`",
+        "score": 1
+      },
+      {
+        "id": "structured-data",
+        "title": "Structured data is valid",
+        "score": null
+      }
+    ]
+  }
+]
