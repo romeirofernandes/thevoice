@@ -150,6 +150,17 @@
 }
 
 @media (min-width: 801px) {
+  .docs-sidebar {
+    padding-top: 0;
+  }
+  .docs-sidebar > .mono {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .docs-sidebar nav {
+    margin-top: 46px;
+  }
   .docs-intro {
     padding-top: 18px;
   }
