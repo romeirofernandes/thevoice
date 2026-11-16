@@ -14,8 +14,8 @@
 :root {
   --paper: #eeece4;
   --surface: #f7f5ee;
-  --ink: #24251f;
-  --muted: #686960;
+  --ink: #181411;
+  --muted: #706960;
   --line: #cfcec2;
   --accent: #bf421f;
   --orange: #e6552c;
@@ -32,11 +32,11 @@
   scroll-padding-top: 100px;
 }
 :root[data-theme="dark"] {
-  --paper: #171914;
-  --surface: #20221c;
+  --paper: #100e0d;
+  --surface: #1c1916;
   --ink: #eeece2;
-  --muted: #b2b1a4;
-  --line: #3b3d34;
+  --muted: #bab0a4;
+  --line: #3e3630;
   --accent: #f47c53;
   --soft-orange: #3d2b22;
   color-scheme: dark;
@@ -259,7 +259,7 @@ img {
 }
 .button-accent {
   background: var(--orange);
-  color: #171914;
+  color: #100e0d;
 }
 .button-accent:hover {
   background: #f5724d;
