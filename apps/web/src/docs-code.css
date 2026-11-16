@@ -148,3 +148,12 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+@media (min-width: 801px) {
+  .docs-intro {
+    padding-top: 18px;
+  }
+  .docs-intro h1 {
+    margin-top: 0;
+  }
+}

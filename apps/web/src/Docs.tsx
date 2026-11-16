@@ -48,17 +48,36 @@ function Code({ children }: { children: string }) {
 export default function Docs() {
   const [active, setActive] = useState(location.hash.slice(1) || "start");
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries)
-          if (entry.isIntersecting) setActive(entry.target.id);
-      },
-      { rootMargin: "-10% 0px -65% 0px" },
-    );
-    document
-      .querySelectorAll(".docs-article section")
-      .forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+    const headings = sections.map(([id]) => ({
+      id,
+      heading: document.querySelector<HTMLElement>(`#${id} h2`)!,
+    }));
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const readingLine = Math.min(innerHeight * 0.3, 240);
+      let current = "start";
+      for (const { id, heading } of headings) {
+        if (heading.getBoundingClientRect().top <= readingLine) current = id;
+      }
+      if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2)
+        current = sections.at(-1)![0];
+      setActive(current);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    const observer = new ResizeObserver(schedule);
+    observer.observe(document.querySelector(".docs-article")!);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    update();
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
   }, []);
   return (
     <div className="docs-layout">

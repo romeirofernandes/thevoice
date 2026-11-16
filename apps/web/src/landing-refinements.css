@@ -999,10 +999,10 @@ h2 em,
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: rgba(247, 245, 238, 0.55);
+  background: rgba(247, 245, 238, 0.18);
   border: 0;
   border-bottom: 0;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+  box-shadow: none;
   -webkit-backdrop-filter: blur(24px);
   backdrop-filter: blur(24px);
   transition: opacity 280ms var(--ease-out);

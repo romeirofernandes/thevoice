@@ -503,3 +503,25 @@ test("docs highlights glide, copy feedback swaps, and code blocks show all lines
   const buttonBox = await button.boundingBox();
   expect(Math.abs(buttonBox!.x + buttonBox!.width - toolsBox!.x - toolsBox!.width)).toBeLessThan(2);
 });
+
+test("docs sidebar returns to the visible section after hover and keeps its marker in sync", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/docs");
+  const nav = page.getByRole("navigation", { name: "Documentation sections" });
+  await page.locator(".docs-intro h1").waitFor();
+  const heading = await page.locator(".docs-intro h1").boundingBox();
+  const start = await nav.getByRole("link", { name: "start here", exact: true }).boundingBox();
+  expect(Math.abs(heading!.y - start!.y)).toBeLessThan(2);
+  expect(await page.locator(".site-header").evaluate(el => getComputedStyle(el, "::before").boxShadow)).toBe("none");
+  await nav.getByRole("link", { name: "AI agents & MCP", exact: true }).click();
+  await page.locator("#backend").evaluate(el => window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 130, behavior: "instant" }));
+  await page.mouse.move(1000, 200);
+  const backend = nav.getByRole("link", { name: "backend & testing", exact: true });
+  await expect(backend).toHaveAttribute("aria-current", "location");
+  await expect(backend.locator(".docs-nav-highlight")).toHaveCount(1);
+  await nav.getByRole("link", { name: "voice modes", exact: true }).hover();
+  await page.mouse.move(1000, 200);
+  await expect(backend.locator(".docs-nav-highlight")).toHaveCount(1);
+  await page.locator("#actions").evaluate(el => window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 130, behavior: "instant" }));
+  await expect(nav.getByRole("link", { name: "registered actions", exact: true })).toHaveAttribute("aria-current", "location");
+});

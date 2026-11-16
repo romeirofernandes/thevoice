@@ -20,6 +20,7 @@ import {
   type ReactNode,
   type Ref,
   useId,
+  useEffect,
   useRef,
   useState,
 } from "react";
@@ -77,6 +78,9 @@ export const SharedLayoutBg = forwardRef<HTMLElement, SharedLayoutBgProps>(
   // Focus leaving the list only clears the pill when the pointer is not
   // still resting on an item.
   const hovering = useRef(false);
+  useEffect(() => {
+    if (activeKey !== undefined && !hovering.current) setActiveId(null);
+  }, [activeKey]);
 
     const renderedChildren = Children.toArray(children)
       .filter(isValidElement)
@@ -85,6 +89,7 @@ export const SharedLayoutBg = forwardRef<HTMLElement, SharedLayoutBgProps>(
           className?: string;
           "data-shared-key"?: string;
           onMouseEnter?: (event: MouseEvent<HTMLElement>) => void;
+          onMouseLeave?: (event: MouseEvent<HTMLElement>) => void;
           onFocus?: (event: FocusEvent<HTMLElement>) => void;
           children?: ReactNode;
         }>;
@@ -98,6 +103,13 @@ export const SharedLayoutBg = forwardRef<HTMLElement, SharedLayoutBgProps>(
               el.props.onMouseEnter?.(event);
               hovering.current = true;
               setActiveId(childKey);
+            },
+            onMouseLeave: (event: MouseEvent<HTMLElement>) => {
+              el.props.onMouseLeave?.(event);
+              if (activeKey !== undefined) {
+                hovering.current = false;
+                setActiveId(null);
+              }
             },
             // Focus bubbles in React, so a link or button anywhere inside the
             // item brings the pill to it for keyboard users too.
@@ -141,8 +153,8 @@ export const SharedLayoutBg = forwardRef<HTMLElement, SharedLayoutBgProps>(
 
     const handleMouseLeave = (event: MouseEvent<HTMLElement>) => {
       hovering.current = false;
-      // Keep the pill on a focused item so keyboard position stays visible.
-      if (!event.currentTarget.contains(document.activeElement))
+      // Controlled lists return to the reading position, even after a click.
+      if (activeKey !== undefined || !event.currentTarget.contains(document.activeElement))
         setActiveId(null);
       onMouseLeave?.(event);
     };
