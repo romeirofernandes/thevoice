@@ -57,7 +57,7 @@ it("requires policy and previews setup without writing until explicitly applied"
     ).toBe("registered");
     await expect(
       initialize(root, { policy: "automatic", apply: true }),
-    ).rejects.toThrow("overwrite");
+    ).rejects.toThrow("already configured");
   } finally {
     await rm(root, { recursive: true, force: true });
   }
@@ -77,4 +77,27 @@ it("runs when invoked through an installed binary symlink", async () => {
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+});
+it("mounts a JavaScript Vite app inside BrowserRouter and provides local API and env setup", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "voice-vite-js-"));
+  try {
+    await mkdir(path.join(root, "src"));
+    await writeFile(path.join(root, "package.json"), JSON.stringify({ dependencies: { react: "19", "react-router-dom": "7" } }));
+    await writeFile(path.join(root, "jsconfig.json"), "{}");
+    await writeFile(path.join(root, "vite.config.js"), 'export default defineConfig({ plugins: [react()] });');
+    await writeFile(path.join(root, "src/App.jsx"), 'import { BrowserRouter } from "react-router-dom"; export default function App() { return <BrowserRouter><main>App</main></BrowserRouter> }');
+    const result = await initialize(root, { policy: "automatic", apply: true });
+    expect(result.mounted).toBe(true); expect(result.localApi).toBe(true);
+    expect((await readFile(path.join(root, "src/App.jsx"), "utf8")).replace(/\s+/g, "")).toContain("<VoiceLayer><main>App</main></VoiceLayer>");
+    const layer = await readFile(path.join(root, "src/voice/VoiceLayer.jsx"), "utf8");
+    expect(layer).toContain("useNavigate"); expect(layer).not.toContain("as 'automatic'");
+    expect(await readFile(path.join(root, "vite.config.js"), "utf8")).toContain("voiceDevServer()");
+    expect(await readFile(path.join(root, ".env.voice.example"), "utf8")).toContain("GROQ_API_KEYS=");
+    await initialize(root, { policy: "automatic", apply: true, repair: true });
+    const app = await readFile(path.join(root, "src/App.jsx"), "utf8");
+    expect(app.match(/<VoiceLayer>/g)).toHaveLength(1);
+    expect(await readFile(path.join(root, "src/voice/VoiceLayer.jsx"), "utf8")).toContain("useNavigate");
+    await writeFile(path.join(root, "src/voice/VoiceLayer.jsx"), layer + "\n// Host customization\n");
+    await expect(initialize(root, { policy: "automatic", apply: true, repair: true })).rejects.toThrow("customized");
+  } finally { await rm(root, { recursive: true, force: true }); }
 });

@@ -1,8 +1,8 @@
-#!/usr/bin/env node
 import { promises as fs, realpathSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import ts from "typescript";
+import { setupPlan } from "./setup.js";
 export interface MapEntry {
   id: string;
   name: string;
@@ -59,7 +59,7 @@ export async function discover(root: string): Promise<MapEntry[]> {
       await fs.readFile(file, "utf8"),
       ts.ScriptTarget.Latest,
       true,
-      /tsx$/.test(file) ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
+      /[jt]sx$/.test(file) ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
     );
     const literal = (node: ts.Node): string | undefined =>
       ts.isStringLiteral(node) ? node.text : undefined;
@@ -149,103 +149,18 @@ export async function generate(root: string, write = false) {
     );
   return output;
 }
-export async function initialize(
-  root: string,
-  options: { policy?: string; apply?: boolean },
-) {
-  if (!["automatic", "registered"].includes(options.policy ?? ""))
-    throw new Error(
-      "Choose --policy automatic or --policy registered explicitly.",
-    );
-  const pkg = JSON.parse(
-    await fs.readFile(path.join(root, "package.json"), "utf8"),
-  );
-  const next = !!pkg.dependencies?.next;
-  const config = {
-    policy: options.policy,
-    endpoint: "/api/voice",
-    framework: next ? "next" : "react",
-    persistence: false,
-  };
-  let sourceDirectory = false;
-  try {
-    sourceDirectory = (await fs.stat(path.join(root, "src"))).isDirectory();
-  } catch {}
-  const folder = sourceDirectory ? "src/voice" : "voice";
-  const mapImport = sourceDirectory
-    ? "../../voice.capabilities.json"
-    : "../voice.capabilities.json";
-  const client = `'use client';
-import { useMemo, type ReactNode } from 'react';
-${next ? "import { useRouter } from 'next/navigation';\n" : ""}import { VoiceAssistant, browserHost } from '@thevoice/react';
-import { httpPlanner } from '@thevoice/core';
-import '@thevoice/react/styles.css';
-import rawMap from '${mapImport}';
-import config from '${mapImport.replace("voice.capabilities.json", "voice.config.json")}';
-const map = rawMap as { capabilities: Array<{ id: string; name: string; kind: string; path?: string }> };
-export function VoiceLayer({ children }: { children: ReactNode }) {
-  ${next ? "const router = useRouter();" : ""}
-  const options = useMemo(() => ({
-    policy: config.policy as 'automatic' | 'registered',
-    planner: httpPlanner(config.endpoint + '/plan'),
-    host: browserHost({
-      routes: map.capabilities.filter(c => c.kind === 'route' && c.path).map(c => ({ id: c.id, name: c.name, path: c.path! })),
-      ${next ? "navigate: path => router.push(path)," : ""}
-      // Register business actions and, for Vite, your client-side router here.
-      actions: [],
-    }),
-  }), [${next ? "router" : ""}]);
-  return <VoiceAssistant options={options} transcribeEndpoint={config.endpoint + '/transcribe'}>{children}</VoiceAssistant>;
-}
-`;
-  const backend = `import { createVoiceApp, groqProviders, type ServerOptions } from '@thevoice/server';
-// Mount the returned app at /api/voice in your Hono backend.
-// Supply the host application's real session lookup. Credentials stay server-side.
-export function createHostVoiceApi(options: {
-  apiKey: string;
-  allowedOrigins: string[];
-  authenticate: ServerOptions['authenticate'];
-  retrieveContext?: ServerOptions['retrieveContext'];
-}) {
-  return createVoiceApp({
-    allowedOrigins: options.allowedOrigins,
-    authenticate: options.authenticate,
-    retrieveContext: options.retrieveContext,
-    providers: groqProviders({ apiKey: options.apiKey }),
-  });
-}
-`;
-  const changes = [
-    {
-      file: "voice.config.json",
-      content: JSON.stringify(config, null, 2) + "\n",
-    },
-    { file: "voice.overrides.json", content: "{}\n" },
-    { file: `${folder}/VoiceLayer.tsx`, content: client },
-    { file: `${folder}/server.ts`, content: backend },
-  ];
-  for (const change of changes) {
-    try {
-      await fs.access(path.join(root, change.file));
-      throw new Error(
-        `${change.file} already exists; setup will not overwrite it.`,
-      );
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-    }
-  }
+export async function initialize(root: string, options: { policy?: string; apply?: boolean; repair?: boolean }) {
+  if (!["automatic", "registered"].includes(options.policy ?? "")) throw new Error("Choose --policy automatic or --policy registered explicitly.");
+  const plan = await setupPlan(root, options.policy!, options.repair ?? false);
   if (options.apply) {
-    for (const change of changes) {
-      await fs.mkdir(path.dirname(path.join(root, change.file)), {
-        recursive: true,
-      });
-      await fs.writeFile(path.join(root, change.file), change.content, {
-        flag: "wx",
-      });
+    for (const change of plan.changes) {
+      await fs.mkdir(path.dirname(path.join(root, change.file)), { recursive: true });
+      await fs.writeFile(path.join(root, change.file), change.content);
     }
+    for (const file of plan.remove) await fs.unlink(path.join(root, file));
     await generate(root, true);
   }
-  return { framework: config.framework, changes, applied: !!options.apply };
+  return { ...plan, applied: !!options.apply };
 }
 async function main() {
   const [command = "help", ...args] = process.argv.slice(2);
@@ -255,11 +170,12 @@ async function main() {
     const result = await initialize(root, {
       policy: flag >= 0 ? args[flag + 1] : undefined,
       apply: args.includes("--apply"),
+      repair: args.includes("--repair"),
     });
-    console.log(JSON.stringify(result, null, 2));
+    console.log(JSON.stringify({ ...result, changes: result.changes.map(c => c.file) }, null, 2));
     console.log(
       result.applied
-        ? "Configuration written. Mount VoiceLayer in your root layout and connect the backend factory to host authentication."
+        ? "Setup written. Add GROQ_API_KEYS from .env.voice.example to .env.local, then restart your dev server. Check mounted/localApi above: production still requires host authentication."
         : "Preview only. Add --apply to write these new files.",
     );
   } else if (command === "scan")

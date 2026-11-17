@@ -203,9 +203,11 @@ export default function Docs() {
           </p>
           <Code>{"npx --yes github:romeirofernandes/thevoice init"}</Code>
           <p>
-            Mount the generated VoiceLayer once in the root layout, inside your
-            router. Connect its backend factory to your existing session lookup
-            at /api/voice. The installer does not mount these files automatically.
+            For supported entry points, the installer mounts VoiceLayer inside your
+            router and adds a localhost-only Vite API plugin. It generates
+            .env.voice.example: add GROQ_API_KEYS to .env.local and restart Vite.
+            Check mounted and localApi in the output. Production still needs
+            your authenticated backend at /api/voice.
             For Next App Router, the generated layer already uses router.push;
             React Router hosts must supply their navigate function.
           </p>
@@ -242,6 +244,8 @@ export function VoiceLayer({ children }: { children: ReactNode }) {
             Mount the assistant once above route changes, not once per page.
           </p>
           <Code>{"npx --yes github:romeirofernandes/thevoice update"}</Code>
+          <p>For a previous incomplete generated setup, run repair instead. It preserves custom layers and reports conflicts.</p>
+          <Code>{"npx --yes github:romeirofernandes/thevoice repair"}</Code>
           <p>
             Use <code>useVoice()</code> to build a custom interface: it exposes
             state, submit, approve through the controller, cancel, activation

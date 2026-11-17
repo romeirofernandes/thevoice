@@ -1,1 +1,19 @@
-{"name":"@thevoice/cli","version":"0.1.0","type":"module","license":"MIT","files":["dist"],"bin":{"thevoice":"./dist/index.js"},"scripts":{"build":"tsup src/index.ts --format esm --dts --clean"},"dependencies":{"@thevoice/core":"0.1.0","typescript":"^5.9.0"}}
+{
+  "name": "@thevoice/cli",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "bin": {
+    "thevoice": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsup"
+  },
+  "dependencies": {
+    "@thevoice/core": "0.1.0",
+    "typescript": "^5.9.0"
+  }
+}

@@ -22,11 +22,11 @@ This clones the source temporarily, builds and packs core/react/server/cli, inst
 npx --yes github:romeirofernandes/thevoice update
 ```
 
-This updates SDK archives while preserving host files. Adapt any custom host voice component separately; the package updater cannot replace it.
+This updates SDK archives while preserving host files. To repair a previous generated integration and mount it automatically, run npx --yes github:romeirofernandes/thevoice repair. Repair refuses to overwrite customized generated layers. Adapt any custom host voice component separately; the package updater cannot replace it.
 
-Mount the generated VoiceLayer once around children in the root layout, inside the router. Next App Router scaffolding supplies router.push. For React Router supply browserHost.navigate using useNavigate. Add a same-origin /api/voice backend using the host's real session authentication. The installer does not mount the layer or backend automatically. Never point an arbitrary host at the public demo Worker; that Worker is restricted to the demo origin and uses anonymous demo sessions.
+Mount the generated VoiceLayer once around children in the root layout, inside the router. Next App Router scaffolding supplies router.push. For React Router supply browserHost.navigate using useNavigate. Add a same-origin /api/voice backend using the host's real session authentication. The installer mounts the layer automatically for supported root layouts and Vite entry points. It adds voiceDevServer to a Vite plugins array for a localhost-only development API. Check mounted and localApi in its output; unsupported entry structures still need an explicit adapter. It generates .env.voice.example and protects .env.local in .gitignore. JavaScript hosts receive JSX; TypeScript hosts receive TSX. Never point an arbitrary host at the public demo Worker; that Worker is restricted to the demo origin and uses anonymous demo sessions.
 
-For Next App Router, mount createVoiceApp through a Hono app with basePath("/api/voice") in app/api/voice/[[...route]]/route.ts and export POST and OPTIONS via handle from hono/vercel; set runtime="nodejs". For Vite, mount the voice backend at /api/voice and proxy that path to the backend in Vite config. Both need the host's actual authentication and API keys server-side.
+For Next App Router, mount createVoiceApp through a Hono app with basePath("/api/voice") in app/api/voice/[[...route]]/route.ts and export POST and OPTIONS via handle from hono/vercel; set runtime="nodejs". For Vite development, the installed voiceDevServer plugin serves /api/voice in the same dev process. Add server-only GROQ_API_KEYS to .env.local and restart Vite. The local adapter is restricted to loopback, same-origin requests and is excluded from production builds. Production Vite hosts must mount /api/voice in their authenticated backend. Both need the host's actual authentication and API keys server-side.
 
 ## React integration
 
