@@ -51,6 +51,8 @@ export interface Turn {
   content: string;
 }
 export interface PlanRequest {
+  /** Server-selected reference material; never accepted from the browser endpoint. */
+  context?: string;
   text: string;
   snapshot: Snapshot;
   history: Turn[];

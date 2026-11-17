@@ -75,6 +75,10 @@ standard controls are discovered from the live page. routes can come from source
 
 ## put it in your app
 
+For a local one-command package installation into an existing React or Next project, run `node scripts/install-into.mjs /absolute/path/to/project` from this checkout. Then follow the [host testing guide](docs/testing-in-another-project.md) to mount the generated layer and connect your existing authentication. The installer does not publish packages or invent host permissions.
+
+`VoiceAssistant` provides a floating widget, configurable shortcut and silence delay, optional local wake detection, captions, finish phrase, and opt-in device preferences. `createVoiceApp.retrieveContext` can supply permission-filtered project knowledge; `projectContext` searches explicitly supplied documents.
+
 this is currently a **source distribution**. the packages are not published to npm yet, so don't expect `npm install @thevoice/react` to work from the registry.
 
 inside this workspace, use the package imports directly. for another project, build and pack the client and backend packages:

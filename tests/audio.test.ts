@@ -102,3 +102,10 @@ it("local wake detection matches the phrase and releases worker and microphone r
     URL.revokeObjectURL = originalRevoke;
   }
 });
+
+it("strips finish phrases without matching part of a word", async () => {
+  const { stripFinishPhrase } = await import("../packages/react/src/audio");
+  expect(stripFinishPhrase("scroll down, over.", "over")).toBe("scroll down");
+  expect(stripFinishPhrase("show turnover", "over")).toBe("show turnover");
+  expect(stripFinishPhrase("over", "over")).toBe("");
+});

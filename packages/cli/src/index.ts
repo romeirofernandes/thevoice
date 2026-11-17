@@ -177,7 +177,7 @@ export async function initialize(
     : "../voice.capabilities.json";
   const client = `'use client';
 import { useMemo, type ReactNode } from 'react';
-${next ? "import { useRouter } from 'next/navigation';\n" : ""}import { VoiceProvider, VoiceWidget, browserHost } from '@thevoice/react';
+${next ? "import { useRouter } from 'next/navigation';\n" : ""}import { VoiceAssistant, browserHost } from '@thevoice/react';
 import { httpPlanner } from '@thevoice/core';
 import '@thevoice/react/styles.css';
 import rawMap from '${mapImport}';
@@ -195,7 +195,7 @@ export function VoiceLayer({ children }: { children: ReactNode }) {
       actions: [],
     }),
   }), [${next ? "router" : ""}]);
-  return <VoiceProvider options={options} transcribeEndpoint={config.endpoint + '/transcribe'}>{children}<VoiceWidget /></VoiceProvider>;
+  return <VoiceAssistant options={options} transcribeEndpoint={config.endpoint + '/transcribe'}>{children}</VoiceAssistant>;
 }
 `;
   const backend = `import { createVoiceApp, groqProviders, type ServerOptions } from '@thevoice/server';
@@ -205,10 +205,12 @@ export function createHostVoiceApi(options: {
   apiKey: string;
   allowedOrigins: string[];
   authenticate: ServerOptions['authenticate'];
+  retrieveContext?: ServerOptions['retrieveContext'];
 }) {
   return createVoiceApp({
     allowedOrigins: options.allowedOrigins,
     authenticate: options.authenticate,
+    retrieveContext: options.retrieveContext,
     providers: groqProviders({ apiKey: options.apiKey }),
   });
 }

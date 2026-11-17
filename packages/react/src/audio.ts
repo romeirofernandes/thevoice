@@ -4,6 +4,7 @@ export interface CaptureOptions {
   onError: (message: string) => void;
   handsFree?: boolean;
   maxMs?: number;
+  silenceMs?: number;
   onLevel?: (level: number) => void;
   onStart?: () => void;
 }
@@ -116,7 +117,7 @@ export class MicrophoneCapture {
         if (
           options.handsFree &&
           speaking &&
-          performance.now() - lastSpeech > 1100 &&
+          performance.now() - lastSpeech > (options.silenceMs ?? 1100) &&
           performance.now() - started > 1200
         ) {
           finish(false);
@@ -288,4 +289,13 @@ export function localWakeDetector(
       activeStop = undefined;
     },
   };
+}
+
+/** Remove a finish phrase only at a word boundary at the end of a turn. */
+export function stripFinishPhrase(text: string, phrase?: string): string {
+  const clean = text.replace(/[.!?,]+$/g, "").trim();
+  const suffix = phrase?.trim().toLowerCase();
+  if (!suffix || !clean.toLowerCase().endsWith(suffix)) return text;
+  const prefix = clean.slice(0, -suffix.length);
+  return !prefix || /[\s,.!?]$/.test(prefix) ? prefix.trim().replace(/[,.!?]+$/g, "").trim() : text;
 }

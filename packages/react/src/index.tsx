@@ -17,6 +17,7 @@ import {
 } from "@thevoice/core";
 import {
   MicrophoneCapture,
+  stripFinishPhrase,
   transcribeAudio,
   type WakeDetector,
 } from "./audio.js";
@@ -40,6 +41,9 @@ export type VoiceProviderProps = {
   modes?: VoiceMode[];
   wakeDetector?: WakeDetector;
   inactivityMs?: number;
+  silenceMs?: number;
+  stopPhrase?: string;
+  keybinding?: string;
 };
 function useVoiceRuntime(props: VoiceProviderProps) {
   const [controller] = useState(() => new VoiceController(props.options));
@@ -91,6 +95,7 @@ function useVoiceRuntime(props: VoiceProviderProps) {
         if (current === generation.current) setAudioStatus("listening");
       },
       handsFree: modeRef.current !== "push-to-talk",
+      silenceMs: latest.current.silenceMs,
       onLevel: setLevel,
       onError: (message) => {
         setAudioError(message);
@@ -101,14 +106,16 @@ function useVoiceRuntime(props: VoiceProviderProps) {
         setAudioStatus("transcribing");
         abort.current = new AbortController();
         try {
-          const text = await (latest.current.transcribe
+          let text = await (latest.current.transcribe
             ? latest.current.transcribe(audio, abort.current.signal)
             : transcribeAudio(
                 latest.current.transcribeEndpoint ?? "/api/voice/transcribe",
                 audio,
                 abort.current.signal,
               ));
+          text = stripFinishPhrase(text, latest.current.stopPhrase);
           if (current !== generation.current) return;
+          if (!text.trim()) { setAudioStatus("off"); return; }
           lastActivity.current = Date.now();
           setAudioStatus("off");
           if (
@@ -170,6 +177,18 @@ function useVoiceRuntime(props: VoiceProviderProps) {
       setActive(true);
     }
   };
+  useEffect(() => {
+    const keydown = (event: KeyboardEvent) => {
+      const binding = latest.current.keybinding;
+      if (!binding || event.repeat || event.target instanceof HTMLElement && event.target.closest('input,textarea,select,[contenteditable="true"]')) return;
+      const parts = binding.toLowerCase().split("+");
+      if (event.key.toLowerCase() !== parts.at(-1) || event.ctrlKey !== parts.includes("ctrl") || event.metaKey !== parts.includes("meta") || event.altKey !== parts.includes("alt") || event.shiftKey !== parts.includes("shift")) return;
+      event.preventDefault();
+      void toggleRecording();
+    };
+    window.addEventListener("keydown", keydown);
+    return () => window.removeEventListener("keydown", keydown);
+  });
   useEffect(() => {
     void controller
       .restore()
@@ -283,6 +302,7 @@ function useVoiceRuntime(props: VoiceProviderProps) {
       lastSpoken.current = "";
     },
     toggleRecording,
+    finishRecording: () => capture.current.stop(),
     stop,
     submit: async (text: string) => {
       setAudioError("");
@@ -498,3 +518,5 @@ export function VoiceWidget({
     </section>
   );
 }
+
+export { VoiceAssistant } from "./assistant.js";
