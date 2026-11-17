@@ -1,8 +1,9 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "thevoice-api",
+  "name": "thevoice",
   "main": "apps/worker/index.ts",
   "compatibility_date": "2026-11-17",
   "compatibility_flags": ["nodejs_compat"],
+  "vars": { "HOST_ORIGIN": "https://thevoice-ecru.vercel.app" },
   "observability": { "enabled": true }
 }
