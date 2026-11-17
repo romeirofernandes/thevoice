@@ -168,7 +168,7 @@ test("speak now opens an on-page widget and suggestions operate the page", async
   await widget
     .getByRole("button", { name: "Scroll down", exact: true })
     .click();
-  await expect(widget.getByRole("status")).toContainText("completed");
+  await expect(widget.getByRole("status")).toContainText("moved down");
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
   await widget
     .getByRole("button", { name: "Go to the top", exact: true })
@@ -267,7 +267,7 @@ test("site widget shows optional interim captions and executes the final recordi
     await widget.getByRole("button", { name: "Start page recording" }).click();
   await expect(widget.locator(".live-captions")).toContainText("scroll down");
   await finish.click();
-  await expect(widget.getByRole("status")).toContainText("completed");
+  await expect(widget.getByRole("status")).toContainText("moved down");
   await expect(widget.locator(".site-voice-transcript")).toContainText(
     "scroll down",
   );

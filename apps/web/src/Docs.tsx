@@ -235,6 +235,14 @@ export function VoiceLayer({ children }: { children: ReactNode }) {
   );
 }`}</Code>
           <p>
+            For an existing integration, use the update command below. It preserves
+            host files, so adapt any custom voice component as well. Follow the host
+            component library and theme provider for every supported mode. Map
+            --tv-bg, --tv-fg, --tv-muted, --tv-line and --tv-accent to its tokens.
+            Mount the assistant once above route changes, not once per page.
+          </p>
+          <Code>{"curl -fsSL https://raw.githubusercontent.com/romeirofernandes/thevoice/main/scripts/install.mjs | node --input-type=module - --update"}</Code>
+          <p>
             Use <code>useVoice()</code> to build a custom interface: it exposes
             state, submit, approve through the controller, cancel, activation
             mode, recording status, speech controls, and microphone level. Your
@@ -336,19 +344,16 @@ const retrieveContext = projectContext([{
 // Pass retrieveContext to createVoiceApp with your host authentication.`}</Code>
         </div>
         <section id="voice-modes">
-          <h2>three ways to speak.</h2>
+          <h2>two ways to speak.</h2>
           <p>
-            VoiceAssistant settings include keybinding, wakePhrase, silenceMs,
-            stopPhrase, and liveCaptions. Device storage is opt-in. Immediate
-            finish-phrase detection uses browser speech recognition and may process
-            audio online; silence detection remains available without it.
-            <strong>Push-to-talk</strong> starts on an explicit activation and
-            stops when you finish recording. <strong>Hands-free</strong>{" "}
-            segments turns after speech and silence within an explicitly enabled
-            session. <strong>Wake phrase</strong> waits for the configured
-            phrase locally before recording the command.
+            VoiceAssistant is voice-only. Use a keyboard shortcut: hold and release
+            to send, or press once to record and again to send. Wake phrase mode
+            ends on a configured pause or finish phrase. The compact widget shows
+            real microphone waveforms during capture and the SHDR-14 orb while
+            processing. Response text stays visible; spoken replies use natural summaries.
+            Settings stay behind an explicit button. There is no command text box.
           </p>
-          <Code>{`import { localWakeDetector } from "@thevoice/react";\n\nconst wakeDetector = localWakeDetector("hey voice");\n// Pass this stable object to VoiceProvider:\n// wakeDetector={wakeDetector}\n// modes={["push-to-talk", "hands-free", "wake-phrase"]}`}</Code>
+          <Code>{`<VoiceAssistant\n  options={options}\n  settings={{\n  activation: "keyboard",\n  keybinding: "Alt+v",\n  keybindingBehavior: "hold",\n  }}\n>\n  {children}\n</VoiceAssistant>\n// Or activation: "wake-phrase", wakePhrase: "hey voice",\n// silenceMs: 1400, stopPhrase: "over".`}</Code>
           <p>
             The local wake recognizer downloads Whisper Tiny English weights on
             first activation and uses browser WebAssembly in a worker. It
@@ -364,8 +369,7 @@ const retrieveContext = projectContext([{
             Picovoice is not used.
           </p>
           <p>
-            Hands-free and wake modes speak results by default; push-to-talk
-            defaults to text. Users can change sound settings. Sessions stop
+            VoiceAssistant speaks results by default, with a preference to mute. Users can change sound settings. Sessions stop
             after inactivity, and a spoken “stop” or “cancel” stops captured
             work. Browser permissions and initial activation still require a
             user interaction. Closed-browser or guaranteed background listening

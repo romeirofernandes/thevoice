@@ -397,14 +397,22 @@ export class VoiceController {
     }
     const count = (status: StepStatus) =>
       results.filter((r) => r.status === status).length;
-    const detail = results
-      .filter((r) => r.status === "completed")
-      .slice(0, 3)
-      .map((r) => r.message)
-      .join(" ");
-    const message = signal.aborted
-      ? "Stopped. Completed changes remain in place."
-      : `${count("completed")} completed${count("failed") ? `, ${count("failed")} failed` : ""}${count("skipped") ? `, ${count("skipped")} skipped` : ""}${count("unverified") ? `, ${count("unverified")} unverified` : ""}.${detail ? ` ${detail}` : ""}`;
+    const successful = results.filter(r => r.status === "completed");
+    const describe = (result: StepResult) => {
+      const step = result.step;
+      const label = this.options.host.snapshot().capabilities.find(c => c.id === step.target)?.name;
+      if (step.operation === "scroll" && result.message.startsWith("Already")) return "You’re already there.";
+      if (step.operation === "scroll") return "I've moved " + (step.args.direction === "top" ? "to the top" : step.args.direction === "bottom" ? "to the bottom" : step.args.direction === "up" ? "up" : "down") + ".";
+      if (step.operation === "navigate") return label ? `You're now on ${label}.` : "I've opened that page.";
+      if (step.operation === "find") return result.message;
+      if (step.operation === "read") return result.message;
+      if (step.operation === "fill" || step.operation === "select") return label ? `I've updated ${label}.` : "I've updated that field.";
+      return label ? `Done. ${label} is complete.` : "That's done.";
+    };
+    const message = signal.aborted ? "I've stopped. Any changes already made are still there."
+      : count("failed") ? "I couldn't finish everything. Please check the result before trying again."
+      : count("unverified") || count("skipped") ? "I've tried that, but I couldn't confirm it finished. Please check before trying again."
+      : successful.slice(0, 3).map(describe).join(" ") || "There's nothing to change.";
     const summary = results
       .map(
         (r) =>

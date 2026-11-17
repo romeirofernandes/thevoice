@@ -129,3 +129,15 @@ it("opens a known route even without a rendered link", async () => {
     ).verified,
   ).toBe(true);
 });
+it("scrolls the main pane of a fixed app shell instead of the body", async () => {
+  document.body.innerHTML = '<aside style="overflow-y:auto"></aside><main aria-label="Project workspace" style="overflow-y:auto"></main>';
+  const pane = document.querySelector("main")!;
+  Object.defineProperties(pane, { scrollHeight: { value: 2000 }, clientHeight: { value: 500 } });
+  vi.spyOn(pane, "getBoundingClientRect").mockReturnValue({ top: 0, left: 200, bottom: 500, right: 900, height: 500, width: 700 } as DOMRect);
+  pane.scrollTo = vi.fn((options: any) => { pane.scrollTop = options.top; });
+  const host = browserHost();
+  expect(host.snapshot().capabilities.some(c => c.kind === "content" && c.name === "Project workspace")).toBe(true);
+  const result = await host.execute({ id: "scroll", operation: "scroll", target: "page:current", args: { direction: "down" }, dependsOn: [] }, new AbortController().signal);
+  expect(pane.scrollTop).toBe(375);
+  expect(result.verified).toBe(true);
+});

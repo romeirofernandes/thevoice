@@ -248,6 +248,14 @@ export function browserHost(options: BrowserHostOptions = {}): HostAdapter {
         capabilities.push(cap);
         if (capabilities.length >= 120) break;
       }
+    if (root) for (const region of root.querySelectorAll<HTMLElement>('main,[role="main"],[role="dialog"],[role="region"],[data-voice-scroll]')) {
+      if (!visible(region) || region.scrollHeight <= region.clientHeight || !/auto|scroll/.test(getComputedStyle(region).overflowY)) continue;
+      const id = region.getAttribute("data-voice-id") || region.id || ids.get(region) || `ui-${++serial}`;
+      ids.set(region, id);
+      if (nodes.has(id)) continue;
+      nodes.set(id, region);
+      capabilities.push({ id, name: name(region).slice(0, 80) || "Scrollable content", kind: "content", description: "Scrollable region. Use scroll with this target to move this panel." });
+    }
     for (const route of options.routes ?? [])
       if (!capabilities.some((c) => c.id === route.id))
         capabilities.push({
@@ -354,7 +362,25 @@ export function browserHost(options: BrowserHostOptions = {}): HostAdapter {
           .parse(step.args.amount ?? Math.round(window.innerHeight * 0.75));
         const root = options.root ? options.root() : document.body;
         if (!root) throw new Error("The application is not available.");
-        const target = step.target === "page:current" ? root : el;
+        let target = step.target === "page:current" ? root : el;
+        if (step.target === "page:current") {
+          // Full-height app shells scroll inside a pane while body remains fixed.
+          const candidates = [root, ...root.querySelectorAll<HTMLElement>("*")].filter(node =>
+            visible(node) && node.scrollHeight > node.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(node).overflowY));
+          const focused = document.activeElement instanceof HTMLElement && !blocked(document.activeElement) ? document.activeElement : null;
+          const hovered = [...root.querySelectorAll<HTMLElement>(":hover")].reverse();
+          const explicit = candidates.find(node => focused && focused !== document.body && node.contains(focused))
+            ?? hovered.find(node => candidates.includes(node));
+          const score = (node: HTMLElement) => {
+            const box = node.getBoundingClientRect();
+            const area = Math.max(0, Math.min(box.right, innerWidth) - Math.max(0, box.left)) * Math.max(0, Math.min(box.bottom, innerHeight) - Math.max(0, box.top));
+            return area * (node.matches('[role="dialog"]') ? 5 : node.matches('main,[role="main"]') ? 3 : 1);
+          };
+          const largest = candidates.sort((a, b) => score(b) - score(a))[0];
+          const documentScrolls = document.documentElement.scrollHeight > innerHeight + 2;
+          if (explicit) target = explicit;
+          else if (largest && (!documentScrolls || largest.matches('main,[role="main"],[role="dialog"]') || score(largest) > innerWidth * innerHeight * .35)) target = largest;
+        }
         if (!target || !visible(target))
           throw new Error("Scroll target is unavailable.");
         const scrollable = (element: HTMLElement) =>
@@ -385,7 +411,7 @@ export function browserHost(options: BrowserHostOptions = {}): HostAdapter {
                   0,
                   Math.min(
                     max,
-                    before + (direction === "up" ? -amount : amount),
+                    before + (direction === "up" ? -1 : 1) * (step.args.amount === undefined && !page ? Math.round(viewport.clientHeight * .75) : amount),
                   ),
                 );
         await animate(

@@ -44,6 +44,9 @@ export type VoiceProviderProps = {
   silenceMs?: number;
   stopPhrase?: string;
   keybinding?: string;
+  keybindingBehavior?: "hold" | "toggle";
+  defaultMode?: VoiceMode;
+  spokenReplies?: boolean;
 };
 function useVoiceRuntime(props: VoiceProviderProps) {
   const [controller] = useState(() => new VoiceController(props.options));
@@ -52,7 +55,7 @@ function useVoiceRuntime(props: VoiceProviderProps) {
     controller.getState,
     controller.getState,
   );
-  const [mode, setMode] = useState<VoiceMode>("push-to-talk"),
+  const [mode, setMode] = useState<VoiceMode>(props.defaultMode ?? "push-to-talk"),
     [active, setActive] = useState(false),
     [audioStatus, setAudioStatus] = useState<
       "off" | "loading" | "listening" | "transcribing" | "speaking" | "waiting"
@@ -73,7 +76,7 @@ function useVoiceRuntime(props: VoiceProviderProps) {
   stateRef.current = state;
   modeRef.current = mode;
   const modes = props.modes ?? ["push-to-talk", "hands-free", "wake-phrase"];
-  const spoken = speechOverride ?? mode !== "push-to-talk";
+  const spoken = speechOverride ?? props.spokenReplies ?? mode !== "push-to-talk";
   const stop = () => {
     generation.current++;
     setActive(false);
@@ -162,12 +165,12 @@ function useVoiceRuntime(props: VoiceProviderProps) {
     }
     if (
       audioStatus === "loading" ||
-      audioStatus === "transcribing" ||
-      audioStatus === "speaking"
+      audioStatus === "transcribing"
     ) {
       stop();
       return;
     }
+    if (audioStatus === "speaking") window.speechSynthesis?.cancel();
     if (mode === "push-to-talk") {
       generation.current++;
       await record();
@@ -177,18 +180,37 @@ function useVoiceRuntime(props: VoiceProviderProps) {
       setActive(true);
     }
   };
+  const keyboardRuntime = useRef({ toggle: toggleRecording, stop, finish: () => {
+    if (audioStatus === "loading") stop();
+    else if (audioStatus === "listening") { capture.current.stop(); setAudioStatus("transcribing"); }
+  } });
+  keyboardRuntime.current = { toggle: toggleRecording, stop, finish: () => {
+    if (audioStatus === "loading") stop();
+    else if (audioStatus === "listening") { capture.current.stop(); setAudioStatus("transcribing"); }
+  } };
   useEffect(() => {
+    let held: string | null = null;
     const keydown = (event: KeyboardEvent) => {
       const binding = latest.current.keybinding;
-      if (!binding || event.repeat || event.target instanceof HTMLElement && event.target.closest('input,textarea,select,[contenteditable="true"]')) return;
+      if (!binding || event.repeat || held || event.target instanceof HTMLElement && event.target.closest('input,textarea,select,[contenteditable="true"]')) return;
       const parts = binding.toLowerCase().split("+");
       if (event.key.toLowerCase() !== parts.at(-1) || event.ctrlKey !== parts.includes("ctrl") || event.metaKey !== parts.includes("meta") || event.altKey !== parts.includes("alt") || event.shiftKey !== parts.includes("shift")) return;
+      if (["planning", "executing"].includes(stateRef.current.status)) return;
       event.preventDefault();
-      void toggleRecording();
+      held = event.code;
+      void keyboardRuntime.current.toggle();
     };
+    const keyup = (event: KeyboardEvent) => {
+      if (!held || (event.code !== held && !["Control", "Alt", "Meta", "Shift"].includes(event.key))) return;
+      held = null;
+      if (latest.current.keybindingBehavior === "hold" && modeRef.current === "push-to-talk") keyboardRuntime.current.finish();
+    };
+    const blur = () => { if (held) { held = null; keyboardRuntime.current.stop(); } };
     window.addEventListener("keydown", keydown);
-    return () => window.removeEventListener("keydown", keydown);
-  });
+    window.addEventListener("keyup", keyup);
+    window.addEventListener("blur", blur);
+    return () => { window.removeEventListener("keydown", keydown); window.removeEventListener("keyup", keyup); window.removeEventListener("blur", blur); };
+  }, []);
   useEffect(() => {
     void controller
       .restore()
@@ -203,7 +225,7 @@ function useVoiceRuntime(props: VoiceProviderProps) {
     };
   }, [controller]);
   useEffect(() => {
-    if (!active || audioStatus !== "off") return;
+    if (!active || audioStatus !== "off" || ["planning", "executing"].includes(state.status)) return;
     let cancelled = false;
     if (mode === "wake-phrase") {
       if (!props.wakeDetector) {
@@ -213,11 +235,12 @@ function useVoiceRuntime(props: VoiceProviderProps) {
         setActive(false);
         return;
       }
+      const wakeGeneration = generation.current;
       setAudioStatus("loading");
       void props.wakeDetector
         .start(
           () => {
-            if (cancelled) return;
+            if (cancelled || generation.current !== wakeGeneration || !activeRef.current) return;
             props.wakeDetector?.stop();
             void record();
           },
@@ -227,7 +250,7 @@ function useVoiceRuntime(props: VoiceProviderProps) {
           },
         )
         .then(() => {
-          if (activeRef.current && !cancelled)
+          if (activeRef.current && !cancelled && generation.current === wakeGeneration)
             setAudioStatus((current) =>
               current === "loading" ? "waiting" : current,
             );
@@ -275,7 +298,11 @@ function useVoiceRuntime(props: VoiceProviderProps) {
         : state.message,
     );
     utterance.lang = "en-US";
-    const end = () => setAudioStatus("off");
+    const voices = window.speechSynthesis.getVoices();
+    const natural = voices.find(v => v.lang.startsWith("en") && /natural|premium|enhanced/i.test(v.name));
+    if (natural) utterance.voice = natural;
+    const speakingGeneration = generation.current;
+    const end = () => { if (generation.current === speakingGeneration) setAudioStatus("off"); };
     utterance.onend = end;
     utterance.onerror = end;
     window.speechSynthesis.speak(utterance);
@@ -302,7 +329,7 @@ function useVoiceRuntime(props: VoiceProviderProps) {
       lastSpoken.current = "";
     },
     toggleRecording,
-    finishRecording: () => capture.current.stop(),
+    finishRecording: () => keyboardRuntime.current.finish(),
     stop,
     submit: async (text: string) => {
       setAudioError("");

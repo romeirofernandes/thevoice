@@ -218,4 +218,6 @@ it("permits non-mutating page controls under the registered-action policy", asyn
   });
   await c.submit("scroll down");
   expect(c.getState().results[0].status).toBe("completed");
+  expect(c.getState().message).toBe("I\'ve moved down.");
+  expect(c.getState().message).not.toContain("page:current");
 });
