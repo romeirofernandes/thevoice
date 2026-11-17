@@ -201,7 +201,7 @@ export default function Docs() {
             Requires Node 22+, Git, and npm. It installs local package archives
             and generates a VoiceLayer, backend factory, and route map.
           </p>
-          <Code>{"curl -fsSL https://raw.githubusercontent.com/romeirofernandes/thevoice/main/scripts/install.mjs | node --input-type=module"}</Code>
+          <Code>{"npx --yes github:romeirofernandes/thevoice init"}</Code>
           <p>
             Mount the generated VoiceLayer once in the root layout, inside your
             router. Connect its backend factory to your existing session lookup
@@ -241,7 +241,7 @@ export function VoiceLayer({ children }: { children: ReactNode }) {
             --tv-bg, --tv-fg, --tv-muted, --tv-line and --tv-accent to its tokens.
             Mount the assistant once above route changes, not once per page.
           </p>
-          <Code>{"curl -fsSL https://raw.githubusercontent.com/romeirofernandes/thevoice/main/scripts/install.mjs | node --input-type=module - --update"}</Code>
+          <Code>{"npx --yes github:romeirofernandes/thevoice update"}</Code>
           <p>
             Use <code>useVoice()</code> to build a custom interface: it exposes
             state, submit, approve through the controller, cancel, activation

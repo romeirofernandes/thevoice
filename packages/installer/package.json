@@ -1,0 +1,13 @@
+{
+  "name": "@romeirofernandes/thevoice",
+  "version": "0.1.0",
+  "description": "Install The Voice in an existing React or Next.js project",
+  "type": "module",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/romeirofernandes/thevoice.git", "directory": "packages/installer" },
+  "bin": { "thevoice": "dist/cli.mjs" },
+  "files": ["dist"],
+  "engines": { "node": ">=22" },
+  "publishConfig": { "access": "public" },
+  "scripts": { "build": "node build.mjs", "prepack": "node build.mjs" }
+}

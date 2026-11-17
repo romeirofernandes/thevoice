@@ -33,5 +33,21 @@
     "vite": "^7.2.0",
     "vitest": "^4.0.0",
     "wrangler": "^4.163.0"
+  },
+  "bin": {
+    "thevoice": "scripts/cli.mjs"
+  },
+  "files": [
+    "scripts/cli.mjs",
+    "scripts/install.mjs"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "version": "0.1.0",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/romeirofernandes/thevoice.git"
   }
 }

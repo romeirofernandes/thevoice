@@ -13,13 +13,13 @@ Without keys the suggested typed commands use a deterministic sandbox. For micro
 From the target React or Next.js project root (Node 22+, Git, npm):
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/romeirofernandes/thevoice/main/scripts/install.mjs | node --input-type=module
+npx --yes github:romeirofernandes/thevoice init
 ```
 
 This clones the source temporarily, builds and packs core/react/server/cli, installs local archives under vendor/thevoice, and generates VoiceLayer.tsx, server.ts, voice.config.json, voice.capabilities.json, and voice.overrides.json. The packages are not yet published to npm. Commit vendor/thevoice so later npm installs can find the archives. Existing voice.config.json is not overwritten. Do not run init again after the installer. For an existing integration, run:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/romeirofernandes/thevoice/main/scripts/install.mjs | node --input-type=module - --update
+npx --yes github:romeirofernandes/thevoice update
 ```
 
 This updates SDK archives while preserving host files. Adapt any custom host voice component separately; the package updater cannot replace it.

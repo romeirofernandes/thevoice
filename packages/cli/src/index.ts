@@ -259,7 +259,7 @@ async function main() {
     console.log(JSON.stringify(result, null, 2));
     console.log(
       result.applied
-        ? "Configuration written. Install @thevoice/react and @thevoice/server, then follow the integration guide."
+        ? "Configuration written. Mount VoiceLayer in your root layout and connect the backend factory to host authentication."
         : "Preview only. Add --apply to write these new files.",
     );
   } else if (command === "scan")
