@@ -42,6 +42,7 @@ try {
       writeFileSync(path.join(cwd, 'app/layout.' + jsx), `${typed ? 'import type { ReactNode } from "react";\n' : ''}export default function Layout({children}${typed ? ': {children:ReactNode}' : ''}){return <html><body style={{margin:0}}>{children}</body></html>}`);
       writeFileSync(path.join(cwd, 'app/page.' + jsx), `export default function Home(){return ${content}}`);
     } else {
+      writeFileSync(path.join(cwd, 'vercel.json'), JSON.stringify({rewrites:[{source:'/(.*)',destination:'/index.html'}]}));
       writeFileSync(path.join(cwd, 'index.html'), '<div id="root"></div><script type="module" src="/src/main.' + jsx + '"></script>');
       writeFileSync(path.join(cwd, 'vite.config.' + (typed ? 'ts' : 'js')), `import {defineConfig} from 'vite'; import react from '@vitejs/plugin-react'; export default defineConfig({plugins:[react()]});`);
       writeFileSync(path.join(cwd, 'src/main.' + jsx), `import {createRoot} from 'react-dom/client'; import App from './App'; createRoot(document.getElementById('root')${typed ? '!' : ''}).render(<App/>);`);

@@ -28,12 +28,29 @@ export async function productionSetup(root: string, next: boolean, js: boolean, 
     for (const operation of ["session", "plan", "transcribe"]) await generated(`api/voice/${operation}.mjs`, `${marker}\nexport { handler as default } from "../../.voice/api.mjs";\n`);
     const vercelText = await read(root, "vercel.json");
     const config = JSON.parse(vercelText ?? "{}");
-    const conflicts = [...(config.rewrites ?? []), ...(config.routes ?? [])].filter((r: { source?: string; src?: string; destination?: string; dest?: string }) => (r.source ?? r.src) !== "/((?!api/|assets/).*)" && /api|\(\.\*\)|:path\*/.test(r.source ?? r.src ?? ""));
-    if (conflicts.length) throw new Error("vercel.json has API or catch-all routing that may shadow the generated API. No files were written. Configure a non-conflicting routing rule first.");
+    // Exclude only our API from an existing SPA fallback; retain its destination and other rules.
+    const fallbackSource = "/((?!api/voice(?:/|$)).*)";
+    const priorFallback = "/((?!api/|assets/).*)";
+    const catchAlls = new Set(["/(.*)", "/:path*", "/:path(.*)", "/(.*)?"]);
+    const adapt = (rule: Record<string, unknown>, legacy: boolean) => {
+      const key = legacy ? "src" : "source";
+      const source = rule[key];
+      if (typeof source !== "string") return rule;
+      if (source === fallbackSource || source === priorFallback) return rule;
+      if (catchAlls.has(source) && ["/", "/index.html"].includes(String(rule[legacy ? "dest" : "destination"]))) return { ...rule, [key]: fallbackSource };
+      if (catchAlls.has(source) || source.startsWith("/api/voice") || /^\/api\/(?:\(|:)/.test(source)) throw new Error(`vercel.json rule ${source} may own /api/voice. No files were written. Scope that rule away from /api/voice before installing.`);
+      return rule;
+    };
     config.buildCommand ??= "npm run build";
     config.outputDirectory ??= outputDirectory;
-    config.rewrites = [...(config.rewrites ?? []), { source: "/((?!api/|assets/).*)", destination: "/index.html" }];
-    if (vercelText?.includes('"/((?!api/|assets/).*)"')) config.rewrites = config.rewrites.slice(0, -1);
+    if (config.routes) {
+      config.routes = config.routes.map((rule: Record<string, unknown>) => adapt(rule, true));
+      if (!config.routes.some((rule: { handle?: string }) => rule.handle === "filesystem")) config.routes.unshift({ handle: "filesystem" });
+      if (!config.routes.some((rule: { src?: string }) => rule.src === fallbackSource || rule.src === priorFallback)) config.routes.push({ src: fallbackSource, dest: "/index.html" });
+    } else {
+      config.rewrites = (config.rewrites ?? []).map((rule: Record<string, unknown>) => adapt(rule, false));
+      if (!config.rewrites.some((rule: { source?: string }) => rule.source === fallbackSource || rule.source === priorFallback)) config.rewrites.push({ source: fallbackSource, destination: "/index.html" });
+    }
     changes.push({ file: "vercel.json", content: JSON.stringify(config, null, 2) + "\n", previous: vercelText });
     await generated(".voice/serve.mjs", `${marker}\nimport { startVoiceServer } from "@thevoice/server/node";\nstartVoiceServer({ root: ${JSON.stringify(outputDirectory)} });\n`);
   }
