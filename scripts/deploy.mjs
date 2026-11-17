@@ -18,7 +18,7 @@ export async function deployProject(root) {
     ['VOICE_SESSION_SECRET', values.VOICE_SESSION_SECRET],
   ]) {
     if (!value) throw new Error(`${name} is missing; rerun repair.`);
-    run(['env', 'add', name, environment, '--force', '--sensitive'], value + '\n');
+    run(['env', 'add', name, '--environment', environment, '--force', '--type', 'secret', '--yes'], value + '\n');
   }
   run(['deploy', '--prod', '--yes']);
 }

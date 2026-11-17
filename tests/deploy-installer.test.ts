@@ -16,7 +16,9 @@ it("deployment targets only its supplied disposable project and sends secrets th
     execFileSync(process.execPath, ["--input-type=module", "-e", script], { env: { ...process.env, PATH: bin + path.delimiter + process.env.PATH }, stdio: "pipe" });
     const calls = readFileSync(log,"utf8").trim().split("\n").map(line=>JSON.parse(line));
     expect(calls.every(call => realpathSync(call.cwd) === realpathSync(root))).toBe(true);
-    expect(calls.filter(call => call.args.includes("env"))).toHaveLength(4);
+    const uploads = calls.filter(call => call.args.includes("env"));
+    expect(uploads).toHaveLength(4);
+    expect(uploads.every(call => call.args.includes("--environment") && call.args.includes("--yes") && call.args.includes("secret"))).toBe(true);
     expect(calls.some(call => call.args.includes("--prod"))).toBe(true);
     expect(calls.every(call => !call.args.join(" ").includes("fixture-provider"))).toBe(true);
     expect(calls.find(call => call.args.includes("GROQ_API_KEYS")).input.trim()).toBe("fixture-provider");
