@@ -20,7 +20,10 @@ it("provides an actionable missing-key error locally and rejects foreign origins
     response = await fetch(origin + "/plan", { method: "POST", headers: { origin: "https://foreign.example" }, body: "{}" });
     expect(response.status).toBe(403);
     vi.stubEnv("GROQ_API_KEYS", "fixture-only");
-    response = await fetch(origin + "/plan", { method: "POST", headers: { origin, "content-type": "application/json" }, body: "{}" });
+    const session = await fetch(origin + "/session", { method: "POST", headers: { origin } });
+    expect(session.status).toBe(200);
+    const cookie = session.headers.get("set-cookie")!.split(";")[0];
+    response = await fetch(origin + "/plan", { method: "POST", headers: { origin, cookie, "content-type": "application/json" }, body: "{}" });
     expect(response.status).toBe(400);
   } finally { server.close(); vi.unstubAllEnvs(); rmSync(root, { recursive: true, force: true }); }
 });

@@ -199,17 +199,18 @@ export default function Docs() {
           <p>
             Run this command from your existing React or Next.js project root.
             Requires Node 22+, Git, and npm. It installs local package archives
-            and generates a VoiceLayer, backend factory, and route map.
+            and mounts the widget with production API routes and a route map.
           </p>
-          <Code>{"npx --yes github:romeirofernandes/thevoice init"}</Code>
+          <Code>{"npx --yes github:romeirofernandes/thevoice init --deploy"}</Code>
           <p>
             For supported entry points, the installer mounts VoiceLayer inside your
-            router and adds a localhost-only Vite API plugin. It generates
-            .env.voice.example: add GROQ_API_KEYS to .env.local and restart Vite.
-            Check mounted and localApi in the output. Production still needs
-            your authenticated backend at /api/voice.
-            For Next App Router, the generated layer already uses router.push;
-            React Router hosts must supply their navigate function.
+            router and creates production API routes and signed voice sessions.
+            It asks for your Groq key in the terminal without showing it, saves
+            it in .env.local, and generates .env.voice.example.
+            Use --deploy to link Vercel, upload server secrets, and deploy.
+            Existing business APIs keep their own authentication.
+            The generated layer uses your Next App Router or detected BrowserRouter
+            for navigation.
           </p>
           <p>
             VoiceAssistant is the floating widget with settings, captions,
@@ -219,19 +220,19 @@ export default function Docs() {
           </p>
           <Code>{`"use client";
 import { useMemo, type ReactNode } from "react";
-import { VoiceAssistant, browserHost } from "@thevoice/react";
-import { httpPlanner } from "@thevoice/core";
+import { VoiceAssistant, browserHost, voiceClient } from "@thevoice/react";
 import "@thevoice/react/styles.css";
 
 export function VoiceLayer({ children }: { children: ReactNode }) {
+  const transport = useMemo(() => voiceClient(), []);
   const options = useMemo(() => ({
     policy: "automatic" as const,
     host: browserHost({ includeValues: false }),
-    planner: httpPlanner("/api/voice/plan"),
-  }), []);
+    planner: transport.planner,
+  }), [transport]);
   return (
     <VoiceAssistant options={options}
-      transcribeEndpoint="/api/voice/transcribe">
+      transcribe={transport.transcribe}>
       {children}
     </VoiceAssistant>
   );

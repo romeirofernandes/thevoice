@@ -370,3 +370,5 @@ export function combineProviders(
 }
 
 export { projectContext, type ContextDocument } from "./context.js";
+
+export { createProductionVoiceApp, type ProductionVoiceOptions } from "./production.js";

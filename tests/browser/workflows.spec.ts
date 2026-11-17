@@ -211,7 +211,7 @@ test("AI copy retains code and the Markdown reference is available", async ({
   expect(copied).toContain("```");
   expect(copied).toContain("VoiceAssistant");
   expect(copied).toContain("npx --yes github:romeirofernandes/thevoice init");
-  expect(copied).toContain("wire the host router and authenticated backend endpoints");
+  expect(copied).toContain("keep the signed voice-session handshake via voiceClient");
   expect(copied).toContain("projectContext");
   expect(copied).toContain("mcpServers");
   const response = await page.request.get("/llms-full.txt");

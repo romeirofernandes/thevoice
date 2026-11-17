@@ -2,7 +2,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { getRequestListener } from "@hono/node-server";
-import { createVoiceApp, groqProviders } from "./index.js";
+import { createProductionVoiceApp } from "./production.js";
 
 /** Local development only. Production must use the host's authenticated backend. */
 export function voiceDevServer() {
@@ -17,6 +17,7 @@ export function voiceDevServer() {
         const file = path.join(server.config.root, name);
         if (existsSync(file)) process.loadEnvFile(file);
       }
+      const developmentSecret = process.env.VOICE_SESSION_SECRET || crypto.randomUUID() + crypto.randomUUID();
       const servers = new Map<string, ReturnType<typeof getRequestListener>>();
       server.middlewares.use("/api/voice", (req, res) => {
         const origin = req.headers.origin;
@@ -34,8 +35,8 @@ export function voiceDevServer() {
         }
         let handler = servers.get(origin);
         if (!handler) {
-          const app = createVoiceApp({ providers: groqProviders({ apiKeys: keys }), allowedOrigins: [origin], authenticate: async () => ({ userId: "local-developer", projectId: "local-development" }) });
-          handler = getRequestListener(app.fetch); servers.set(origin, handler);
+          const app = createProductionVoiceApp({ apiKeys: keys, sessionSecret: developmentSecret, origin });
+          handler = getRequestListener(request => { const url = new URL(request.url); url.pathname = "/api/voice" + url.pathname; return app.fetch(new Request(url, request)); }); servers.set(origin, handler);
         }
         void handler(req, res);
       });

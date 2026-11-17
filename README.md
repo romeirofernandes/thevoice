@@ -75,71 +75,27 @@ standard controls are discovered from the live page. routes can come from source
 
 ## put it in your app
 
-For a local one-command package installation into an existing React or Next project, run `node scripts/install-into.mjs /absolute/path/to/project` from this checkout. Then follow the [host testing guide](docs/testing-in-another-project.md) to mount the generated layer and connect your existing authentication. The installer does not publish packages or invent host permissions.
-
-`VoiceAssistant` provides a floating widget, configurable shortcut and silence delay, optional local wake detection, captions, finish phrase, and opt-in device preferences. `createVoiceApp.retrieveContext` can supply permission-filtered project knowledge; `projectContext` searches explicitly supplied documents.
-
-this is currently a **source distribution**. the packages are not published to npm yet, so don't expect `npm install @thevoice/react` to work from the registry.
-
-inside this workspace, use the package imports directly. for another project, build and pack the client and backend packages:
+from the React/Vite or Next.js App Router project you want to install it in:
 
 ```sh
-npm run build
-npm pack --workspace @thevoice/core
-npm pack --workspace @thevoice/react
-npm pack --workspace @thevoice/server
+npx --yes github:romeirofernandes/thevoice init
 ```
 
-install the three generated tarballs together in your host project using their actual paths:
+the installer mounts the widget, connects the router, generates production API routes and a session-signing key, and asks for your Groq keys without echoing them. it writes server secrets to ignored `.env.local` and creates `.env.voice.example`. there's no custom widget to build and no placeholder authentication function to fill in for the default voice interface.
+
+for Vercel setup and deployment in the same command:
 
 ```sh
-npm install /path/to/thevoice/thevoice-core-0.1.0.tgz \
-  /path/to/thevoice/thevoice-react-0.1.0.tgz \
-  /path/to/thevoice/thevoice-server-0.1.0.tgz
+npx --yes github:romeirofernandes/thevoice init --deploy
 ```
 
-then add a client layer:
+that opens Vercel's normal login and project-link flow, uploads the server secrets, and deploys. for an older generated setup use `repair` instead of `init`. custom integration files and conflicting routes are preserved; the installer stops and explains a conflict before changing files.
 
-```tsx
-"use client";
+locally, run your usual `npm run dev`. to check a Vite production build, run `npm run build && npm run voice:start`. Next.js uses its normal build/start commands. generated Vercel functions work with Git-connected deployments once the secrets have been uploaded.
 
-import { useMemo, type ReactNode } from "react";
-import { VoiceProvider, VoiceWidget, browserHost } from "@thevoice/react";
-import { httpPlanner } from "@thevoice/core";
-import "@thevoice/react/styles.css";
+voice sessions authorize the assistant service. your app's APIs still enforce their existing permissions. custom business actions can be registered when the UI alone cannot represent an operation. API keys stay on the server, and no provider key or signing key is included in the browser bundle.
 
-export function VoiceLayer({ children }: { children: ReactNode }) {
-  const options = useMemo(() => ({
-    policy: "automatic" as const,
-    planner: httpPlanner("/api/voice/plan"),
-    host: browserHost({
-      root: () => document.getElementById("my-app"),
-      includeValues: false,
-      routes: [{ id: "route:home", name: "Home", path: "/" }],
-    }),
-  }), []);
-
-  return (
-    <VoiceProvider options={options} transcribeEndpoint="/api/voice/transcribe">
-      <div id="my-app">{children}</div>
-      <VoiceWidget />
-    </VoiceProvider>
-  );
-}
-```
-
-this layer needs the backend endpoints too. use [`createVoiceApp`](packages/server/README.md) with your actual session authentication and allowed origins. the runnable reference is [`apps/web/server.ts`](apps/web/server.ts). the [full integration guide](docs/agent-guide.md) explains registered actions and the host-owned pieces.
-
-choose `automatic` for discovered DOM controls, or `registered` to require explicit business actions and block generic clicks. both support non-mutating page controls. consequential actions need confirmation, and bulk workflows get a preview. Next.js integrations should pass the router's navigation function - see the [client example](examples/next/voice-layer.tsx).
-
-the [CLI](packages/cli/README.md) can preview setup and generate a capability map locally:
-
-```sh
-npm run build --workspace @thevoice/cli
-node packages/cli/dist/index.js scan --write
-```
-
-when integrating another project, run the installed CLI from that project's root. `init --policy automatic` or `init --policy registered` previews the setup before `--apply` writes changes. source discovery is best effort, so inspect its output.
+Node 22+, Git and npm are required. the SDK is currently installed from source archives; the scoped npm installer release is prepared but not published yet.
 
 ## give it to your coding agent
 

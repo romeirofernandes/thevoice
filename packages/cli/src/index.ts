@@ -154,8 +154,13 @@ export async function initialize(root: string, options: { policy?: string; apply
   const plan = await setupPlan(root, options.policy!, options.repair ?? false);
   if (options.apply) {
     for (const change of plan.changes) {
+      const current = await fs.readFile(path.join(root, change.file), "utf8").catch(error => { if (error.code === "ENOENT") return undefined; throw error; });
+      if (current !== change.previous && current !== change.content) throw new Error(`${change.file} changed during setup. No files were written.`);
+    }
+    for (const change of plan.changes) {
       await fs.mkdir(path.dirname(path.join(root, change.file)), { recursive: true });
-      await fs.writeFile(path.join(root, change.file), change.content);
+      await fs.writeFile(path.join(root, change.file), change.content, change.file === ".env.local" ? { mode: 0o600 } : undefined);
+      if (change.file === ".env.local") await fs.chmod(path.join(root, change.file), 0o600);
     }
     for (const file of plan.remove) await fs.unlink(path.join(root, file));
     await generate(root, true);
@@ -175,7 +180,7 @@ async function main() {
     console.log(JSON.stringify({ ...result, changes: result.changes.map(c => c.file) }, null, 2));
     console.log(
       result.applied
-        ? "Setup written. Add GROQ_API_KEYS from .env.voice.example to .env.local, then restart your dev server. Check mounted/localApi above: production still requires host authentication."
+        ? "Widget and production API installed. Set GROQ_API_KEYS in the server environment; VOICE_SESSION_SECRET was generated in .env.local. Vite: npm run build && npm run voice:start. Next.js: use your normal build/start."
         : "Preview only. Add --apply to write these new files.",
     );
   } else if (command === "scan")

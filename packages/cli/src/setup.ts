@@ -2,6 +2,7 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import ts from "typescript";
+import { productionSetup } from "./production-setup.js";
 export interface Change { file: string; content: string; previous?: string }
 async function read(root: string, file: string) { try { return await fs.readFile(path.join(root, file), "utf8"); } catch (error) { if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined; throw error; } }
 function parse(file: string, text: string) { return ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, /tsx$/.test(file) ? ts.ScriptKind.TSX : ts.ScriptKind.JSX); }
@@ -14,8 +15,9 @@ export async function setupPlan(root: string, policy: string, repair: boolean) {
   const pkg = JSON.parse((await read(root, "package.json"))!);
   const next = Boolean(pkg.dependencies?.next || pkg.devDependencies?.next);
   const sourceDirectory = await fs.stat(path.join(root, "src")).then(s => s.isDirectory()).catch(() => false);
-  const base = sourceDirectory ? "src/" : "";
-  const js = Boolean(await read(root, "jsconfig.json")) || Boolean(await read(root, `${base}main.jsx`)) && !await read(root, "tsconfig.json");
+  const sourceApp = next && await fs.stat(path.join(root, "src/app")).then(s => s.isDirectory()).catch(() => false);
+  const base = next ? (sourceApp ? "src/" : "") : sourceDirectory ? "src/" : "";
+  const js = !await read(root, "tsconfig.json") && (Boolean(await read(root, "jsconfig.json")) || Boolean(await read(root, `${base}main.jsx`)) || Boolean(await read(root, `${base}app/layout.jsx`)) || Boolean(await read(root, `${base}app/layout.js`)) || Boolean(await read(root, `${base}App.jsx`)) || Boolean(await read(root, `${base}App.js`)));
   const extension = js ? "jsx" : "tsx";
   const folder = `${base}voice`;
   const changes: Change[] = [];
@@ -24,57 +26,67 @@ export async function setupPlan(root: string, policy: string, repair: boolean) {
   if (existingConfig && !repair) throw new Error("Voice is already configured. Run thevoice repair to complete or repair its integration.");
   let routerMounted = false;
   let mount: { file: string; text: string; node: ts.JsxElement | ts.JsxSelfClosingElement; router: boolean } | undefined;
-  const candidates = next ? [`${base}app/layout.${extension}`, `${base}pages/_app.${extension}`] : [`${base}App.${extension}`, `${base}main.${extension}`, `${base}index.${extension}`];
+  const entryExtensions = js ? ["jsx", "js"] : ["tsx"];
+  const candidates = next ? entryExtensions.map(ext => `${base}app/layout.${ext}`) : ["App", "main", "index"].flatMap(name => entryExtensions.map(ext => `${base}${name}.${ext}`));
   for (const file of candidates) {
     const text = await read(root, file); if (!text) continue;
-    if (text.includes("<VoiceLayer")) { routerMounted = text.includes("<BrowserRouter"); mount = undefined; break; }
     const source = parse(file, text);
-    const router = first(source, (node): node is ts.JsxElement => ts.isJsxElement(node) && node.openingElement.tagName.getText(source) === "BrowserRouter");
+    const routerNames = new Set(["BrowserRouter"]);
+    for (const statement of source.statements) if (ts.isImportDeclaration(statement) && /react-router/.test(statement.moduleSpecifier.getText(source))) {
+      const bindings = statement.importClause?.namedBindings;
+      if (bindings && ts.isNamedImports(bindings)) for (const specifier of bindings.elements) if ((specifier.propertyName ?? specifier.name).text === "BrowserRouter") routerNames.add(specifier.name.text);
+    }
+    if (text.includes("<VoiceLayer")) { routerMounted = [...routerNames].some(name => text.includes("<" + name)); mount = undefined; break; }
+    const router = first(source, (node): node is ts.JsxElement => ts.isJsxElement(node) && routerNames.has(node.openingElement.tagName.getText(source)));
     const body = first(source, (node): node is ts.JsxElement => ts.isJsxElement(node) && node.openingElement.tagName.getText(source) === "body");
     const app = first(source, (node): node is ts.JsxSelfClosingElement => ts.isJsxSelfClosingElement(node) && node.tagName.getText(source) === "App");
     const node = router ?? (next ? body : undefined) ?? app;
     if (node) { mount = { file, text, node, router: Boolean(router) }; break; }
   }
+  if (!mount && !routerMounted && !await Promise.all(candidates.map(f => read(root, f))).then(files => files.some(text => text?.includes("<VoiceLayer")))) throw new Error("Cannot locate a supported root layout or React entry point. No files were written.");
   const navigate = next ? "next" : (mount?.router || routerMounted) && pkg.dependencies?.["react-router-dom"] ? "react-router" : "native";
-  const mapImport = sourceDirectory ? "../../" : "../";
+  const mapImport = base ? "../../" : "../";
   const marker = "// @thevoice/generated: client layer";
   const client = `${next ? '"use client";\n' : ''}${marker}
 import { useMemo${js ? "" : ", type ReactNode"} } from "react";
-${navigate === "next" ? 'import { useRouter } from "next/navigation";\n' : navigate === "react-router" ? 'import { useNavigate } from "react-router-dom";\n' : ''}import { VoiceAssistant, browserHost } from "@thevoice/react";
-import { httpPlanner } from "@thevoice/core";
+${navigate === "next" ? 'import { useRouter } from "next/navigation";\n' : navigate === "react-router" ? 'import { useNavigate } from "react-router-dom";\n' : ''}import { VoiceAssistant, browserHost, voiceClient } from "@thevoice/react";
 import "@thevoice/react/styles.css";
 import rawMap from "${mapImport}voice.capabilities.json";
 import config from "${mapImport}voice.config.json";
+const capabilities = rawMap.capabilities${js ? "" : " as Array<{ id: string; name: string; kind: string; path?: string }>"};
 export function VoiceLayer({ children }${js ? "" : ": { children: ReactNode }"}) {
   ${navigate === "next" ? "const router = useRouter();" : navigate === "react-router" ? "const navigate = useNavigate();" : ""}
+  const transport = useMemo(() => voiceClient(config.endpoint), []);
   const options = useMemo(() => ({
     policy: config.policy${js ? "" : ' as "automatic" | "registered"'},
-    planner: httpPlanner(config.endpoint + "/plan"),
+    planner: transport.planner,
     host: browserHost({
       includeValues: false,
-      routes: rawMap.capabilities.filter(c => c.kind === "route" && c.path).map(c => ({ id: c.id, name: c.name, path: c.path${js ? "" : "!"} })),
+      routes: capabilities.filter(c => c.kind === "route" && c.path).map(c => ({ id: c.id, name: c.name, path: c.path${js ? "" : "!"} })),
       ${navigate === "next" ? "navigate: path => router.push(path)," : navigate === "react-router" ? "navigate: path => navigate(path)," : ""}
       actions: [],
     }),
-  }), [${navigate === "next" ? "router" : navigate === "react-router" ? "navigate" : ""}]);
-  return <VoiceAssistant options={options} transcribeEndpoint={config.endpoint + "/transcribe"}>{children}</VoiceAssistant>;
+  }), [transport${navigate === "next" ? ", router" : navigate === "react-router" ? ", navigate" : ""}]);
+  return <VoiceAssistant options={options} transcribe={transport.transcribe}>{children}</VoiceAssistant>;
 }
 `;
   const clientFile = `${folder}/VoiceLayer.${extension}`;
   const existingClient = await read(root, clientFile);
-  const installation = JSON.parse(await read(root, "voice.installation.json") ?? "{}");
+  const installationText = await read(root, "voice.installation.json");
+  const installation = JSON.parse(installationText ?? "{}");
   const digest = (text: string) => createHash("sha256").update(text).digest("hex");
   if (existingClient?.includes(marker) && existingClient !== client && installation.clientHash !== digest(existingClient)) throw new Error(`${clientFile} was customized. Refusing to overwrite it during repair.`);
-  if (existingClient && !existingClient.includes(marker) && !(existingClient.includes("import rawMap from") && existingClient.includes("voice.config.json") && existingClient.includes("actions: []"))) throw new Error(`${clientFile} contains custom integration code. Refusing to overwrite it. Update packages separately or adapt that component.`);
+  if (existingClient && !existingClient.includes(marker)) throw new Error(`${clientFile} contains custom integration code. Refusing to overwrite it. Update packages separately or adapt that component.`);
   changes.push({ file: clientFile, content: client, previous: existingClient });
   if (js) {
     const legacy = `${folder}/VoiceLayer.tsx`; const text = await read(root, legacy);
-    if (text && text.includes("import rawMap from") && text.includes("voice.config.json") && text.includes("actions: []")) {
+    if (text) {
+      if (installation.clientFile !== legacy || installation.clientHash !== digest(text)) throw new Error(`${legacy} has no matching installer fingerprint. Refusing to remove a potentially customized component.`);
       if (!await read(root, legacy + ".backup")) changes.push({ file: legacy + ".backup", content: text });
       remove.push(legacy);
     }
   }
-  changes.push({ file: "voice.installation.json", content: JSON.stringify({ version: 2, clientFile, clientHash: digest(client) }, null, 2) + "\n" });
+  changes.push({ file: "voice.installation.json", content: JSON.stringify({ version: 2, clientFile, clientHash: digest(client) }, null, 2) + "\n", previous: installationText });
   if (mount) {
     const { file, text, node } = mount;
     let content: string;
@@ -94,26 +106,29 @@ export function VoiceLayer({ children }${js ? "" : ": { children: ReactNode }"})
     changes.push({ file, content, previous: text });
   }
   let vite = false;
+  let outputDirectory = "dist";
   if (!next) for (const file of ["vite.config.ts", "vite.config.js", "vite.config.mts", "vite.config.mjs"]) {
     const text = await read(root, file); if (!text) continue;
     vite = true;
-    if (text.includes("voiceDevServer(")) break;
     const source = parse(file, text);
+    const outDir = first(source, (node): node is ts.PropertyAssignment => ts.isPropertyAssignment(node) && node.name.getText(source) === "outDir" && ts.isStringLiteral(node.initializer));
+    if (outDir && ts.isStringLiteral(outDir.initializer)) outputDirectory = outDir.initializer.text;
+    if (path.isAbsolute(outputDirectory) || path.normalize(outputDirectory).startsWith("..")) throw new Error("Vite output must stay inside this project for automatic production setup.");
+    if (text.includes("voiceDevServer(")) break;
     const plugins = first(source, (node): node is ts.PropertyAssignment => ts.isPropertyAssignment(node) && node.name.getText(source) === "plugins" && ts.isArrayLiteralExpression(node.initializer));
     if (!plugins || !ts.isArrayLiteralExpression(plugins.initializer)) throw new Error(`Cannot safely add the local API to ${file}: plugins must be an array. No setup files have been written.`);
     const position = plugins.initializer.getStart(source) + 1;
     const content = 'import { voiceDevServer } from "@thevoice/server/vite";\n' + text.slice(0, position) + "voiceDevServer(), " + text.slice(position);
     changes.push({ file, content, previous: text }); break;
   }
-  const serverFile = `${folder}/server.${js ? "js" : "ts"}`;
-  if (!await read(root, serverFile)) changes.push({ file: serverFile, content: `// Production factory: supply the host's real providers, origins, and authentication.
-import { createVoiceApp${js ? "" : ", type ServerOptions"} } from "@thevoice/server";
-export function createHostVoiceApi(options${js ? "" : ": ServerOptions"}) { return createVoiceApp(options); }
-` });
+  if (!next && !vite) throw new Error("Automatic setup supports Vite and Next.js App Router. No supported Vite configuration was found; no files were written.");
+  const productionChanges = await productionSetup(root, next, js, base, repair, outputDirectory);
+  changes.push(...productionChanges);
   if (!existingConfig) changes.push({ file: "voice.config.json", content: JSON.stringify({ policy, endpoint: "/api/voice", framework: next ? "next" : "react", persistence: false }, null, 2) + "\n" });
   if (!await read(root, "voice.overrides.json")) changes.push({ file: "voice.overrides.json", content: "{}\n" });
-  if (!await read(root, ".env.voice.example")) changes.push({ file: ".env.voice.example", content: "# Copy these server-only settings into .env.local, then restart the dev server.\n# Never prefix a provider key with VITE_ or NEXT_PUBLIC_.\nGROQ_API_KEYS=\n# Optional single-key alternative:\n# GROQ_API_KEY=\n# Vite: /api/voice runs locally via voiceDevServer during npm run dev.\n# Production: mount /api/voice on your authenticated backend.\n" });
-  const ignore = await read(root, ".gitignore") ?? "";
-  if (!ignore.split(/\r?\n/).includes(".env.local")) changes.push({ file: ".gitignore", content: ignore + "\n# Local voice provider credentials\n.env.local\n", previous: ignore || undefined });
-  return { framework: next ? "next" : "react", changes, remove, mounted: Boolean(mount) || Boolean(await Promise.all(candidates.map(f => read(root, f))).then(files => files.some(text => text?.includes("<VoiceLayer")))), localApi: vite };
+  if (!await read(root, ".env.voice.example")) changes.push({ file: ".env.voice.example", content: "# Copy these server-only settings into .env.local, then restart the dev server.\n# Never prefix a provider key with VITE_ or NEXT_PUBLIC_.\nGROQ_API_KEYS=\n# Optional single-key alternative:\n# GROQ_API_KEY=\n# Vite: /api/voice runs locally via voiceDevServer during npm run dev.\n# Production API routes are generated for Vercel/Next.js.\n# For a Vite Node deployment: npm run build && npm run voice:start.\n# Upload GROQ_API_KEYS and VOICE_SESSION_SECRET to your deployment environment.\n" });
+  const previousIgnore = await read(root, ".gitignore");
+  const ignore = previousIgnore ?? "";
+  if (!ignore.split(/\r?\n/).includes(".env.local")) changes.push({ file: ".gitignore", content: ignore + "\n# Local voice provider credentials\n.env.local\n", previous: previousIgnore });
+  return { framework: next ? "next" : "react", changes, remove, mounted: Boolean(mount) || Boolean(await Promise.all(candidates.map(f => read(root, f))).then(files => files.some(text => text?.includes("<VoiceLayer")))), localApi: vite || next, productionApi: true };
 }

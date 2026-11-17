@@ -15,6 +15,8 @@ it("regenerates routes while preserving developer overrides and removing deleted
   const root = await mkdtemp(path.join(tmpdir(), "voice-cli-"));
   try {
     await writeFile(path.join(root, "package.json"), "{}");
+    await writeFile(path.join(root, "App.tsx"), 'export default function App(){ return <BrowserRouter><main>App</main></BrowserRouter> }');
+    await writeFile(path.join(root, "vite.config.ts"), 'export default defineConfig({ plugins: [react()] });');
     await mkdir(path.join(root, "app", "settings"), { recursive: true });
     await writeFile(
       path.join(root, "app/settings/page.tsx"),
@@ -38,13 +40,15 @@ it("requires policy and previews setup without writing until explicitly applied"
   const root = await mkdtemp(path.join(tmpdir(), "voice-init-"));
   try {
     await writeFile(path.join(root, "package.json"), "{}");
+    await writeFile(path.join(root, "App.tsx"), 'export default function App(){ return <BrowserRouter><main>App</main></BrowserRouter> }');
+    await writeFile(path.join(root, "vite.config.ts"), 'export default defineConfig({ plugins: [react()] });');
     await expect(initialize(root, {})).rejects.toThrow("policy");
     const preview = await initialize(root, { policy: "registered" });
     expect(preview.applied).toBe(false);
     expect(preview.changes.some((c) => c.file.endsWith("VoiceLayer.tsx"))).toBe(
       true,
     );
-    expect(preview.changes.some((c) => c.file.endsWith("server.ts"))).toBe(
+    expect(preview.changes.some((c) => c.file.endsWith(".voice/api.mjs"))).toBe(
       true,
     );
     await expect(
@@ -99,5 +103,36 @@ it("mounts a JavaScript Vite app inside BrowserRouter and provides local API and
     expect(await readFile(path.join(root, "src/voice/VoiceLayer.jsx"), "utf8")).toContain("useNavigate");
     await writeFile(path.join(root, "src/voice/VoiceLayer.jsx"), layer + "\n// Host customization\n");
     await expect(initialize(root, { policy: "automatic", apply: true, repair: true })).rejects.toThrow("customized");
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+it("generates actual Next production routes and a signing secret without changing caller-owned files on conflict", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "voice-next-"));
+  try {
+    await mkdir(path.join(root, "app"), { recursive: true });
+    await writeFile(path.join(root, "package.json"), JSON.stringify({ dependencies: { next: "16", react: "19" } }));
+    await writeFile(path.join(root, "app/layout.tsx"), 'export default function Layout({children}) {return <html><body>{children}</body></html>}');
+    await initialize(root, { policy: "automatic", apply: true });
+    expect(await readFile(path.join(root, "app/api/voice/session/route.ts"), "utf8")).toContain("voiceApi.fetch");
+    expect(await readFile(path.join(root, ".env.local"), "utf8")).toMatch(/VOICE_SESSION_SECRET=[a-f0-9]{64}/);
+    expect(await readFile(path.join(root, "voice.config.json"), "utf8")).not.toContain("SECRET");
+    const before = await readFile(path.join(root, "app/layout.tsx"), "utf8");
+    await writeFile(path.join(root, "app/api/voice/plan/route.ts"), "// Host-owned custom endpoint");
+    await expect(initialize(root, { policy: "automatic", apply: true, repair: true })).rejects.toThrow("Refusing to replace");
+    expect(await readFile(path.join(root, "app/layout.tsx"), "utf8")).toBe(before);
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+
+it("supports Next layout.js beside an unrelated src folder and preserves an empty gitignore", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "voice-next-js-"));
+  try {
+    await mkdir(path.join(root, "app")); await mkdir(path.join(root, "src"));
+    await writeFile(path.join(root, "package.json"), JSON.stringify({ dependencies: { next: "16", react: "19" } }));
+    await writeFile(path.join(root, ".gitignore"), "");
+    await writeFile(path.join(root, "app/layout.js"), 'export default function Layout({children}) {return <html><body>{children}</body></html>}');
+    await initialize(root, { policy: "automatic", apply: true });
+    expect(await readFile(path.join(root, "app/layout.js"), "utf8")).toContain("<VoiceLayer>");
+    expect(await readFile(path.join(root, "voice/VoiceLayer.jsx"), "utf8")).toContain('../voice.capabilities.json');
+    expect(await readFile(path.join(root, "app/api/voice/session/route.js"), "utf8")).toContain("voiceApi.fetch");
+    expect(await readFile(path.join(root, ".gitignore"), "utf8")).toContain(".env.local");
   } finally { await rm(root, { recursive: true, force: true }); }
 });

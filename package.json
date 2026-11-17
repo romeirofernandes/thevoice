@@ -39,7 +39,9 @@
   },
   "files": [
     "scripts/cli.mjs",
-    "scripts/install.mjs"
+    "scripts/install.mjs",
+    "scripts/deploy.mjs",
+    "scripts/credentials.mjs"
   ],
   "engines": {
     "node": ">=22"

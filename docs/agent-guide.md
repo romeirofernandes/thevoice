@@ -16,7 +16,7 @@ From the target React or Next.js project root (Node 22+, Git, npm):
 npx --yes github:romeirofernandes/thevoice init
 ```
 
-This clones the source temporarily, builds and packs core/react/server/cli, installs local archives under vendor/thevoice, and generates VoiceLayer.tsx, server.ts, voice.config.json, voice.capabilities.json, and voice.overrides.json. The packages are not yet published to npm. Commit vendor/thevoice so later npm installs can find the archives. Existing voice.config.json is not overwritten. Do not run init again after the installer. For an existing integration, run:
+This clones the source temporarily, builds and packs core/react/server/cli, installs local archives under vendor/thevoice, and mounts VoiceLayer.jsx/tsx, generates production API routes, and creates voice.config.json, voice.capabilities.json, and voice.overrides.json. The packages are not yet published to npm. Commit vendor/thevoice so later npm installs can find the archives. Existing voice.config.json is not overwritten. Do not run init again after the installer. For an existing integration, run:
 
 ```sh
 npx --yes github:romeirofernandes/thevoice update
@@ -24,28 +24,30 @@ npx --yes github:romeirofernandes/thevoice update
 
 This updates SDK archives while preserving host files. To repair a previous generated integration and mount it automatically, run npx --yes github:romeirofernandes/thevoice repair. Repair refuses to overwrite customized generated layers. Adapt any custom host voice component separately; the package updater cannot replace it.
 
-Mount the generated VoiceLayer once around children in the root layout, inside the router. Next App Router scaffolding supplies router.push. For React Router supply browserHost.navigate using useNavigate. Add a same-origin /api/voice backend using the host's real session authentication. The installer mounts the layer automatically for supported root layouts and Vite entry points. It adds voiceDevServer to a Vite plugins array for a localhost-only development API. Check mounted and localApi in its output; unsupported entry structures still need an explicit adapter. It generates .env.voice.example and protects .env.local in .gitignore. JavaScript hosts receive JSX; TypeScript hosts receive TSX. Never point an arbitrary host at the public demo Worker; that Worker is restricted to the demo origin and uses anonymous demo sessions.
+The installer mounts the maintained widget once, inside a supported router/root layout. It generates production endpoints for session setup, transcription, and planning. Vite projects receive Vercel functions and a Node production server (`npm run build && npm run voice:start`); Next.js App Router projects receive route handlers that work with normal `next build` and `next start`. JavaScript hosts receive JSX/JS; TypeScript hosts receive TSX/TS. Unsupported entry points and conflicting production routes are rejected during preflight instead of silently skipping integration.
 
-For Next App Router, mount createVoiceApp through a Hono app with basePath("/api/voice") in app/api/voice/[[...route]]/route.ts and export POST and OPTIONS via handle from hono/vercel; set runtime="nodejs". For Vite development, the installed voiceDevServer plugin serves /api/voice in the same dev process. Add server-only GROQ_API_KEYS to .env.local and restart Vite. The local adapter is restricted to loopback, same-origin requests and is excluded from production builds. Production Vite hosts must mount /api/voice in their authenticated backend. Both need the host's actual authentication and API keys server-side.
+GROQ_API_KEYS is entered through a hidden terminal prompt when not already configured. The installer generates VOICE_SESSION_SECRET in ignored .env.local, preserves existing keys, and creates .env.voice.example. Do not put secrets into client environment variables. `init --deploy` or `repair --deploy` handles Vercel login/link prompts, uploads both secrets for production and preview via stdin, then deploys. `deploy` can run the same deployment later. CLI deployment requires the user's hosting account login; it does not silently choose a personal project.
+
+Default production voice sessions use HTTP-only, SameSite cookies signed with the generated secret, bound to the request origin. voiceClient obtains and refreshes the cookie automatically. These sessions authorize voice-service usage, not application permissions. Existing business APIs enforce their existing authentication. A private host can additionally pass authenticate to createProductionVoiceApp to restrict voice-service use; this is optional for the generated public voice interface. Provider keys never enter browser code. Rate limits are runtime-local; use a shared limiter/host authentication for deployment-wide quotas when required.
 
 ## React integration
 
 ```tsx
 "use client";
 import { useMemo, type ReactNode } from "react";
-import { VoiceAssistant, browserHost } from "@thevoice/react";
-import { httpPlanner } from "@thevoice/core";
+import { VoiceAssistant, browserHost, voiceClient } from "@thevoice/react";
 import "@thevoice/react/styles.css";
 
 export function VoiceLayer({ children }: { children: ReactNode }) {
+  const transport = useMemo(() => voiceClient(), []);
   const options = useMemo(() => ({
     policy: "automatic" as const,
     host: browserHost({ includeValues: false }),
-    planner: httpPlanner("/api/voice/plan"),
-  }), []);
+    planner: transport.planner,
+  }), [transport]);
   return (
     <VoiceAssistant options={options}
-      transcribeEndpoint="/api/voice/transcribe">
+      transcribe={transport.transcribe}>
       {children}
     </VoiceAssistant>
   );
@@ -56,7 +58,7 @@ VoiceAssistant supplies the floating widget. Use the generated layer for discove
 
 VoiceAssistant is voice-only. Its settings accept activation (keyboard or wake-phrase), keybindingBehavior (hold or toggle), wakePhrase, keybinding (e.g. Alt+v or Meta+Shift+k), silenceMs (500–10000), stopPhrase, and liveCaptions. Keyboard hold records until release; toggle records until the second press. Wake phrase ends on a pause or optional finish phrase. There is no typed command input or continuous hands-free option in this component. Preferences open only on explicit request. During recording it shows actual microphone levels; while processing it uses the actual zzzzshawn/orbkit/shdr-14 component with reduced-motion fallback. Response text remains visible and optional speech uses natural outcome summaries. User changes can optionally persist in localStorage; listening sessions do not resume automatically. Finish phrases are off by default. Immediate spoken finish and live captions use browser speech recognition, may process audio online, and are not available in all browsers. Silence detection and manual finish remain usable. Local wake detection downloads a model and processes three-second chunks; say the wake phrase, wait for recording, then speak. It does not preserve a command spoken in the same breath as the wake phrase.
 
-## Hono backend
+## optional custom Hono backend
 
 ```ts
 import { Hono } from "hono";
@@ -78,7 +80,7 @@ app.route("/api/voice", createVoiceApp({
 }));
 ```
 
-verifyHostSession is a host-owned placeholder, not an exported function. Validate required environment variables at startup. Default Groq model: qwen/qwen3.8-27b. Default transcription model: whisper-large-v3. POST /api/voice/transcribe accepts multipart audio; POST /api/voice/plan accepts text, snapshot, and history. The reference anonymous demo cookie must not replace production authentication. Source: apps/web/server.ts and examples/workers/index.ts.
+The generated production routes do not require this custom example. For advanced host-specific backends, verifyHostSession is a host-owned placeholder, not an exported function. Validate required environment variables at startup. Default Groq model: qwen/qwen3.8-27b. Default transcription model: whisper-large-v3. POST /api/voice/transcribe accepts multipart audio; POST /api/voice/plan accepts text, snapshot, and history. The reference anonymous demo cookie must not replace production authentication. Source: apps/web/server.ts and examples/workers/index.ts.
 
 ## project knowledge and short answers
 
