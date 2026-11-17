@@ -18,3 +18,9 @@ it("rejects foreign origins and missing backend configuration", async () => {
   expect((await workerApp().request("https://worker.example/api/config", { headers: { origin: "https://other.example" } }, env)).status).toBe(403);
   expect((await workerApp().request("https://worker.example/api/config", {}, { ...env, SESSION_SECRET: "short" })).status).toBe(503);
 });
+
+it("accepts the plural key configuration", async () => {
+  const { GROQ_API_KEY, ...configuration } = env;
+  const response = await workerApp().request("https://worker.example/api/config", {}, { ...configuration, GROQ_API_KEYS: "fixture-one,fixture-two" });
+  expect(response.status).toBe(200);
+});
