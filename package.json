@@ -14,7 +14,9 @@
     "test": "vitest run",
     "test:browser": "playwright test",
     "check": "npm run typecheck && npm test && npm run build",
-    "start": "tsx apps/web/server.ts"
+    "start": "tsx apps/web/server.ts",
+    "deploy:worker": "wrangler deploy",
+    "check:worker": "wrangler deploy --dry-run"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.1",
@@ -29,6 +31,7 @@
     "tsx": "^4.20.0",
     "typescript": "^5.9.0",
     "vite": "^7.2.0",
-    "vitest": "^4.0.0"
+    "vitest": "^4.0.0",
+    "wrangler": "^4.163.0"
   }
 }

@@ -19,6 +19,6 @@
       "@/*": ["apps/web/src/*"]
     }
   },
-  "include": ["packages", "apps", "tests", "*.ts"],
+  "include": ["packages", "apps", "tests", "*.ts", "api"],
   "exclude": ["**/dist", "node_modules"]
 }
