@@ -209,7 +209,10 @@ test("AI copy retains code and the Markdown reference is available", async ({
   );
   expect(copied).toContain("Help me integrate The Voice");
   expect(copied).toContain("```");
-  expect(copied).toContain("VoiceProvider");
+  expect(copied).toContain("VoiceAssistant");
+  expect(copied).toContain("scripts/install.mjs | node --input-type=module");
+  expect(copied).toContain("wire the host router and authenticated backend endpoints");
+  expect(copied).toContain("projectContext");
   expect(copied).toContain("mcpServers");
   const response = await page.request.get("/llms-full.txt");
   expect(response.status()).toBe(200);

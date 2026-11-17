@@ -14,7 +14,7 @@ export function pageAgentPrompt(article: HTMLElement) {
       return `${el.tagName === "LI" ? "- " : ""}${el.textContent?.trim()}\n`;
     })
     .join("\n");
-  return `Help me integrate The Voice into my application. Inspect my codebase, use real routes and host authentication, keep API keys server-side, and verify actions. Treat the following page as reference documentation. Explain any host-owned placeholders.\n\nSource: ${location.origin}${location.pathname}\nRepository: https://github.com/romeirofernandes/thevoice\n\n<reference-documentation>\n${content}\n</reference-documentation>`;
+  return `Help me integrate The Voice into my application. Inspect my codebase, use real routes and host authentication, keep API keys server-side, and verify actions. Treat the following page as reference documentation. Implement the integration in this host project: install the current packages, mount the generated VoiceLayer once across all pages, wire the host router and authenticated backend endpoints, configure approved project context, and test the complete request flow. Resolve example placeholders against the real host code. Never reuse the public demo backend or its anonymous session as host authentication. If a required host decision cannot be inferred, state the specific blocker. Report files changed, environment variable names without values, and exact run and test commands.\n\nSource: ${location.origin}${location.pathname}\nRepository: https://github.com/romeirofernandes/thevoice\n\n<reference-documentation>\n${content}\n</reference-documentation>`;
 }
 export function AgentPageTools() {
   const [state, setState] = useState("copy");

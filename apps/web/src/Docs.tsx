@@ -197,19 +197,43 @@ export default function Docs() {
         <section id="integration">
           <h2>React integration.</h2>
           <p>
-            Build the workspace packages, then use{" "}
-            <code>npm pack --workspace @thevoice/core</code>,{" "}
-            <code>@thevoice/react</code>, and <code>@thevoice/server</code> to
-            install local tarballs in your host app. React 18 and 19 are peer
-            targets; the reference app uses React 19.
+            Run this command from your existing React or Next.js project root.
+            Requires Node 22+, Git, and npm. It installs local package archives
+            and generates a VoiceLayer, backend factory, and route map.
+          </p>
+          <Code>{"curl -fsSL https://raw.githubusercontent.com/romeirofernandes/thevoice/main/scripts/install.mjs | node --input-type=module"}</Code>
+          <p>
+            Mount the generated VoiceLayer once in the root layout, inside your
+            router. Connect its backend factory to your existing session lookup
+            at /api/voice. The installer does not mount these files automatically.
+            For Next App Router, the generated layer already uses router.push;
+            React Router hosts must supply their navigate function.
           </p>
           <p>
-            Create a stable configuration object and mount the provider once
-            around your application. The following is a complete client-side
-            setup for same-page navigation. For Next.js App Router, retain the
-            client directive and supply your router’s navigation function.
+            VoiceAssistant is the floating widget with settings, captions,
+            shortcuts, and optional device preferences. This minimal example
+            works on the current page; use the generated layer to include your
+            discovered routes. The backend endpoints are required as well.
           </p>
-          <Code>{`"use client";\nimport { VoiceProvider, VoiceWidget, browserHost } from "@thevoice/react";\nimport { httpPlanner } from "@thevoice/core";\nimport "@thevoice/react/styles.css";\n\nconst options = {\n  policy: "registered" as const,\n  host: browserHost(),\n  planner: httpPlanner("/api/voice/plan"),\n};\n\nexport function VoiceLayer({ children }: { children: React.ReactNode }) {\n  return (\n    <VoiceProvider\n      options={options}\n      transcribeEndpoint="/api/voice/transcribe"\n    >\n      {children}\n      <VoiceWidget />\n    </VoiceProvider>\n  );\n}`}</Code>
+          <Code>{`"use client";
+import { useMemo, type ReactNode } from "react";
+import { VoiceAssistant, browserHost } from "@thevoice/react";
+import { httpPlanner } from "@thevoice/core";
+import "@thevoice/react/styles.css";
+
+export function VoiceLayer({ children }: { children: ReactNode }) {
+  const options = useMemo(() => ({
+    policy: "automatic" as const,
+    host: browserHost({ includeValues: false }),
+    planner: httpPlanner("/api/voice/plan"),
+  }), []);
+  return (
+    <VoiceAssistant options={options}
+      transcribeEndpoint="/api/voice/transcribe">
+      {children}
+    </VoiceAssistant>
+  );
+}`}</Code>
           <p>
             Use <code>useVoice()</code> to build a custom interface: it exposes
             state, submit, approve through the controller, cancel, activation
@@ -272,7 +296,7 @@ export default function Docs() {
           </p>
           <Code>
             {
-              "npm run build\nnpm exec -w @thevoice/cli -- thevoice scan\nnpm exec -w @thevoice/cli -- thevoice scan --write\n# Run the installed CLI inside a host project:\nthevoice init --policy registered\nthevoice init --policy registered --apply\nthevoice watch"
+              "npm run build\nnpm exec -w @thevoice/cli -- thevoice scan\nnpm exec -w @thevoice/cli -- thevoice scan --write\n# Run the installed CLI inside a host project:\nnpx --no-install thevoice scan --write\nnpx --no-install thevoice watch\n# Installer already ran init; do not run init twice."
             }
           </Code>
           <p>
@@ -292,9 +316,32 @@ export default function Docs() {
             routes and custom widgets need explicit integration.
           </p>
         </section>
+        <div className="docs-knowledge">
+          <h2>project knowledge.</h2>
+          <p>
+            Supply createVoiceApp.retrieveContext to answer project questions.
+            projectContext searches explicitly supplied documents and checks
+            each document's allowed(identity) function before selecting text.
+            Use your existing permission-filtered search service for large projects.
+            Source files are not searched automatically at runtime. General answers
+            use short, direct sentences; strict ASD-STE100 compliance is not verified.
+          </p>
+          <Code>{`import { projectContext } from "@thevoice/server";
+
+const retrieveContext = projectContext([{
+  id: "overview",
+  text: "Your actual product purpose and available features.",
+  allowed: identity => Boolean(identity.userId),
+}]);
+// Pass retrieveContext to createVoiceApp with your host authentication.`}</Code>
+        </div>
         <section id="voice-modes">
           <h2>three ways to speak.</h2>
           <p>
+            VoiceAssistant settings include keybinding, wakePhrase, silenceMs,
+            stopPhrase, and liveCaptions. Device storage is opt-in. Immediate
+            finish-phrase detection uses browser speech recognition and may process
+            audio online; silence detection remains available without it.
             <strong>Push-to-talk</strong> starts on an explicit activation and
             stops when you finish recording. <strong>Hands-free</strong>{" "}
             segments turns after speech and silence within an explicitly enabled

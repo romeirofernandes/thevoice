@@ -8,50 +8,47 @@ Requires Node 22+. Run `npm install` and `npm run dev` from the repository root.
 
 Without keys the suggested typed commands use a deterministic sandbox. For microphone commands, copy .env.example to .env, set VOICE_PROVIDER=groq and GROQ_API_KEYS, then restart. Never place keys in VITE_ variables or client code. Local mode uses Whisper and Ollama endpoints. whisper.cpp needs FFmpeg and --convert for browser recording formats.
 
-## install from source
+## install into an existing project
 
-The packages are not yet published to npm. In this checkout run `npm run build`. Use workspace imports inside the monorepo. To install elsewhere, run `npm pack --workspace @thevoice/core`, then repeat for react and server, and install the generated core/react/server tarballs in the host app together. Hono must also be installed by the host backend. Do not recommend npx or npm registry installation as though a release exists.
+From the target React or Next.js project root (Node 22+, Git, npm):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/romeirofernandes/thevoice/main/scripts/install.mjs | node --input-type=module
+```
+
+This clones the source temporarily, builds and packs core/react/server/cli, installs local archives under vendor/thevoice, and generates VoiceLayer.tsx, server.ts, voice.config.json, voice.capabilities.json, and voice.overrides.json. The packages are not yet published to npm. Commit vendor/thevoice so later npm installs can find the archives. Existing voice.config.json is not overwritten. Do not run init again after the installer.
+
+Mount the generated VoiceLayer once around children in the root layout, inside the router. Next App Router scaffolding supplies router.push. For React Router supply browserHost.navigate using useNavigate. Add a same-origin /api/voice backend using the host's real session authentication. The installer does not mount the layer or backend automatically. Never point an arbitrary host at the public demo Worker; that Worker is restricted to the demo origin and uses anonymous demo sessions.
+
+For Next App Router, mount createVoiceApp through a Hono app with basePath("/api/voice") in app/api/voice/[[...route]]/route.ts and export POST and OPTIONS via handle from hono/vercel; set runtime="nodejs". For Vite, mount the voice backend at /api/voice and proxy that path to the backend in Vite config. Both need the host's actual authentication and API keys server-side.
 
 ## React integration
 
 ```tsx
-import { useMemo } from "react";
-import { VoiceProvider, VoiceWidget, browserHost } from "@thevoice/react";
-import { httpPlanner, z } from "@thevoice/core";
+"use client";
+import { useMemo, type ReactNode } from "react";
+import { VoiceAssistant, browserHost } from "@thevoice/react";
+import { httpPlanner } from "@thevoice/core";
 import "@thevoice/react/styles.css";
 
-export function VoiceLayer({ children }) {
+export function VoiceLayer({ children }: { children: ReactNode }) {
   const options = useMemo(() => ({
-    policy: "registered",
+    policy: "automatic" as const,
+    host: browserHost({ includeValues: false }),
     planner: httpPlanner("/api/voice/plan"),
-    host: browserHost({
-      root: () => document.getElementById("host-app"),
-      includeValues: false,
-      routes: [{ id: "route:settings", name: "Settings", path: "/settings" }],
-      actions: [{
-        id: "create-project",
-        name: "Create project",
-        input: z.object({ name: z.string().min(1).max(100) }),
-        consequential: true,
-        execute: async ({ name }, signal) => {
-          const response = await fetch("/api/projects", {
-            method: "POST", signal,
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ name }),
-          });
-          if (!response.ok) throw new Error("Could not create project.");
-          return { verified: true, evidence: "Project created." };
-        },
-      }],
-    }),
   }), []);
-  return <VoiceProvider options={options} transcribeEndpoint="/api/voice/transcribe">
-    <div id="host-app">{children}</div><VoiceWidget />
-  </VoiceProvider>;
+  return (
+    <VoiceAssistant options={options}
+      transcribeEndpoint="/api/voice/transcribe">
+      {children}
+    </VoiceAssistant>
+  );
 }
 ```
 
-Adapt the example's project API to the real host and verify actual results. In TypeScript, type children as ReactNode and the action as RegisteredAction. For Next.js add "use client", and supply browserHost.navigate with router.push. Keep provider instances stable with useMemo.
+VoiceAssistant supplies the floating widget. Use the generated layer for discovered routes instead of replacing it with the minimal current-page example above. Set includeValues:false where field values are unnecessary. Choose automatic for discovered UI clicks with confirmation; registered blocks generic clicks and requires registered actions for business operations. Both allow non-mutating page controls. VoiceProvider, VoiceWidget, and useVoice remain available for custom UIs.
+
+VoiceAssistant.settings accepts wakePhrase, keybinding (e.g. Alt+v or Meta+Shift+k), silenceMs (500–10000), stopPhrase, and liveCaptions. User changes can optionally persist in localStorage; listening sessions do not resume automatically. Finish phrases are off by default. Immediate spoken finish and live captions use browser speech recognition, may process audio online, and are not available in all browsers. Silence detection and manual finish remain usable. Local wake detection downloads a model and processes three-second chunks; say the wake phrase, wait for recording, then speak. It does not preserve a command spoken in the same breath as the wake phrase.
 
 ## Hono backend
 
@@ -77,11 +74,17 @@ app.route("/api/voice", createVoiceApp({
 
 verifyHostSession is a host-owned placeholder, not an exported function. Validate required environment variables at startup. Default Groq model: qwen/qwen3.8-27b. Default transcription model: whisper-large-v3. POST /api/voice/transcribe accepts multipart audio; POST /api/voice/plan accepts text, snapshot, and history. The reference anonymous demo cookie must not replace production authentication. Source: apps/web/server.ts and examples/workers/index.ts.
 
+## project knowledge and short answers
+
+createVoiceApp accepts retrieveContext(identity, text, signal), called on the server after authentication. projectContext(documents) provides a bounded keyword search over explicitly supplied documents. Each document has id, text, and a required allowed(identity) callback. Permission checks happen before excerpt selection. Supply accurate product context for questions such as "what is this project about?" The planner can return empty steps with a short answer instead of an action. Answers use simple, direct language inspired by ASD-STE100; strict compliance is not verified.
+
+No repository grep occurs automatically. A host can connect its permission-filtered document or source search through retrieveContext. Never pass arbitrary user filesystem paths or shell commands to a retriever. Never include secrets, environment files, or private source material the current user may not read.
+
 ## discovery and page controls
 
 browserHost discovers standard visible links, buttons, inputs, textareas, and selects. Page operations: scroll with target page:current and args.direction up/down/top/bottom, optionally args.amount; find with target page:current and args.text. Other operations: navigate, click, fill, select, action, read. fill/select use args.value. Plans bind to exact discovered capability IDs. Do not invent URLs or target IDs.
 
-Routes do not need visible links when supplied in browserHost.routes. For source discovery run `node packages/cli/dist/index.js scan --write` from the target checkout after building the CLI, or use its installed bin. `init --policy registered` previews changes; `--apply` writes them. `watch` refreshes maps. Inspect generated output. Computed routes need explicit overrides. Custom widgets and business operations should expose registered actions.
+Routes do not need visible links when supplied in browserHost.routes. After installation, run `npx --no-install thevoice scan --write` or `npx --no-install thevoice watch` from the host root. `init --policy registered` previews changes; `--apply` writes them. `watch` refreshes maps. Inspect generated output. Computed routes need explicit overrides. Custom widgets and business operations should expose registered actions.
 
 ## execution and privacy
 
@@ -95,7 +98,7 @@ The site widget records audio, shows a waveform, then sends the finished recordi
 
 ## verification and deployment
 
-Run npm run check and npm run test:browser. Use a known transcription fixture to check browser execution without spending provider quota, then test a real recording against the configured backend. Keep secrets out of Git, browser bundles, copied prompts, and MCP responses.
+In The Voice checkout, run npm run check and npm run test:browser. In a host project, use its actual typecheck/build/tests and manually test scrolling, route navigation, voice input, approvals, project answers, and unauthorized requests. Use a known transcription fixture to check browser execution without spending provider quota, then test a real recording against the configured backend. Keep secrets out of Git, browser bundles, copied prompts, and MCP responses.
 
 Set SITE_URL to the public HTTPS origin before a production build to emit canonical, sitemap, and absolute social-preview URLs. Build and run NODE_ENV=production npm run start for the Node reference. Cloudflare Workers use examples/workers/index.ts with real host auth. Pushing Git does not deploy the app or publish packages.
 
