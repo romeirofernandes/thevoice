@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
 import { once } from "node:events";
 import { expect, it, vi } from "vitest";
-import gateway from "../api/[...path]";
+import gateway from "../apps/voice-gateway";
 it("forwards same-origin API bodies and cookies to the Worker without exposing backend secrets", async () => {
   const backend = createServer(async (req, res) => {
     const chunks: Buffer[] = [];
