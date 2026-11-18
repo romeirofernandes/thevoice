@@ -661,9 +661,9 @@ function Install() {
           </pre>
           <div className="code-install">
             <span className="mono">$</span>
-            <CopyCode code="npx thevoice init --policy registered">
-              npx thevoice init <span>↵</span>
-            </CopyCode>
+            <a className="mono" href="/dashboard">
+              get your install command <span aria-hidden="true">↵</span>
+            </a>
           </div>
         </div>
       </Reveal>
