@@ -25,6 +25,7 @@ export const planSchema = z
   .object({
     message: z.string().max(4000),
     clarification: z.string().max(1000).optional(),
+    continue: z.boolean().optional(),
     steps: z.array(stepSchema).max(30),
   })
   .strict();
@@ -53,6 +54,8 @@ export interface Turn {
 export interface PlanRequest {
   /** Server-selected reference material; never accepted from the browser endpoint. */
   context?: string;
+  /** Developer-published feature documentation, treated as untrusted reference text. */
+  reference?: string;
   text: string;
   snapshot: Snapshot;
   history: Turn[];
@@ -95,6 +98,7 @@ export interface VoiceOptions {
   planner: (request: PlanRequest, signal: AbortSignal) => Promise<Plan>;
   confirm?: (capability: Capability, step: Step) => boolean;
   previewThreshold?: number;
+  incremental?: boolean;
   maxSteps?: number;
   timeoutMs?: number;
   persistence?: {
@@ -252,61 +256,7 @@ export class VoiceController {
       this.options.timeoutMs ?? 60000,
     );
     try {
-      const plan = planSchema.parse(
-        await this.options.planner(
-          {
-            text,
-            snapshot: this.options.host.snapshot(),
-            history: this.state.history.slice(0, -1),
-          },
-          signal,
-        ),
-      );
-      signal.throwIfAborted();
-      if (plan.steps.length > (this.options.maxSteps ?? 20))
-        throw new Error(
-          "This request has too many steps. Split it into smaller requests.",
-        );
-      orderedSteps(plan);
-      if (plan.clarification || plan.steps.length === 0) {
-        const message = plan.clarification || plan.message;
-        this.update({
-          status: "done",
-          plan,
-          message,
-          history: [
-            ...this.state.history,
-            { role: "assistant" as const, content: message },
-          ].slice(-24),
-        });
-        await this.remember();
-        return;
-      }
-      const snapshot = this.options.host.snapshot();
-      // Future-screen targets are revalidated when reached, never authorized from map metadata alone.
-      const consequential = plan.steps.some((step) => {
-        const cap = snapshot.capabilities.find((c) => c.id === step.target);
-        return (
-          step.operation === "click" ||
-          (step.operation === "action" &&
-            (!cap || cap.consequential !== false)) ||
-          (!!cap && (cap.consequential || this.options.confirm?.(cap, step)))
-        );
-      });
-      if (
-        consequential ||
-        plan.steps.length >= (this.options.previewThreshold ?? 4)
-      ) {
-        this.approvalRevision = snapshot.revision;
-        this.update({
-          status: "approval",
-          plan: structuredClone(plan),
-          message: "Review these actions before continuing.",
-        });
-        return;
-      }
-      this.update({ plan });
-      await this.execute(plan, signal);
+      await this.planNext(text, this.state.history.slice(0, -1), signal);
     } catch (error) {
       this.update({
         status: signal.aborted ? "done" : "error",
@@ -315,6 +265,56 @@ export class VoiceController {
     } finally {
       clearTimeout(timer);
     }
+  }
+  private async planNext(text: string, history: Turn[], signal: AbortSignal) {
+    const plan = planSchema.parse(await this.options.planner(
+      { text, snapshot: this.options.host.snapshot(), history }, signal,
+    ));
+    signal.throwIfAborted();
+    if ((plan.continue && (!this.options.incremental || plan.steps.length !== 1)) || plan.steps.length > (this.options.maxSteps ?? 20))
+      throw new Error(
+        "This request has too many steps. Split it into smaller requests.",
+      );
+    orderedSteps(plan);
+    if (plan.clarification || plan.steps.length === 0) {
+      const message = plan.clarification || plan.message;
+      this.update({
+        status: "done",
+        plan,
+        message,
+        history: [
+          ...this.state.history,
+          { role: "assistant" as const, content: message },
+        ].slice(-24),
+      });
+      await this.remember();
+      return;
+    }
+    const snapshot = this.options.host.snapshot();
+    // Future-screen targets are revalidated when reached, never authorized from map metadata alone.
+    const consequential = plan.steps.some((step) => {
+      const cap = snapshot.capabilities.find((c) => c.id === step.target);
+      return (
+        step.operation === "click" ||
+        (step.operation === "action" &&
+          (!cap || cap.consequential !== false)) ||
+        (!!cap && (cap.consequential || this.options.confirm?.(cap, step)))
+      );
+    });
+    if (
+      consequential ||
+      plan.steps.length >= (this.options.previewThreshold ?? 4)
+    ) {
+      this.approvalRevision = snapshot.revision;
+      this.update({
+        status: "approval",
+        plan: structuredClone(plan),
+        message: "Review these actions before continuing.",
+      });
+      return;
+    }
+    this.update({ plan });
+    await this.execute(plan, signal);
   }
   async approve() {
     if (this.state.status !== "approval" || !this.state.plan) return;
@@ -334,6 +334,8 @@ export class VoiceController {
     );
     try {
       await this.execute(this.state.plan, this.abort.signal);
+    } catch (error) {
+      this.update({ status: this.abort.signal.aborted ? "done" : "error", message: errorMessage(error) });
     } finally {
       clearTimeout(timer);
     }
@@ -351,6 +353,7 @@ export class VoiceController {
   }
   private async execute(plan: Plan, signal: AbortSignal) {
     this.update({ status: "executing", message: plan.message });
+    const completedEarlier = this.options.incremental ? this.state.results : [];
     const results: StepResult[] = [];
     for (const step of orderedSteps(plan)) {
       if (signal.aborted) {
@@ -393,8 +396,20 @@ export class VoiceController {
           message: errorMessage(error),
         });
       }
-      this.update({ results: [...results] });
+      this.update({ results: [...completedEarlier, ...results] });
     }
+    if (plan.continue && results.every(result => result.status === "completed") && !signal.aborted) {
+      const all = [...completedEarlier, ...results];
+      if (all.length >= 5) throw new Error("I stopped after five actions. Check the changes before continuing.");
+      const history = this.state.history;
+      const original = [...history].reverse().find(turn => turn.role === "user");
+      if (!original) throw new Error("The original request is unavailable.");
+      const evidence = all.map(result => result.step.operation + " " + result.step.target + ": " + result.message).join("\n");
+      this.update({ status: "planning", message: "Checking what changed…" });
+      await this.planNext(original.content, [...history.slice(-23), { role: "assistant", content: "Completed effects in this request:\n" + evidence }], signal);
+      return;
+    }
+    results.unshift(...completedEarlier);
     const count = (status: StepStatus) =>
       results.filter((r) => r.status === status).length;
     const successful = results.filter(r => r.status === "completed");

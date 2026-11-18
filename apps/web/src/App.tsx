@@ -115,6 +115,7 @@ function Header() {
         <a href="/#how-it-works" onClick={() => setOpen(false)}>
           the framework
         </a>
+        <a href="/dashboard">dashboard</a>
         <a href="/docs">
           documentation <span></span>
         </a>

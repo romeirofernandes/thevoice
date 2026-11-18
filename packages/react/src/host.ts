@@ -444,8 +444,15 @@ export function browserHost(options: BrowserHostOptions = {}): HostAdapter {
         const url = new URL(path, location.href);
         if (url.origin !== location.origin)
           throw new Error("Cross-origin navigation is not supported.");
-        if (options.navigate) await options.navigate(path, signal);
-        else {
+        if (options.navigate) {
+          await options.navigate(path, signal);
+          const deadline = performance.now() + 2500;
+          while (getRoute() !== path && performance.now() < deadline) {
+            signal.throwIfAborted();
+            await new Promise(resolve => setTimeout(resolve, 40));
+          }
+          signal.throwIfAborted();
+        } else {
           if (
             url.pathname !== location.pathname ||
             url.search !== location.search

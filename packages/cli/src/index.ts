@@ -2,6 +2,7 @@ import { promises as fs, realpathSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import ts from "typescript";
+import { createHash } from "node:crypto";
 import { setupPlan } from "./setup.js";
 export interface MapEntry {
   id: string;
@@ -9,6 +10,7 @@ export interface MapEntry {
   path?: string;
   kind: "route" | "action";
   source: string;
+  description?: string;
 }
 const ignored = new Set([
   "node_modules",
@@ -18,6 +20,9 @@ const ignored = new Set([
   "build",
   ".scratch",
   "coverage",
+  "vendor",
+  "tests",
+  "__tests__",
 ]);
 async function sourceFiles(root: string): Promise<string[]> {
   const files: string[] = [];
@@ -61,6 +66,19 @@ export async function discover(root: string): Promise<MapEntry[]> {
       true,
       /[jt]sx$/.test(file) ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
     );
+    if (page && !/[\[\]@]/.test(page[1])) {
+      const labels = new Set<string>();
+      function collect(node: ts.Node) {
+        if (ts.isJsxElement(node) && ["button", "label", "h1", "h2", "legend"].includes(node.openingElement.tagName.getText(source))) {
+          const label = node.children.filter(ts.isJsxText).map(child => child.text).join(" ").trim();
+          if (label && label.length <= 100) labels.add(label);
+        }
+        ts.forEachChild(node, collect);
+      }
+      collect(source);
+      const entry = entries.at(-1)!;
+      if (labels.size) entry.description = [...labels].join(", ").slice(0, 500);
+    }
     const literal = (node: ts.Node): string | undefined =>
       ts.isStringLiteral(node) ? node.text : undefined;
     const walk = (node: ts.Node) => {
@@ -141,7 +159,15 @@ export async function generate(root: string, write = false) {
     if (value === null) map.delete(id);
     else map.set(id, { ...map.get(id), ...value, id } as MapEntry);
   }
-  const output = { version: 1, capabilities: [...map.values()] };
+  const capabilities = [...map.values()];
+  let knowledge: string[] = [];
+  const docs = await fs.readFile(path.join(root, "voice.context.md"), "utf8").catch(error => {
+    if (error.code !== "ENOENT") throw error;
+    return "";
+  });
+  knowledge = docs.slice(0, 16000).split(/\n(?=#{1,3} )|\n\s*\n/).map(section => section.trim().slice(0, 1200)).filter(Boolean).slice(0, 20);
+  const release = createHash("sha256").update(JSON.stringify({ capabilities, knowledge })).digest("hex").slice(0, 16);
+  const output = { version: 1, release, capabilities, knowledge };
   if (write)
     await fs.writeFile(
       path.join(root, "voice.capabilities.json"),
@@ -149,9 +175,9 @@ export async function generate(root: string, write = false) {
     );
   return output;
 }
-export async function initialize(root: string, options: { policy?: string; apply?: boolean; repair?: boolean }) {
+export async function initialize(root: string, options: { policy?: string; apply?: boolean; repair?: boolean; hosted?: string }) {
   if (!["automatic", "registered"].includes(options.policy ?? "")) throw new Error("Choose --policy automatic or --policy registered explicitly.");
-  const plan = await setupPlan(root, options.policy!, options.repair ?? false);
+  const plan = await setupPlan(root, options.policy!, options.repair ?? false, options.hosted);
   if (options.apply) {
     for (const change of plan.changes) {
       const current = await fs.readFile(path.join(root, change.file), "utf8").catch(error => { if (error.code === "ENOENT") return undefined; throw error; });
@@ -176,17 +202,18 @@ async function main() {
       policy: flag >= 0 ? args[flag + 1] : undefined,
       apply: args.includes("--apply"),
       repair: args.includes("--repair"),
+      hosted: args.includes("--hosted") ? args[args.indexOf("--hosted") + 1] : undefined,
     });
     console.log(JSON.stringify({ ...result, changes: result.changes.map(c => c.file) }, null, 2));
     console.log(
       result.applied
-        ? "Widget and production API installed. Set GROQ_API_KEYS in the server environment; VOICE_SESSION_SECRET was generated in .env.local. Vite: npm run build && npm run voice:start. Next.js: use your normal build/start."
+        ? result.productionApi ? "Widget and production API installed. Set GROQ_API_KEYS in the server environment; VOICE_SESSION_SECRET was generated in .env.local. Vite: npm run build && npm run voice:start. Next.js: use your normal build/start." : "Hosted widget and build index installed."
         : "Preview only. Add --apply to write these new files.",
     );
-  } else if (command === "scan")
-    console.log(
-      JSON.stringify(await generate(root, args.includes("--write")), null, 2),
-    );
+  } else if (command === "scan") {
+    const index = await generate(root, args.includes("--write"));
+    if (!args.includes("--quiet")) console.log(JSON.stringify(index, null, 2));
+  }
   else if (command === "watch") {
     const { watch } = await import("node:fs");
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -197,7 +224,7 @@ async function main() {
         !file ||
         file.includes("node_modules") ||
         file.includes(".git") ||
-        (!/\.(tsx?|jsx?)$/.test(file) && file !== "voice.overrides.json")
+        (!/\.(tsx?|jsx?)$/.test(file) && file !== "voice.overrides.json" && file !== "voice.context.md")
       )
         return;
       clearTimeout(timer);

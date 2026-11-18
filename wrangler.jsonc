@@ -4,6 +4,7 @@
   "main": "apps/worker/index.ts",
   "compatibility_date": "2026-11-17",
   "compatibility_flags": ["nodejs_compat"],
-  "vars": { "HOST_ORIGIN": "https://thevoice-ecru.vercel.app" },
+  "vars": { "HOST_ORIGIN": "https://thevoice-ecru.vercel.app", "PUBLIC_VOICE_ORIGIN": "https://thevoice.theromeirofernandes.workers.dev" },
+  "d1_databases": [{ "binding": "DB", "database_name": "thevoice-platform", "database_id": "ca40b0fa-b324-4ded-b407-841df577a43f", "migrations_dir": "apps/worker/migrations" }],
   "observability": { "enabled": true }
 }

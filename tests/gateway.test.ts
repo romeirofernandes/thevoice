@@ -21,5 +21,8 @@ it("forwards same-origin API bodies and cookies to the Worker without exposing b
     expect(response.headers.get("set-cookie")).toContain("voice-demo=signed");
     expect(response.headers.get("cache-control")).toBe("no-store");
     expect((await fetch(base + "/api/private")).status).toBe(404);
+    const project = "00000000-0000-4000-8000-000000000000";
+    const rotate = await fetch(base + "/api/platform/projects?id=" + project + "&operation=rotate", { method: "POST" });
+    expect((await rotate.json()).path).toBe("/api/platform/projects/" + project + "/rotate");
   } finally { front.close(); backend.close(); vi.unstubAllEnvs(); }
 });

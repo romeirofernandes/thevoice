@@ -44,6 +44,7 @@ const capabilitySchema = z
 export const requestSchema = z
   .object({
     text: z.string().min(1).max(4000),
+    reference: z.string().max(4000).optional(),
     snapshot: z
       .object({
         route: z.string().max(2000),
@@ -220,6 +221,7 @@ async function fetchJson(url: string, init: RequestInit) {
   return response.json();
 }
 export function groqProviders(options: {
+  incremental?: boolean;
   apiKey?: string;
   apiKeys?: string[];
   transcriptionModel?: string;
@@ -295,7 +297,7 @@ export function groqProviders(options: {
             temperature: 0.1,
             response_format: { type: "json_object" },
             messages: [
-              { role: "system", content: system },
+              { role: "system", content: system + (options.incremental ? " Emit at most one step. Set continue:true only if the original request needs more operations after this step. You will receive a fresh snapshot and completed effects. Never repeat completed effects." : "") },
               { role: "user", content: JSON.stringify(request) },
             ],
           }),

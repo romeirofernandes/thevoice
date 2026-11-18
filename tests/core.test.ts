@@ -221,3 +221,33 @@ it("permits non-mutating page controls under the registered-action policy", asyn
   expect(c.getState().message).toBe("I\'ve moved down.");
   expect(c.getState().message).not.toContain("page:current");
 });
+
+it("replans against the new screen after a verified first step", async () => {
+  let route = "/";
+  const host: HostAdapter = {
+    snapshot: () => ({
+      revision: route,
+      route,
+      capabilities: route === "/" ? [{ id: "invoices", name: "Invoices", kind: "route" }] : [
+        { id: "status", name: "Status", kind: "select", options: ["Overdue"] },
+      ],
+    }),
+    execute: vi.fn(async step => {
+      if (step.operation === "navigate") route = "/invoices";
+      return { verified: true };
+    }),
+  };
+  const planner = vi.fn<ConstructorParameters<typeof VoiceController>[0]["planner"]>(async request => {
+    if (request.snapshot.route === "/") return {
+      message: "Opening invoices.", continue: true,
+      steps: [{ id: "navigate", operation: "navigate", target: "invoices", args: {}, dependsOn: [] }],
+    };
+    expect(request.history.at(-1)?.content).toContain("navigate invoices");
+    expect(request.snapshot.capabilities[0]?.id).toBe("status");
+    return { message: "Filtering invoices.", steps: [{ id: "filter", operation: "select", target: "status", args: { value: "Overdue" }, dependsOn: [] }] };
+  });
+  const controller = new VoiceController({ host, planner, policy: "automatic", incremental: true });
+  await controller.submit("Show overdue invoices");
+  expect(planner).toHaveBeenCalledTimes(2);
+  expect(controller.getState().results.map(result => result.status)).toEqual(["completed", "completed"]);
+});

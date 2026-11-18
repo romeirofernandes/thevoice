@@ -548,4 +548,4 @@ export function VoiceWidget({
 
 export { VoiceAssistant } from "./assistant.js";
 
-export { voiceClient } from "./client.js";
+export { voiceClient, indexedVoicePlanner } from "./client.js";

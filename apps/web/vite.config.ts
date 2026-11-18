@@ -25,7 +25,7 @@ function seoPlugin(configured?: string): Plugin {
     generateBundle(_, bundle) {
       const index = bundle["index.html"];
       if (index?.type !== "asset") return;
-      for (const path of ["/docs"])
+      for (const path of ["/docs", "/dashboard"])
         this.emitFile({
           type: "asset",
           fileName: `${path.slice(1)}/index.html`,

@@ -10,6 +10,7 @@
     "dev": "tsx watch apps/web/server.ts",
     "dev:web": "vite --config apps/web/vite.config.ts",
     "build": "npm run build --workspaces --if-present",
+    "release:artifact": "mkdir -p apps/web/dist/downloads && npm pack --workspace @romeirofernandes/thevoice --pack-destination apps/web/dist/downloads",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:browser": "playwright test",
@@ -51,5 +52,8 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/romeirofernandes/thevoice.git"
+  },
+  "dependencies": {
+    "@simplewebauthn/server": "^13.3.3"
   }
 }

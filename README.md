@@ -75,6 +75,16 @@ standard controls are discovered from the live page. routes can come from source
 
 ## put it in your app
 
+the hosted setup starts in the [dashboard](https://thevoice-ecru.vercel.app/dashboard). create an account with a passkey, add your app’s origin, and copy the install command. it installs a versioned SDK, adds the widget, and refreshes the app’s capability index before each `npm run build`. then deploy your app as usual.
+
+the index picks up static Next.js App Router pages, literal React routes, and labels it can read from Next.js page source. add an optional `voice.context.md` at the app root for product information you want the assistant to reference. treat that file as frontend content. its relevant sections may be sent to the hosted voice service with a request.
+
+use the app dashboard to see the last index version that made a request, requests this month, and failures. hosted voice sends audio and selected context to The Voice for transcription and interpretation. existing app permissions still apply to every operation.
+
+for a private app, turn on **require an app user session** and set `tokenEndpoint` in `voice.config.json`. your same-origin POST endpoint checks the current app session, then POSTs `{"userId":"<app user ID>"}` to the project’s hosted `/token` endpoint. send the server key as a Bearer token from server code and return the token response to the widget. this keeps the app’s account system in charge of who can use its quota.
+
+### self-hosting
+
 from the React/Vite or Next.js App Router project you want to install it in:
 
 ```sh
@@ -95,7 +105,7 @@ locally, run your usual `npm run dev`. to check a Vite production build, run `np
 
 voice sessions authorize the assistant service. your app's APIs still enforce their existing permissions. custom business actions can be registered when the UI alone cannot represent an operation. API keys stay on the server, and no provider key or signing key is included in the browser bundle.
 
-Node 22+, Git and npm are required. the SDK is currently installed from source archives; the scoped npm installer release is prepared but not published yet.
+Node 22+, Git and npm are required. the SDK is currently installed from source archives; the hosted installer is distributed as a versioned archive served by the dashboard site.
 
 ## give it to your coding agent
 
