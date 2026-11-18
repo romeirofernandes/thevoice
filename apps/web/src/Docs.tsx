@@ -197,11 +197,11 @@ export default function Docs() {
         <section id="integration">
           <h2>React integration.</h2>
           <p>
-            Run this command from your existing React or Next.js project root.
-            Requires Node 22+, Git, and npm. It installs local package archives
-            and mounts the widget with production API routes and a route map.
+            For hosted voice, <a href="/dashboard">create a project in the dashboard</a> and run its install command in your app.
+            The widget ships with your regular deployment and the build refreshes its capability index.
+            The self-hosted command below adds production API routes to a supported app.
           </p>
-          <Code>{"npx --yes github:romeirofernandes/thevoice init --deploy"}</Code>
+          <Code>{"npx --yes --package https://thevoice-ecru.vercel.app/downloads/romeirofernandes-thevoice-0.2.0.tgz thevoice init --deploy"}</Code>
           <p>
             For supported entry points, the installer mounts VoiceLayer inside your
             router and creates production API routes and signed voice sessions.
@@ -244,9 +244,9 @@ export function VoiceLayer({ children }: { children: ReactNode }) {
             --tv-bg, --tv-fg, --tv-muted, --tv-line and --tv-accent to its tokens.
             Mount the assistant once above route changes, not once per page.
           </p>
-          <Code>{"npx --yes github:romeirofernandes/thevoice update"}</Code>
+          <Code>{"npx --yes --package https://thevoice-ecru.vercel.app/downloads/romeirofernandes-thevoice-0.2.0.tgz thevoice update"}</Code>
           <p>For a previous incomplete generated setup, run repair instead. It preserves custom layers and reports conflicts.</p>
-          <Code>{"npx --yes github:romeirofernandes/thevoice repair"}</Code>
+          <Code>{"npx --yes --package https://thevoice-ecru.vercel.app/downloads/romeirofernandes-thevoice-0.2.0.tgz thevoice repair"}</Code>
           <p>
             Use <code>useVoice()</code> to build a custom interface: it exposes
             state, submit, approve through the controller, cancel, activation

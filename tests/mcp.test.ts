@@ -26,7 +26,7 @@ it("serves agent tools, resources and prompts through the MCP protocol", async (
       name: "get_integration_guide",
       arguments: {},
     });
-    expect(JSON.stringify(full.content)).toContain("not yet published to npm");
+    expect(JSON.stringify(full.content)).toContain("offers hosted projects and a self-hosted integration");
     expect(
       (await client.readResource({ uri: "thevoice://docs/integration" }))
         .contents[0],

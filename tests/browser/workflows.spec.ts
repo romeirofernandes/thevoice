@@ -210,7 +210,7 @@ test("AI copy retains code and the Markdown reference is available", async ({
   expect(copied).toContain("Help me integrate The Voice");
   expect(copied).toContain("```");
   expect(copied).toContain("VoiceAssistant");
-  expect(copied).toContain("npx --yes github:romeirofernandes/thevoice init");
+  expect(copied).toContain("romeirofernandes-thevoice-0.2.0.tgz thevoice init");
   expect(copied).toContain("keep the signed voice-session handshake via voiceClient");
   expect(copied).toContain("projectContext");
   expect(copied).toContain("mcpServers");

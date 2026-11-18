@@ -1,6 +1,6 @@
 # the voice - integration guide for agents
 
-The Voice is an MIT-licensed TypeScript voice-control framework for React, Vite, and Next.js. This is a source-distributed npm workspace, not a hosted voice service. Repository: https://github.com/romeirofernandes/thevoice.
+The Voice is an MIT-licensed TypeScript voice-control framework for React, Vite, and Next.js. The Voice offers hosted projects and a self-hosted integration. Repository: https://github.com/romeirofernandes/thevoice.
 
 ## start and try it
 
@@ -10,19 +10,19 @@ Without keys the suggested typed commands use a deterministic sandbox. For micro
 
 ## install into an existing project
 
-From the target React or Next.js project root (Node 22+, Git, npm):
+For hosted voice, create a project at https://thevoice-ecru.vercel.app/dashboard and use its generated command. Run the install from the target React or Next.js project root with Node 22+ and npm. The hosted install updates its index on npm run build. For self-hosting:
 
 ```sh
-npx --yes github:romeirofernandes/thevoice init
+npx --yes --package https://thevoice-ecru.vercel.app/downloads/romeirofernandes-thevoice-0.2.0.tgz thevoice init
 ```
 
-This clones the source temporarily, builds and packs core/react/server/cli, installs local archives under vendor/thevoice, and mounts VoiceLayer.jsx/tsx, generates production API routes, and creates voice.config.json, voice.capabilities.json, and voice.overrides.json. The packages are not yet published to npm. Commit vendor/thevoice so later npm installs can find the archives. Existing voice.config.json is not overwritten. Do not run init again after the installer. For an existing integration, run:
+This installs the versioned archives under vendor/thevoice and mounts VoiceLayer.jsx/tsx, generates production API routes, and creates voice.config.json, voice.capabilities.json, and voice.overrides.json. Commit vendor/thevoice so later npm installs can find the archives. Existing voice.config.json is not overwritten. Do not run init again after the installer. For an existing integration, run:
 
 ```sh
-npx --yes github:romeirofernandes/thevoice update
+npx --yes --package https://thevoice-ecru.vercel.app/downloads/romeirofernandes-thevoice-0.2.0.tgz thevoice update
 ```
 
-This updates SDK archives while preserving host files. To repair a previous generated integration and mount it automatically, run npx --yes github:romeirofernandes/thevoice repair. Repair refuses to overwrite customized generated layers. Adapt any custom host voice component separately; the package updater cannot replace it.
+This updates SDK archives while preserving host files. To repair a previous generated integration and mount it automatically, run npx --yes --package https://thevoice-ecru.vercel.app/downloads/romeirofernandes-thevoice-0.2.0.tgz thevoice repair. Repair refuses to overwrite customized generated layers. Adapt any custom host voice component separately; the package updater cannot replace it.
 
 The installer mounts the maintained widget once, inside a supported router/root layout. It generates production endpoints for session setup, transcription, and planning. Vite projects receive Vercel functions and a Node production server (`npm run build && npm run voice:start`); Next.js App Router projects receive route handlers that work with normal `next build` and `next start`. JavaScript hosts receive JSX/JS; TypeScript hosts receive TSX/TS. Unsupported entry points and conflicting production routes are rejected during preflight instead of silently skipping integration.
 

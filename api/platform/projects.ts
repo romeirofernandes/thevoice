@@ -1,1 +1,2 @@
-export { default } from "../../apps/voice-gateway";
+import { voiceGateway } from "../../apps/voice-gateway.js";
+export default { fetch: voiceGateway };

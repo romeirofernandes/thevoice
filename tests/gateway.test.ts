@@ -1,7 +1,8 @@
 import { createServer } from "node:http";
 import { once } from "node:events";
 import { expect, it, vi } from "vitest";
-import gateway from "../apps/voice-gateway";
+import { getRequestListener } from "@hono/node-server";
+import { voiceGateway } from "../apps/voice-gateway";
 it("forwards same-origin API bodies and cookies to the Worker without exposing backend secrets", async () => {
   const backend = createServer(async (req, res) => {
     const chunks: Buffer[] = [];
@@ -12,7 +13,7 @@ it("forwards same-origin API bodies and cookies to the Worker without exposing b
   });
   backend.listen(0, "127.0.0.1"); await once(backend, "listening");
   vi.stubEnv("VOICE_BACKEND_URL", `http://127.0.0.1:${(backend.address() as any).port}`);
-  const front = createServer(gateway); front.listen(0, "127.0.0.1"); await once(front, "listening");
+  const front = createServer(getRequestListener(voiceGateway)); front.listen(0, "127.0.0.1"); await once(front, "listening");
   try {
     const base = `http://127.0.0.1:${(front.address() as any).port}`;
     const response = await fetch(base + "/api/voice/plan", { method: "POST", headers: { "content-type": "application/json", origin: "https://site.example", cookie: "voice-demo=old" }, body: '{"text":"scroll down"}' });

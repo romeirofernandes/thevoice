@@ -88,7 +88,7 @@ for a private app, turn on **require an app user session** and set `tokenEndpoin
 from the React/Vite or Next.js App Router project you want to install it in:
 
 ```sh
-npx --yes github:romeirofernandes/thevoice init
+npx --yes --package https://thevoice-ecru.vercel.app/downloads/romeirofernandes-thevoice-0.2.0.tgz thevoice init
 ```
 
 the installer mounts the widget, connects the router, generates production API routes and a session-signing key, and asks for your Groq keys without echoing them. it writes server secrets to ignored `.env.local` and creates `.env.voice.example`. there's no custom widget to build and no placeholder authentication function to fill in for the default voice interface.
@@ -96,7 +96,7 @@ the installer mounts the widget, connects the router, generates production API r
 for Vercel setup and deployment in the same command:
 
 ```sh
-npx --yes github:romeirofernandes/thevoice init --deploy
+npx --yes --package https://thevoice-ecru.vercel.app/downloads/romeirofernandes-thevoice-0.2.0.tgz thevoice init --deploy
 ```
 
 that opens Vercel's normal login and project-link flow, uploads the server secrets, and deploys. for an older generated setup use `repair` instead of `init`. custom integration files and conflicting routes are preserved; the installer stops and explains a conflict before changing files.

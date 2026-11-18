@@ -3,7 +3,7 @@
 Use Node 22+, Git, and npm. Run from the React/Vite or Next.js App Router project directory containing package.json:
 
 ```sh
-npx --yes github:romeirofernandes/thevoice init
+npx --yes --package https://thevoice-ecru.vercel.app/downloads/romeirofernandes-thevoice-0.2.0.tgz thevoice init
 ```
 
 For a previous generated integration, use `repair` instead of `init`. Customized layers and conflicting routes are preserved; resolve the reported conflict before retrying. Keep `vendor/thevoice` in the host repository so clean installs can find the SDK archives.
@@ -24,7 +24,7 @@ npm run voice:start
 Next.js uses its normal build and start commands. For installation, Vercel login/project linking, server-secret upload, and deployment together:
 
 ```sh
-npx --yes github:romeirofernandes/thevoice init --deploy
+npx --yes --package https://thevoice-ecru.vercel.app/downloads/romeirofernandes-thevoice-0.2.0.tgz thevoice init --deploy
 ```
 
 Use `repair --deploy` for an existing generated integration, or `deploy` after installation. Vercel account login and selecting the intended project are interactive. Production and preview secrets are uploaded through stdin. Subsequent Git-connected deployments reuse those settings.

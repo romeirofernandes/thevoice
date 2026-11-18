@@ -1,38 +1,55 @@
-import type { IncomingMessage, ServerResponse } from "node:http";
-/** Same-origin gateway: secrets and backend URL stay out of the client bundle. */
-export default async function handler(req: IncomingMessage, res: ServerResponse) {
+/** Proxy same-origin site requests to the Worker. */
+export async function voiceGateway(request: Request) {
   const backend = process.env.VOICE_BACKEND_URL;
-  if (!backend) { res.writeHead(503).end("Voice backend is not configured."); return; }
-  const incoming = new URL(req.url!, "https://frontend.invalid");
-  if (!incoming.pathname.startsWith("/api/platform/") && incoming.pathname !== "/api/config" && !["/api/voice/plan", "/api/voice/transcribe"].includes(incoming.pathname)) { res.writeHead(404).end(); return; }
+  if (!backend) return new Response("Voice backend is not configured.", { status: 503 });
+  const incoming = new URL(request.url);
+  if (!incoming.pathname.startsWith("/api/platform/") && incoming.pathname !== "/api/config" &&
+    !["/api/voice/plan", "/api/voice/transcribe"].includes(incoming.pathname)) {
+    return new Response(null, { status: 404 });
+  }
   const upstream = new URL(incoming.pathname + incoming.search, backend);
   const project = incoming.searchParams.get("id");
   if (incoming.pathname === "/api/platform/projects" && project) {
-    if (!/^[a-f0-9-]{36}$/.test(project)) { res.writeHead(400).end("Invalid project ID."); return; }
+    if (!/^[a-f0-9-]{36}$/.test(project)) return new Response("Invalid project ID.", { status: 400 });
     upstream.pathname += "/" + project;
     if (incoming.searchParams.get("operation") === "rotate") upstream.pathname += "/rotate";
     upstream.search = "";
   }
   const headers = new Headers();
   for (const name of ["content-type", "cookie", "origin"]) {
-    const value = req.headers[name]; if (typeof value === "string") headers.set(name, value);
-  }
-  const chunks: Buffer[] = []; let size = 0;
-  for await (const part of req) {
-    size += part.length;
-    if (size > 12020000) { res.writeHead(413).end("Request too large."); return; }
-    chunks.push(part);
+    const value = request.headers.get(name);
+    if (value) headers.set(name, value);
   }
   try {
+    const reader = request.body?.getReader();
+    const chunks: Uint8Array[] = [];
+    let total = 0;
+    if (reader) {
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        total += value.byteLength;
+        if (total > 12020000) {
+          await reader.cancel();
+          return new Response("Request too large.", { status: 413 });
+        }
+        chunks.push(value);
+      }
+    }
     const response = await fetch(upstream, {
-      method: req.method, headers,
-      body: ["GET", "HEAD"].includes(req.method!) ? undefined : Buffer.concat(chunks),
-      signal: AbortSignal.timeout(55000), redirect: "manual",
+      method: request.method, headers,
+      body: reader ? Buffer.concat(chunks) : undefined,
+      signal: AbortSignal.any([request.signal, AbortSignal.timeout(55000)]),
+      redirect: "manual",
     });
-    res.statusCode = response.status;
-    for (const name of ["content-type", "cache-control", "location"]) { const value = response.headers.get(name); if (value) res.setHeader(name, value); }
-    const cookies = response.headers.getSetCookie(); if (cookies.length) res.setHeader("set-cookie", cookies);
-    res.setHeader("cache-control", "no-store");
-    res.end(Buffer.from(await response.arrayBuffer()));
-  } catch { res.writeHead(502).end("Voice backend unavailable."); }
+    const outgoing = new Headers({ "Cache-Control": "no-store" });
+    for (const name of ["content-type", "location"]) {
+      const value = response.headers.get(name);
+      if (value) outgoing.set(name, value);
+    }
+    for (const cookie of response.headers.getSetCookie()) outgoing.append("set-cookie", cookie);
+    return new Response(response.body, { status: response.status, headers: outgoing });
+  } catch {
+    return new Response("Voice backend unavailable.", { status: 502 });
+  }
 }
