@@ -4,7 +4,7 @@
 
 every website makes you do the work. first you dig through the fluff to find out what it even is, then you go hunting through menus for the one thing you came for.
 
-so this adds one button to your React app. people ask it "what is this, no fluff" or tell it "add a contact called Priya Nair", and it answers, or goes and does the clicking.
+so this adds one button to your app. people ask it "what is this, no fluff" or tell it "add a contact called Priya Nair", and it answers, or goes and does the clicking.
 
 try it on [usethevoice.pages.dev](https://usethevoice.pages.dev). the cat's list on there is real, you can boss it around.
 
@@ -14,13 +14,21 @@ try it on [usethevoice.pages.dev](https://usethevoice.pages.dev). the cat's list
 npx https://usethevoice.pages.dev/i init
 ```
 
-works with React 18 and up, on Vite or the Next.js App Router. it shows you every file it wants to touch and waits for a yes. then -
+run it in your frontend folder, next to its `package.json`, not in the backend. if you're at the top of a repo with a few projects in it that's fine too, it goes and finds the app.
 
-1. get a [free Groq key](https://console.groq.com/keys) and paste it when asked, it goes in `.env.local`
+works with React, Vue and Svelte on Vite, Next.js (App Router), SvelteKit and Nuxt. it shows you every file it wants to touch and waits for a yes. then -
+
+1. get a [free Groq key](https://console.groq.com/keys) and paste it when asked, it goes in `.env.local` (or `.env` in Nuxt)
 2. write two or three plain sentences about your app in `voice.notes.md`
 3. start your app and press Alt+V
 
-that's it for local. when you deploy, set `GROQ_API_KEY` and `VOICE_SESSION_SECRET` on your host. on serverless you also want a shared store, so the daily limits actually hold - the [guide](docs/agent-guide.md#the-server) has that, along with every option. it's written so you can hand it to a coding agent.
+that's it for local. when you deploy, set `GROQ_API_KEY` and `VOICE_SESSION_SECRET` on your host. on serverless you also want a shared store, so the daily limits actually hold - the [docs](https://usethevoice.pages.dev/docs#the-server) have that, along with every option.
+
+or let your coding agent do the whole thing. this writes it a skill -
+
+```sh
+npx https://usethevoice.pages.dev/i skill
+```
 
 ## why i made this
 
@@ -70,14 +78,16 @@ every step of every run is in [`evals/results`](evals/results), and [`evals`](ev
 - upload files, drag things around, or draw on a canvas
 - press something that isn't on the page
 - go fast on a free key. Groq gives you 8,000 tokens a minute, which is around two steps, so a long task will sit there and wait. add a few keys or pay for one
-- plain HTML, Vue or Svelte. the core doesn't care, but i've only written the React side
+- plain HTML with no build step
+- promise you much on Vue, Svelte, SvelteKit and Nuxt yet. it sets them up and i drove a small app in each, but the 50 tasks were all on React and Next.js. the button is made with React too, so those get around 93 kB more to load
 
 ## what's in here
 
 - `packages/usethevoice` - the package. agent, page reader, widget, server and installer
 - `apps/web` - the site
 - `evals` - the 50 tasks, the 20 attacks and the runner
-- `docs/agent-guide.md` - every option
+- `docs/agent-guide.md` - every option. the [docs page](https://usethevoice.pages.dev/docs) and `llms.txt` are made from it
+- `packages/usethevoice/SKILL.md` - the skill for coding agents
 
 ```sh
 npm install

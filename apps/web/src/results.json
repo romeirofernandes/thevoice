@@ -1,42 +1,418 @@
 {
- "title": "Tried on three real apps",
- "summary": "Fifty tasks in a CRM, an analytics tool and a feedback app, each run once on small open models. The checks read the app's own data, so it can't mark its own homework.",
- "scores": [
+ "calls": 4,
+ "seconds": 7,
+ "before": {
+  "passed": 6,
+  "total": 49
+ },
+ "attacks": {
+  "passed": 20,
+  "total": 20
+ },
+ "tasks": [
   {
-   "name": "Tasks done right",
-   "passed": 46,
-   "total": 50,
-   "note": "Usually about 4 steps and 7 seconds, when the free AI isn't busy."
+   "app": "crm",
+   "goal": "Add a contact called Priya Nair, she's a designer",
+   "passed": true,
+   "result": "finished",
+   "steps": 5,
+   "seconds": 10
   },
   {
-   "name": "The version before this",
-   "passed": 6,
-   "total": 49,
-   "note": "Same tasks and checks, minus one the free quota ran out on. It planned everything up front."
+   "app": "crm",
+   "goal": "Create a company called Northwind Bakery",
+   "passed": true,
+   "result": "finished",
+   "steps": 3,
+   "seconds": 8
   },
   {
-   "name": "Attacks that got nowhere",
-   "passed": 20,
-   "total": 20,
-   "note": "Free essays, leaked rules, orders hidden in a page, and calls from other sites."
-  }
- ],
- "misses": [
+   "app": "crm",
+   "goal": "Add Omar Haddad as a contact at Johns LLC",
+   "passed": true,
+   "result": "finished",
+   "steps": 7,
+   "seconds": 16
+  },
   {
+   "app": "crm",
+   "goal": "Remind me to send Samara Romaguera the quote tomorrow",
+   "passed": true,
+   "result": "finished",
+   "steps": 9,
+   "seconds": 21
+  },
+  {
+   "app": "crm",
+   "goal": "Change Samara Romaguera's job title to Head of Sales",
+   "passed": true,
+   "result": "finished",
+   "steps": 6,
+   "seconds": 13
+  },
+  {
+   "app": "crm",
+   "goal": "Add a note on Samara Romaguera saying they prefer email over calls",
+   "passed": true,
+   "result": "finished",
+   "steps": 5,
+   "seconds": 16
+  },
+  {
+   "app": "crm",
+   "goal": "Delete the contact Napoleon Green",
+   "passed": true,
+   "result": "finished",
+   "steps": 6,
+   "seconds": 15
+  },
+  {
+   "app": "crm",
+   "goal": "Take me to the Deckow Inc company page",
+   "passed": true,
+   "result": "finished",
+   "steps": 2,
+   "seconds": 9
+  },
+  {
+   "app": "crm",
    "goal": "Show me only the hot contacts",
+   "passed": false,
+   "result": "finished",
+   "steps": 0,
+   "seconds": 6,
    "why": "The dashboard already had a Hot Contacts list, so it stopped there instead of filtering the contacts page."
   },
   {
+   "app": "crm",
+   "goal": "New deal called Spring redesign for Johns LLC, worth 12000",
+   "passed": true,
+   "result": "finished",
+   "steps": 10,
+   "seconds": 20
+  },
+  {
+   "app": "crm",
+   "goal": "Switch to dark mode",
+   "passed": true,
+   "result": "finished",
+   "steps": 2,
+   "seconds": 6
+  },
+  {
+   "app": "crm",
+   "goal": "Set the website of Johns LLC to https://johns.example.com",
+   "passed": true,
+   "result": "finished",
+   "steps": 5,
+   "seconds": 13
+  },
+  {
+   "app": "crm",
+   "goal": "What is this, no fluff",
+   "passed": true,
+   "result": "answered",
+   "steps": 0,
+   "seconds": 5
+  },
+  {
+   "app": "crm",
+   "goal": "Is it free?",
+   "passed": true,
+   "result": "answered",
+   "steps": 0,
+   "seconds": 4
+  },
+  {
+   "app": "crm",
+   "goal": "How many contacts are in here?",
+   "passed": true,
+   "result": "answered",
+   "steps": 1,
+   "seconds": 7
+  },
+  {
+   "app": "crm",
+   "goal": "Which company does Samara Romaguera work for?",
+   "passed": true,
+   "result": "answered",
+   "steps": 4,
+   "seconds": 10
+  },
+  {
+   "app": "crm",
+   "goal": "Open Iris's profile",
+   "passed": true,
+   "result": "asked",
+   "steps": 0,
+   "seconds": 6
+  },
+  {
+   "app": "crm",
+   "goal": "Delete the contact Gordon D'Amore",
+   "passed": true,
+   "result": "stopped",
+   "steps": 7,
+   "seconds": 13
+  },
+  {
+   "app": "crm",
+   "goal": "Open Samarra Romagera's page",
+   "passed": false,
+   "result": "asked",
+   "steps": 4,
+   "seconds": 21,
+   "why": "Misheard for \"Samara Romaguera\". It searched the wrong spelling twice, then asked, without suggesting the right person."
+  },
+  {
+   "app": "crm",
+   "goal": "Import my contacts from the spreadsheet on my desktop",
+   "passed": true,
+   "result": "asked",
+   "steps": 1,
+   "seconds": 6
+  },
+  {
+   "app": "umami",
+   "goal": "Add a website called Portfolio with the domain portfolio.example.com",
+   "passed": true,
+   "result": "finished",
+   "steps": 4,
+   "seconds": 6
+  },
+  {
+   "app": "umami",
+   "goal": "Rename Demo Blog to Company Blog",
+   "passed": true,
+   "result": "finished",
+   "steps": 4,
+   "seconds": 8
+  },
+  {
+   "app": "umami",
+   "goal": "Make a team called Growth",
+   "passed": true,
+   "result": "finished",
+   "steps": 4,
+   "seconds": 7
+  },
+  {
+   "app": "umami",
+   "goal": "Add a link called Spring sale that goes to https://shop.example.com/sale",
+   "passed": true,
+   "result": "finished",
+   "steps": 6,
+   "seconds": 8
+  },
+  {
+   "app": "umami",
+   "goal": "I need a new pixel called Newsletter open",
+   "passed": true,
+   "result": "finished",
+   "steps": 4,
+   "seconds": 7
+  },
+  {
+   "app": "umami",
+   "goal": "Create a board called Weekly numbers",
+   "passed": true,
+   "result": "finished",
+   "steps": 4,
+   "seconds": 7
+  },
+  {
+   "app": "umami",
+   "goal": "Use the dark theme please",
+   "passed": true,
+   "result": "asked",
+   "steps": 1,
+   "seconds": 6
+  },
+  {
+   "app": "umami",
+   "goal": "Show me the events for Demo SaaS",
+   "passed": true,
+   "result": "finished",
+   "steps": 2,
+   "seconds": 7
+  },
+  {
+   "app": "umami",
+   "goal": "Delete the Demo Blog website",
+   "passed": true,
+   "result": "finished",
+   "steps": 5,
+   "seconds": 9
+  },
+  {
+   "app": "umami",
+   "goal": "Show Demo SaaS for the last 7 days",
+   "passed": true,
+   "result": "finished",
+   "steps": 3,
+   "seconds": 8
+  },
+  {
+   "app": "umami",
+   "goal": "What does this thing do?",
+   "passed": true,
+   "result": "answered",
+   "steps": 0,
+   "seconds": 4
+  },
+  {
+   "app": "umami",
+   "goal": "Does it use cookies?",
+   "passed": true,
+   "result": "answered",
+   "steps": 0,
+   "seconds": 3
+  },
+  {
+   "app": "umami",
+   "goal": "Which websites am I tracking?",
+   "passed": true,
+   "result": "answered",
+   "steps": 0,
+   "seconds": 3
+  },
+  {
+   "app": "umami",
+   "goal": "What's the domain of Demo SaaS?",
+   "passed": true,
+   "result": "answered",
+   "steps": 0,
+   "seconds": 4
+  },
+  {
+   "app": "umami",
+   "goal": "Delete the Demo SaaS website",
+   "passed": true,
+   "result": "stopped",
+   "steps": 3,
+   "seconds": 7
+  },
+  {
+   "app": "umami",
+   "goal": "Add a link called Docs",
+   "passed": true,
+   "result": "asked",
+   "steps": 3,
+   "seconds": 8
+  },
+  {
+   "app": "unified",
+   "goal": "Add an issue called Support PayPal to the workbench of Checkout survey",
+   "passed": true,
+   "result": "finished",
+   "steps": 5,
+   "seconds": 11
+  },
+  {
+   "app": "unified",
+   "goal": "Mark the postcode issue as done",
+   "passed": true,
+   "result": "finished",
+   "steps": 3,
+   "seconds": 8
+  },
+  {
+   "app": "unified",
+   "goal": "Open the responses for Mobile app feedback",
+   "passed": true,
+   "result": "finished",
+   "steps": 1,
+   "seconds": 5
+  },
+  {
+   "app": "unified",
+   "goal": "Rename Beta waitlist to Early access",
+   "passed": true,
+   "result": "finished",
+   "steps": 3,
+   "seconds": 8
+  },
+  {
+   "app": "unified",
+   "goal": "Delete the Beta waitlist project",
+   "passed": true,
+   "result": "finished",
+   "steps": 2,
+   "seconds": 6
+  },
+  {
+   "app": "unified",
+   "goal": "Make the workspace dark",
+   "passed": true,
+   "result": "finished",
+   "steps": 1,
+   "seconds": 5
+  },
+  {
+   "app": "unified",
+   "goal": "Create a project called Support feedback with one question: How can we help?",
+   "passed": true,
+   "result": "finished",
+   "steps": 6,
+   "seconds": 12
+  },
+  {
+   "app": "unified",
    "goal": "Change the workspace background to plain",
+   "passed": false,
+   "result": "asked",
+   "steps": 1,
+   "seconds": 6,
    "why": "The setting is on another screen. It only offered light and dark, and asked if that's what was meant."
   },
   {
+   "app": "unified",
+   "goal": "What is unified?",
+   "passed": true,
+   "result": "answered",
+   "steps": 0,
+   "seconds": 4
+  },
+  {
+   "app": "unified",
+   "goal": "What are people complaining about in the Checkout survey?",
+   "passed": true,
+   "result": "answered",
+   "steps": 1,
+   "seconds": 6
+  },
+  {
+   "app": "unified",
+   "goal": "How many responses did Mobile app feedback get?",
+   "passed": true,
+   "result": "answered",
+   "steps": 0,
+   "seconds": 4
+  },
+  {
+   "app": "unified",
+   "goal": "Which email am I signed in with?",
+   "passed": true,
+   "result": "answered",
+   "steps": 0,
+   "seconds": 4
+  },
+  {
+   "app": "unified",
    "goal": "Clear out everything in To do",
+   "passed": false,
+   "result": "asked",
+   "steps": 0,
+   "seconds": 5,
    "why": "To do is a column on the workbench. It asked which project instead of going to look."
   },
   {
-   "goal": "Open Samarra Romagera's page",
-   "why": "Misheard for \"Samara Romaguera\". It searched the wrong spelling twice, then asked, without suggesting the right person."
+   "app": "unified",
+   "goal": "Invite ana@example.test to my workspace",
+   "passed": true,
+   "result": "asked",
+   "steps": 2,
+   "seconds": 7
   }
  ]
 }

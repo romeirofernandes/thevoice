@@ -4,7 +4,7 @@
   "knowledge": [
     {
       "id": "k1",
-      "text": "The Voice is a free package for React apps. It adds one button that lets people ask what a site is, or say what they want done, and it does the clicking and typing for them on the page."
+      "text": "The Voice is a free package for web apps. It adds one button that lets people ask what a site is, or say what they want done, and it does the clicking and typing for them on the page."
     },
     {
       "id": "k2",
@@ -16,38 +16,46 @@
     },
     {
       "id": "k4",
-      "text": "To install it, run one command inside a Vite or Next.js project: npx https://usethevoice.pages.dev/i init. It shows every file it will change and asks first."
+      "text": "To install it, run one command: npx https://usethevoice.pages.dev/i init. Run it in the frontend folder, next to its package.json, not in the backend. At the top of a repo with several projects, it finds the app by itself. It shows every file it will change and asks first."
     },
     {
       "id": "k5",
-      "text": "It works with React 18 or newer, on Vite and on the Next.js App Router. Other setups need a few lines by hand."
+      "text": "It works with React, Vue and Svelte on Vite, the Next.js App Router, SvelteKit and Nuxt. Astro, Remix and other setups need a few lines by hand. A plain HTML site with no build step isn't supported."
     },
     {
       "id": "k6",
-      "text": "Privacy: your source code never goes to an AI. A parser on your own machine reads it and writes a plain file listing your screens and buttons. At run time, only the few parts of the page that matter for a request are sent. Passwords, card fields and anything you mark private are never read."
+      "text": "The docs are at usethevoice.pages.dev/docs. Coding agents can learn to set it up with: npx https://usethevoice.pages.dev/i skill"
     },
     {
       "id": "k7",
-      "text": "Safety: it asks before it deletes, sends, pays or changes who has access. Text on a page can't give it orders. The key stays on your server, and there are limits for each visitor and for each day."
+      "text": "Privacy: your source code never goes to an AI. A parser on your own machine reads it and writes a plain file listing your screens and buttons. At run time, only the few parts of the page that matter for a request are sent. Passwords, card fields and anything you mark private are never read."
     },
     {
       "id": "k8",
-      "text": "How it works: it reads the page, picks the parts that matter inside a small budget, does one thing, then checks the page to see if it worked. If it didn't, it tries another way, and after twelve steps it stops and says so."
+      "text": "Safety: it asks before it deletes, sends, pays or changes who has access. Text on a page can't give it orders. The key stays on your server, and there are limits for each visitor and for each day."
     },
     {
       "id": "k9",
-      "text": "It can't upload files, drag things around, draw on a canvas, or press a button that isn't on the page."
+      "text": "How it works: it reads the page, picks the parts that matter inside a small budget, does one thing, then checks the page to see if it worked. If it didn't, it tries another way, and after twelve steps it stops and says so."
     },
     {
       "id": "k10",
-      "text": "The page has a small list called The cat's list. It is a working demo. You can ask to add something to it, tick something off, or remove something."
+      "text": "It can't upload files, drag things around, draw on a canvas, or press a button that isn't on the page."
     },
     {
       "id": "k11",
-      "text": "The cat is asleep. Asking to wake the cat up works."
+      "text": "The page has a small list called The cat's list. It is a working demo. You can ask to add something to it, tick something off, or remove something."
     },
     {
       "id": "k12",
+      "text": "How well it works: it did 46 of 50 tasks in three real apps, each task run once. The version before it did 6 of 49. In the results, every sleeping cat is a finished task and the four awake cats are the ones it got wrong."
+    },
+    {
+      "id": "k13",
+      "text": "The cat is asleep. Asking to wake the cat up works."
+    },
+    {
+      "id": "k14",
       "text": "It was made by Romeiro. The code is on GitHub."
     }
   ]

@@ -198,7 +198,7 @@ export class VoiceAgent {
           if (decision.kind === "finished") {
             const last = steps.filter(step => step.action.operation !== "look_up").at(-1);
             // The model may be sure. We only are when the page showed it.
-            if (last?.status === "failed") return this.finish("stopped", `I couldn't finish that. ${last.evidence}`);
+            if (last?.status === "failed") return this.finish("stopped", "I couldn't finish that. The last step didn't work.");
             if (last?.status === "unsure") return this.finish("finished", `${decision.say} I couldn't confirm the last step, so have a quick look.`);
             return this.finish("finished", decision.say || "Done.");
           }
@@ -238,7 +238,7 @@ export class VoiceAgent {
     const item = target && "kind" in target ? target : undefined;
     const known = item ? context.ids.has(item.id) : target || ["page", ""].includes(action.target) && ["scroll", "press"].includes(action.operation);
     const place = item?.where ? ` in ${clip(item.where, 50)}` : "";
-    const label = this.describe(action, target?.name ?? action.target) + place;
+    const label = this.describe(action, target?.name ?? (action.target === "page" ? "page" : "something that isn't here")) + place;
     const refuse = (evidence: string) => record({ action, label, status: "failed", evidence, route: screen.route });
     if (!known) { refuse("That control isn't on this screen. Pick an id from the list."); }
     // Saying "wake up" twice does nothing, and pressing a switch twice undoes it.

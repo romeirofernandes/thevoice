@@ -1,41 +1,112 @@
-# the voice - setup guide
+# the voice - docs
 
-this is the full reference, written so a coding agent can follow it without guessing. if you're a person, the [README](https://github.com/romeirofernandes/thevoice) is friendlier.
+`usethevoice` puts one button in your web app. people type or speak, and it either answers a question about the site or does the task on the page for them.
 
-`usethevoice` adds a widget to a React app. people type or speak, and it answers questions about the site or does the task on the page. it reads the live page, sends a small part of it to an LLM through your own server, gets one step back, does it, and checks the page before the next one.
+this page is everything, written so a person or a coding agent can follow it without guessing. the [README](https://github.com/romeirofernandes/thevoice) is the short, friendlier one.
 
-## install
+## how it works
+
+nothing is trained and there's nothing to wire up per button. it uses your page the way a person would.
+
+1. **when you build**, a parser on your machine reads your routes and components and writes `voice.map.json`, a plain list of your screens, headings and buttons. no AI sees your code
+2. **when somebody asks for something**, the button reads the live page like a screen reader would - names, states, which row or dialog a button is in
+3. it scores all of that, plus the map and your notes, against what they asked, and keeps what fits in about 2,200 tokens
+4. that goes to one small route on **your** server, which adds your key and asks the LLM for one step
+5. it does that step on the page, reads the page again to see what changed, and goes back to 2. after 12 steps it stops and says where it got to
+
+so it works on day one without you describing anything. a few sentences in `voice.notes.md` make the answers a lot better though.
+
+## where to run it
+
+in the folder your website lives in, the one whose `package.json` has your framework in it. not the backend.
 
 ```sh
+cd my-project/web
 npx https://usethevoice.pages.dev/i init
 ```
 
-run it in the folder with `package.json`. it needs Node 20 or newer and React 18 or newer, on Vite or the Next.js App Router. it lists every file it will change and asks first.
+if you're at the top of a repo with a few projects in it, run it there anyway. it looks for the app, up to three folders down, and tells you which one it picked. if there's more than one it asks. or just say it - `init web`.
+
+you need Node 20 or newer. it lists every file it will change and asks first.
 
 - `--dry-run` prints the list and changes nothing
 - `--yes` skips the questions, for scripts and coding agents
-- `--no-install` leaves `package.json` alone
+- `--no-install` leaves the installing to you
 
 then put a [free Groq key](https://console.groq.com/keys) in `.env.local` as `GROQ_API_KEY`, start the dev server and press Alt+V. never print the key or commit that file.
 
-### what it changes in Vite
+## which frameworks
 
-- `vite.config.*` gets `voice()` from `usethevoice/vite`. that adds the widget, writes the map and answers `/api/voice` in dev and preview
-- `voice.notes.md` is where you describe the site
-- `voice.map.json` is written on every build, commit it
-- `.env.local` gets `VOICE_SESSION_SECRET`, and `.gitignore` gets `.env.local` if it wasn't there
+set up for you by the command -
+
+- **React** 18 or newer, on Vite
+- **Next.js**, App Router
+- **Vue** 3, on Vite
+- **Svelte** 5, on Vite
+- **SvelteKit**
+- **Nuxt** 4
+
+the button itself is made with React and lives in its own corner of the page. so in Vue, Svelte, SvelteKit and Nuxt the command also installs React next to your framework, and the whole thing adds around 93 kB gzipped for visitors. your own components stay as they are.
+
+i went the furthest with React and Next.js, that's what the 50 test tasks ran on. for the other four i made a small app each, and checked that it installs, opens a screen, fills a field, presses a button and answers from the server.
+
+**by hand, a few lines:** Astro, Remix, React Router's framework mode, TanStack Start, the Next.js pages folder, Express. see [by hand](#by-hand). i haven't tested each of those.
+
+**not yet:** a plain HTML site with no build step, and native mobile apps.
+
+## what it adds to your project
+
+everywhere -
+
+- `voice.notes.md` - you write what the site is
+- `voice.map.json` - your screens and buttons. commit it, it's refreshed on every build
+- `.env.local` gets `VOICE_SESSION_SECRET` (in Nuxt it's `.env`), and `.gitignore` gets that file if it wasn't there
+
+**React, Vue and Svelte on Vite**
+
+- `vite.config.*` gets one line, `voice()`. that adds the button, writes the map and answers `/api/voice` in dev and preview
 - `api/voice/[step].js` if there's a `vercel.json`, or `functions/api/voice/[[step]].js` if there's a wrangler config
 
-### what it changes in Next.js
+**Next.js**
 
 - `app/voice-layer.tsx`, and one line in `app/layout.tsx`
 - `app/api/voice/[step]/route.ts`
 - `package.json`, so the map is refreshed before each build
-- the same notes, map and env files as above
 
-### by hand
+**SvelteKit**
 
-for any other React setup, render `<Voice />` once in the browser, import the CSS, and send `POST /api/voice/*` to the handler.
+- `src/hooks.client.ts` for the button, and one line in `vite.config.*`
+- `src/routes/api/voice/[step]/+server.ts`
+
+**Nuxt**
+
+- `app/plugins/voice.client.ts` for the button
+- `server/api/voice/[step].post.ts`
+- `package.json`, so the map is refreshed before each build
+
+## what it looks like
+
+a round button in the bottom right corner. press it, or Alt+V, and a small panel opens where people type or talk and watch each step get ticked off. it takes its colours and font from your app, so it looks different in each one.
+
+![the assistant in Atomic CRM after adding a contact](/photos/crm.webp)
+![the assistant in Umami after adding a link](/photos/umami.webp)
+![the assistant in Unified after moving an issue to done](/photos/unified.webp)
+
+don't like it? [draw your own](#options).
+
+## let a coding agent do it
+
+```sh
+npx https://usethevoice.pages.dev/i skill
+```
+
+that writes a skill to `.agents/skills/usethevoice`, and to `.claude/skills` too if you use Claude Code. then ask your agent to add The Voice. it's also [here to read](/skill.md), and this whole page is at [/llms-full.txt](/llms-full.txt).
+
+## by hand
+
+two parts. the button runs in the browser, and one POST route runs on your server.
+
+in a React app, render it once -
 
 ```tsx
 import { Voice } from "usethevoice";
@@ -44,6 +115,18 @@ import map from "./voice.map.json"; // from: npx usethevoice scan
 
 <Voice map={map} navigate={path => router.navigate(path)} />
 ```
+
+anywhere else, call this once in browser code. install `react` and `react-dom` too.
+
+```ts
+import { mountVoice } from "usethevoice";
+import "usethevoice/styles.css";
+import map from "./voice.map.json";
+
+mountVoice({ map });
+```
+
+then send `POST /api/voice/*` to the handler -
 
 ```ts
 import { voiceFromEnv } from "usethevoice/server";
@@ -56,7 +139,7 @@ for Express or plain Node, wrap it with `toNode` from `usethevoice/node`, and mo
 
 - `voice.notes.md` - plain facts, one topic per paragraph. what it is, who it's for, what it costs. visitors can read all of it, so no secrets
 - `voice.overrides.json` - fixes to the map that survive every scan, keyed by path. `{ "/admin": false, "/": { "name": "Start" } }` hides one screen and renames another
-- `voice.config.ts` (Vite) - options for the widget
+- `voice.config.ts` (React, Vue or Svelte on Vite) - options for the button. in the others, pass the same options to `<Voice />` or `mountVoice()`
 
 ```ts
 import { defineVoice } from "usethevoice";
@@ -86,7 +169,7 @@ an action is for something the page has no button for, or where one call beats t
 - `endpoint` - `/api/voice` by default
 - `position`, `shortcut`, `label` - the widget only
 
-to draw your own interface, set `voice({ widget: false })`, wrap the app in `VoiceProvider` and call `useVoice()`. it gives you `state`, `listening`, `level`, `problem`, `send`, `talk`, `approve`, `decline`, `cancel` and `forget`. put `data-usethevoice=""` on your interface so it doesn't read itself.
+to draw your own interface in a React app, set `voice({ widget: false })`, wrap the app in `VoiceProvider` and call `useVoice()`. it gives you `state`, `listening`, `level`, `problem`, `send`, `talk`, `approve`, `decline`, `cancel` and `forget`. put `data-usethevoice=""` on your interface so it doesn't read itself.
 
 ## the server
 
@@ -134,3 +217,33 @@ it can't upload files, drag, draw on a canvas, read inside another site's iframe
 3. ask for one small change and look at the real data, not the reply
 4. ask to delete something and say no. nothing should change
 5. `git status` doesn't show `.env.local`
+
+## questions people ask
+
+### do i run it in the frontend or the root?
+
+the frontend, next to its `package.json`. running it at the root of a repo works too, it finds the app and sets it up there.
+
+### does it work with Vue, Svelte, SvelteKit or Nuxt?
+
+yes, the same command sets them up. it installs React next to them because the button is made with it.
+
+### does an AI read my source code?
+
+no. a parser on your own machine reads it and writes a file with screen names, paths and button labels, and you can open and edit that file.
+
+### what does it cost?
+
+the package is free and MIT. it runs on your own Groq key, which has a free tier. you only pay Groq if you go past that.
+
+### can i use OpenAI or another model?
+
+yes, any address that speaks the OpenAI format and supports JSON schema output. set `VOICE_BASE_URL` and `VOICE_MODEL`.
+
+### can somebody use my key as a free chatbot?
+
+they can try. it only talks about the site it's on, replies are short and have to use words from the page, and there are limits per visitor and per day.
+
+### how is it different from a chat widget?
+
+a chat widget tells you where to click. this one does the clicking, checks the page to see if it worked, and asks before anything that can't be undone.

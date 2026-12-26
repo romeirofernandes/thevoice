@@ -72,6 +72,35 @@ test("holds still when asked to", async ({ page }) => {
   await page.waitForTimeout(500);
   expect(await picture()).toBe(before);
 });
+test("shows what each framework gets", async ({ page }) => {
+  await page.goto("/");
+  const packets = page.getByRole("radiogroup", { name: "Your framework" });
+  await packets.getByRole("radio", { name: /Nuxt/ }).click();
+  await expect(page.getByText("app/plugins/voice.client.ts")).toBeVisible();
+  await page.keyboard.press("ArrowLeft");
+  await expect(packets.getByRole("radio", { name: /SvelteKit/ })).toBeChecked();
+  await expect(page.getByText("src/hooks.client.ts")).toBeVisible();
+});
+test("one cat per task, and the awake ones say what went wrong", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".cat")).toHaveCount(50);
+  await expect(page.locator('.cat[data-awake="true"]')).toHaveCount(4);
+  await page.getByRole("button", { name: "Show me one it got wrong" }).click();
+  await expect(page.locator(".slip")).toContainText("Show me only the hot contacts");
+});
+test("reads without scripts, for people and crawlers", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false }), page = await context.newPage();
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Plant it in your frontend" })).toBeAttached();
+  await page.goto("/docs");
+  await expect(page.getByRole("heading", { name: "where to run it" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  for (const link of await page.locator(".contents a").all()) await expect(page.locator((await link.getAttribute("href"))!)).toHaveCount(1);
+  const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+  expect(data.mainEntity).toHaveLength(7);
+  for (const file of ["/llms.txt", "/llms-full.txt", "/skill.md"]) expect((await (await context.request.get(file)).text()).length).toBeGreaterThan(900);
+  await context.close();
+});
 test("the copy button copies the command", async ({ page, context, browserName }) => {
   test.skip(browserName !== "chromium");
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);

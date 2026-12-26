@@ -4,7 +4,14 @@
 /** What the cat is up to. Every value runs from 0 to 1, except look, which is -1 to 1. */
 export interface Mood { ear: number; peek: number; awake: number; look: number; clock: number }
 
-export function mountMeadow(canvas: HTMLCanvasElement) {
+/** The hero's painting and its loose tufts. The rest of the page is made from the same grass. */
+export interface Turf { canvas: HTMLCanvasElement; sprites: HTMLCanvasElement[]; W: number; H: number }
+let turf: Turf | undefined;
+const waiting = new Set<() => void>();
+export const getTurf = () => turf;
+export function onTurf(run: () => void) { waiting.add(run); return () => void waiting.delete(run); }
+
+export function mountMeadow(canvas: HTMLCanvasElement, { night = false } = {}) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const mood: Mood = { ear: 0, peek: 0, awake: 0, look: 0, clock: 0 };
   const target = { peek: 0, awake: 0, level: { current: 0 } };
@@ -16,7 +23,7 @@ export function mountMeadow(canvas: HTMLCanvasElement) {
     const { width, height } = canvas.getBoundingClientRect();
     if (disposed || !width || !height) return;
     const w = H * min(4, max(0.32, width / height));
-    draw = makeMeadow(canvas, w, min(1.55, 2176 / w, ((devicePixelRatio || 1) * height) / H), pointer, mood);
+    draw = makeMeadow(canvas, w, min(1.55, 2176 / w, ((devicePixelRatio || 1) * height) / H), pointer, mood, night);
     draw(time);
   };
   const ease = (from: number, to: number, dt: number, speed: number) => from + (to - from) * (1 - Math.exp(-dt * speed));
@@ -68,6 +75,25 @@ export function mountMeadow(canvas: HTMLCanvasElement) {
   };
 }
 
+/** Slow wandering lights. They drift a little towards a moving pointer. */
+export function fireflies(c: CanvasRenderingContext2D, W: number, H: number, seconds: number, count: number, near?: { x: number; y: number; force: number }) {
+  c.save();
+  c.globalCompositeOperation = "lighter";
+  for (let i = 0; i < count; i++) {
+    const h = (n: number) => { const v = sin(i * 127.1 + n * 311.7) * 43758.5453; return v - Math.floor(v); };
+    // Whole turns every 48 seconds, so the loop never jumps.
+    const t = (seconds / 48) * tau, turns = 1 + Math.floor(h(1) * 3);
+    let x = h(2) * W + 60 * sin(t * turns + h(3) * tau) + 22 * sin(t * 5 + i), y = (0.08 + 0.88 * h(4)) * H + 42 * cos(t * turns + h(5) * tau);
+    if (near) { const dx = near.x - x, dy = near.y - y, pull = near.force * 0.3 * Math.exp(-(dx * dx + dy * dy) / 60000); x += dx * pull; y += dy * pull; }
+    const glow = pow(0.5 + 0.5 * sin(t * (6 + Math.floor(h(6) * 7)) + h(7) * tau), 3), r = 5 + 9 * h(8);
+    const g = c.createRadialGradient(x, y, 0, x, y, r * 2);
+    g.addColorStop(0, `rgba(255,236,150,${0.95 * glow})`); g.addColorStop(0.16, `rgba(246,214,90,${0.55 * glow})`); g.addColorStop(1, "rgba(200,210,60,0)");
+    c.fillStyle = g;
+    c.fillRect(x - r * 2, y - r * 2, r * 4, r * 4);
+  }
+  c.restore();
+}
+
 // Extend the field to fill the viewport. The cat has its own 640 x 1004 drawing space.
 const H = 1004,
   period = 12;
@@ -79,6 +105,7 @@ function makeMeadow(
   quality: number,
   pointer: { x: number; y: number; force: number },
   mood: Mood,
+  night: boolean,
 ) {
   const scale = quality;
 
@@ -101,8 +128,10 @@ function makeMeadow(
     return c;
   };
   const layer = () => init(document.createElement("canvas"));
+  // The night scene is the same size, so it borrows the day's painting instead of making another.
+  const kept = night && turf && abs(turf.W - W) < 2 ? turf : undefined;
   const output = init(canvas),
-    grass = layer(),
+    grass = kept ? kept.canvas.getContext("2d")! : layer(),
     grain = layer();
   let c = grass;
   let seed = 52037;
@@ -157,6 +186,24 @@ function makeMeadow(
     }
     ellipse(x, y, s * 1.3, s, "#edb82f");
   }
+  const ridges = [
+    [10, 0.021, 19],
+    [65, 0.045, 12],
+    [116, 0.094, 9],
+    [189, 0.125, 15],
+    [240, 0.163, 16],
+    [324, 0.155, 27],
+    [377, 0.157, 12],
+    [435, 0.14, 32],
+    [537, 0.113, 21],
+    [615, 0.125, 21],
+    [730, 0.165, 22],
+    [785, 0.151, 31],
+    [888, 0.126, 38],
+    [954, 0.122, 45],
+  ];
+  if (!kept) paintGround();
+  function paintGround() {
   // Underpainting with broad broken brush marks; blades in separate depth groups.
   c.fillStyle = gradient(0, H, [
     "#6eb467",
@@ -192,22 +239,6 @@ function makeMeadow(
   }
   c.globalAlpha = 1;
   // Ridges of turf curve across the slope, becoming softer in the distance.
-  const ridges = [
-    [10, 0.021, 19],
-    [65, 0.045, 12],
-    [116, 0.094, 9],
-    [189, 0.125, 15],
-    [240, 0.163, 16],
-    [324, 0.155, 27],
-    [377, 0.157, 12],
-    [435, 0.14, 32],
-    [537, 0.113, 21],
-    [615, 0.125, 21],
-    [730, 0.165, 22],
-    [785, 0.151, 31],
-    [888, 0.126, 38],
-    [954, 0.122, 45],
-  ];
   function tuft(x: number, y: number, h: number, shade: number, live: boolean) {
     const angle = rand(-0.73, 0.52),
       n = Math.floor(rand(5, 14));
@@ -304,6 +335,7 @@ function makeMeadow(
     stroke(x, y, x - 2, y + s * 6, "#507e30", 1.1);
     flower(x, y, s, pick(["#fffad5", "#fffced", "#c7ebff"]));
   }
+  }
   // Fixed paper grain keeps the painting tactile without flicker.
   let data = grain.createImageData(grain.canvas.width, grain.canvas.height);
   for (let i = 0; i < data.data.length; i += 4) {
@@ -383,6 +415,7 @@ function makeMeadow(
     addGrass(x, y, rand(40, 123) * (1 + 0.28 * cos(x * 0.039)), rand() < 0.09 ? 1 : 2);
   }
   clumps.sort((a, b) => a.y - b.y);
+  if (!night) { turf = { canvas: grass.canvas, sprites, W, H }; for (const run of waiting) run(); }
   function breeze(a: number) {
     const px = pointer.x * W,
       py = pointer.y * H;
@@ -789,6 +822,30 @@ function makeMeadow(
       c.restore();
     }
   }
+  /** Same meadow, hours later: everything turns blue except a pool of moon around the cat. */
+  function moonlight(seconds: number) {
+    c.save();
+    c.globalCompositeOperation = "multiply";
+    c.fillStyle = gradient(0, H, ["#4a5c93", "#3a4c84", "#2a3a6c", "#1a2750"]);
+    c.fillRect(0, 0, W, H);
+    c.globalCompositeOperation = "soft-light";
+    const pool = c.createRadialGradient(catX, catY + 10, 30, catX, catY + 10, 430 * catSize);
+    pool.addColorStop(0, "#e6efffe0"); pool.addColorStop(0.5, "#b9cdfb70"); pool.addColorStop(1, "#8fa9ee00");
+    c.fillStyle = pool;
+    c.fillRect(0, 0, W, H);
+    c.globalCompositeOperation = "screen";
+    const glow = c.createRadialGradient(catX + 20, catY, 20, catX + 20, catY, 300 * catSize);
+    glow.addColorStop(0, "#8fa8dc52"); glow.addColorStop(0.55, "#5f7fc22e"); glow.addColorStop(1, "#3f5fa800");
+    c.fillStyle = glow;
+    c.fillRect(0, 0, W, H);
+    c.globalCompositeOperation = "source-over";
+    const top = c.createLinearGradient(0, 0, 0, catY - 90);
+    top.addColorStop(0, "#0b1734a0"); top.addColorStop(0.7, "#0b173480"); top.addColorStop(1, "#0b173400");
+    c.fillStyle = top;
+    c.fillRect(0, 0, W, H);
+    fireflies(c, W, H, seconds, Math.round(W / 34), pointer.force > 0.02 ? { x: pointer.x * W, y: pointer.y * H, force: pointer.force } : undefined);
+    c.restore();
+  }
   function render(seconds: number) {
     seed = 892;
     c = output;
@@ -815,6 +872,7 @@ function makeMeadow(
     placeCat();
     sleepy(a);
     c.restore();
+    if (night) { moonlight(seconds); c.drawImage(grain.canvas, 0, 0, W, H); return; }
     // Canopy shade behind the lettering leaves a sunlit clearing around the cat.
     const tint = c.createLinearGradient(0, 0, 0, catY - 56);
     tint.addColorStop(0, "#062e2398");

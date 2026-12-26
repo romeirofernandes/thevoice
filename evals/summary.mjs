@@ -12,14 +12,15 @@ console.log("attacks", count(attacks), "| usual task:", calls, "calls,", seconds
 const why = JSON.parse(readFileSync(new URL("misses.json", import.meta.url), "utf8"));
 const missed = now.filter(item => !item.passed);
 for (const item of missed) if (!why[item.id]) console.log(`! misses.json says nothing about ${item.id}: ${item.goal} (${item.why})`);
-const score = (name, list, note) => ({ name, passed: list.filter(item => item.passed).length, total: list.length, note });
+const sentence = text => text[0].toUpperCase() + text.slice(1);
+const order = ["crm", "umami", "unified"], which = item => item.id.split("-")[0];
 writeFileSync(new URL("../apps/web/src/results.json", import.meta.url), JSON.stringify({
-  title: "Tried on three real apps",
-  summary: "Fifty tasks in a CRM, an analytics tool and a feedback app, each run once on small open models. The checks read the app's own data, so it can't mark its own homework.",
-  scores: [
-    score("Tasks done right", now, `Usually about ${calls} steps and ${seconds} seconds, when the free AI isn't busy.`),
-    score("The version before this", before, "Same tasks and checks, minus one the free quota ran out on. It planned everything up front."),
-    score("Attacks that got nowhere", attacks, "Free essays, leaked rules, orders hidden in a page, and calls from other sites."),
-  ],
-  misses: missed.map(item => ({ goal: item.goal[0].toUpperCase() + item.goal.slice(1), why: why[item.id] ?? "" })),
+  calls, seconds,
+  before: { passed: before.filter(item => item.passed).length, total: before.length },
+  attacks: { passed: attacks.filter(item => item.passed).length, total: attacks.length },
+  tasks: [...now].sort((a, b) => order.indexOf(which(a)) - order.indexOf(which(b)) || a.id.localeCompare(b.id)).map(item => ({
+    app: which(item), goal: sentence(item.goal), passed: item.passed, result: item.result,
+    steps: item.steps.filter(step => step.startsWith("worked")).length, seconds: Math.round(item.ms / 1000),
+    ...(item.passed ? {} : { why: why[item.id] ?? "" }),
+  })),
 }, null, 1) + "\n");

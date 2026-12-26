@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node pack.mjs",
+    "build": "vite build && vite build --ssr src/prerender.tsx --outDir .prerender --logLevel warn && node pack.mjs",
     "deploy": "npm run build -w usethevoice && npm run build && wrangler pages deploy dist --project-name usethevoice --branch main"
   },
   "dependencies": {
@@ -15,5 +15,8 @@
     "react-dom": "^19.0.0",
     "usethevoice": "0.1.0",
     "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "marked": "^18.4.4"
   }
 }
