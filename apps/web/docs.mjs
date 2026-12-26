@@ -1,7 +1,7 @@
 // docs/agent-guide.md becomes /docs, /llms-full.txt and /llms.txt, so there is one place to edit.
 import { readFileSync, writeFileSync } from "node:fs";
 import { Marked } from "marked";
-const site = "https://usethevoice.pages.dev", text = readFileSync("../../docs/agent-guide.md", "utf8");
+const site = "https://usethevoice.pages.dev", text = readFileSync(new URL("../../docs/agent-guide.md", import.meta.url), "utf8");
 const escape = value => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const plain = value => value.replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[`*]/g, "").trim();
 const slug = value => plain(value).toLowerCase().replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "-");
@@ -13,36 +13,13 @@ const marked = new Marked({ renderer: {
 const sections = [...text.matchAll(/^## (.+)$/gm)].map(found => found[1]);
 const questions = [...text.slice(text.indexOf("## questions people ask")).matchAll(/^### (.+)\n\n([\s\S]*?)(?=\n### |\n## |$(?![\s\S]))/gm)].map(([, name, answer]) => ({ "@type": "Question", name, acceptedAnswer: { "@type": "Answer", text: plain(answer) } }));
 const data = value => `<script type="application/ld+json">${JSON.stringify(value).replace(/</g, "\\u003c")}</script>`;
-const description = "How to add The Voice to React, Next.js, Vue, Svelte, SvelteKit and Nuxt: where to run it, what it adds, every option, and how it works.";
-writeFileSync("dist/docs.html", `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Docs: The Voice</title>
-<meta name="description" content="${description}">
-<meta name="theme-color" content="#123f33">
-<link rel="canonical" href="${site}/docs">
-<link rel="alternate" type="text/markdown" href="/llms-full.txt">
-<meta property="og:title" content="Docs: The Voice"><meta property="og:description" content="${description}"><meta property="og:image" content="${site}/og.jpg"><meta property="og:url" content="${site}/docs"><meta property="og:type" content="article"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="preload" href="/fonts/chicle.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/docs.css">
-${data({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: questions })}
-</head>
-<body>
-<a class="skip" href="#content">Skip to the docs</a>
-<header><nav aria-label="Main"><a class="name" href="/">the voice</a><a href="https://github.com/romeirofernandes/thevoice">GitHub</a></nav><h1>The docs</h1><p>Short enough to read before your next nap.</p></header>
-<div class="page">
-<nav class="contents" aria-label="On this page"><ul>${sections.map(name => `<li><a href="#${slug(name)}">${escape(plain(name))}</a></li>`).join("")}</ul></nav>
-<main id="content">
-${marked.parse(text)}</main>
-</div>
-<footer><a href="/">Back to the meadow</a><a href="/llms-full.txt">This page as plain text</a><a href="/skill.md">Skill for coding agents</a></footer>
-<script src="/docs.js" defer></script>
-</body>
-</html>
-`);
+export const contents = sections.map(name => ({ id: slug(name), label: plain(name) }));
+/** Fills docs.html with the guide, the same way when developing and when building. */
+export const docs = () => ({ name: "docs", transformIndexHtml: { order: "post", handler(html) {
+  const parts = { data: data({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: questions }), contents: `<script type="application/json" id="contents">${JSON.stringify(contents)}</script>`, guide: marked.parse(text) };
+  return html.replace(/<!--(data|contents|guide)-->/g, (_, part) => parts[part]);
+} } });
+export function writeForAgents() {
 writeFileSync("dist/llms-full.txt", text.replace(/\]\(\//g, `](${site}/`));
 writeFileSync("dist/llms.txt", `# The Voice (usethevoice)
 
@@ -71,3 +48,4 @@ Things worth knowing:
 - [Live demo](${site}/): the site runs the real thing on a small to-do list
 - [Source code](https://github.com/romeirofernandes/thevoice): package, site and the 50 task evaluation
 `);
+}

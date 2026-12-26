@@ -23,6 +23,9 @@ export interface VoiceControls {
   send(text: string): void;
   /** Start listening, or send what was said so far. */
   talk(): void;
+  /** True while someone holds the key or button down. Pauses don't end what they're saying until you set it back. */
+  hold(on: boolean): void;
+  holding: boolean;
   approve(): void;
   decline(): void;
   /** Stop listening and stop the task. */
@@ -53,6 +56,8 @@ export function useVoiceAgent(config: VoiceConfig): VoiceControls {
   const [listening, setListening] = useState<VoiceControls["listening"]>("off");
   const [problem, setProblem] = useState("");
   const level = useRef(0);
+  const patient = useRef(false), [holding, setHolding] = useState(false);
+  const hold = useCallback((on: boolean) => { patient.current = on; setHolding(on); }, []);
   const microphone = useRef<Microphone>(undefined);
   const writing = useRef<AbortController>(undefined);
   useEffect(() => {
@@ -69,6 +74,7 @@ export function useVoiceAgent(config: VoiceConfig): VoiceControls {
     const mic = microphone.current ??= new Microphone();
     void mic.start({
       onStart: () => setListening("on"),
+      patient: () => patient.current,
       onLevel: value => { level.current = value; },
       onError: message => { level.current = 0; setListening("off"); setProblem(message); },
       onAudio: async audio => {
@@ -82,8 +88,8 @@ export function useVoiceAgent(config: VoiceConfig): VoiceControls {
       },
     });
   }, [listening, send, transcribe]);
-  const cancel = useCallback(() => { microphone.current?.stop(true); writing.current?.abort(); level.current = 0; setListening("off"); agent.cancel(); }, [agent]);
-  return { state, listening, level, problem, send, talk, cancel, approve: useCallback(() => agent.approve(), [agent]), decline: useCallback(() => agent.decline(), [agent]), forget: useCallback(() => agent.forget(), [agent]) };
+  const cancel = useCallback(() => { microphone.current?.stop(true); writing.current?.abort(); level.current = 0; hold(false); setListening("off"); agent.cancel(); }, [agent, hold]);
+  return { state, listening, level, problem, send, talk, hold, holding, cancel, approve: useCallback(() => agent.approve(), [agent]), decline: useCallback(() => agent.decline(), [agent]), forget: useCallback(() => agent.forget(), [agent]) };
 }
 
 const Context = createContext<VoiceControls | undefined>(undefined);
@@ -95,4 +101,38 @@ export function useVoice() {
   const value = useContext(Context);
   if (!value) throw new Error("useVoice needs a VoiceProvider above it.");
   return value;
+}
+
+const heldAfter = 350;
+/** Alt and a letter: tap to start and tap to send, or hold it down and let go to send. */
+export function useTalkKey(voice: VoiceControls, key: string | false = "v") {
+  const latest = useRef(voice);
+  latest.current = voice;
+  useEffect(() => {
+    if (!key) return;
+    let down = false, held = false, timer: ReturnType<typeof setTimeout> | undefined;
+    // On a Mac, Alt changes the letter, so match the physical key too.
+    const ours = (event: KeyboardEvent) => event.key.toLowerCase() === key.toLowerCase() || event.code === `Key${key.toUpperCase()}`;
+    const press = (event: KeyboardEvent) => {
+      if (!event.altKey || event.ctrlKey || event.metaKey || !ours(event)) return;
+      event.preventDefault();
+      if (event.repeat || down) return;
+      const starting = latest.current.listening === "off";
+      latest.current.talk();
+      if (!starting) return;
+      down = true; held = false;
+      timer = setTimeout(() => { held = true; latest.current.hold(true); }, heldAfter);
+    };
+    const release = () => {
+      if (!down) return;
+      down = false; clearTimeout(timer);
+      if (!held) return;
+      latest.current.hold(false);
+      // Let go before the microphone was ready, say to answer the browser's question: it carries on as a tap.
+      if (latest.current.listening === "on") latest.current.talk();
+    };
+    const lift = (event: KeyboardEvent) => { if (event.key === "Alt" || ours(event)) release(); };
+    addEventListener("keydown", press, true); addEventListener("keyup", lift, true); addEventListener("blur", release);
+    return () => { clearTimeout(timer); removeEventListener("keydown", press, true); removeEventListener("keyup", lift, true); removeEventListener("blur", release); };
+  }, [key]);
 }

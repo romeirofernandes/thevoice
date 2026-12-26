@@ -3,84 +3,65 @@
 /** What the cat is up to. Every value runs from 0 to 1, except look, which is -1 to 1. */
 export interface Mood { ear: number; peek: number; awake: number; look: number; clock: number }
 
-/** The hero's painting and its loose tufts. The other paintings on the page are made from the same grass. */
-export interface Turf { canvas: HTMLCanvasElement; sprites: HTMLCanvasElement[]; W: number; H: number }
-let turf: Turf | undefined;
-const waiting = new Set<() => void>();
-export const getTurf = () => turf;
-export function onTurf(run: () => void) { waiting.add(run); return () => void waiting.delete(run); }
+export type Sheet = HTMLCanvasElement | OffscreenCanvas;
+/** Paper that works in a worker too. */
+const sheet = (): Sheet => typeof OffscreenCanvas === "undefined" ? document.createElement("canvas") : new OffscreenCanvas(1, 1);
 
-export function mountMeadow(canvas: HTMLCanvasElement, { alone = false } = {}) {
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const mood: Mood = { ear: 0, peek: 0, awake: 0, look: 0, clock: 0 };
-  const target = { peek: 0, awake: 0, level: { current: 0 } };
+/** The hero's painting and its loose tufts. The other paintings on the page are made from the same grass. */
+export interface Turf { ground: CanvasImageSource; sprites: CanvasImageSource[]; W: number; H: number }
+
+export interface Size { width: number; height: number; density: number }
+export interface Target { peek: number; awake: number; level: number }
+/** The hero, moving. Knows nothing about the page, so it can run in a worker. */
+export function paintMeadow(canvas: Sheet, onReady: () => void) {
+  const mood: Mood = { ear: 0, peek: 0, awake: 0, look: 0, clock: 0 }, target: Target = { peek: 0, awake: 0, level: 0 };
   const pointer = { x: -1, y: -1, force: 0 };
-  let draw: ReturnType<typeof makeMeadow> | undefined;
-  let frame = 0, time = 0, last = performance.now(), lastDraw = -1, seen = true, disposed = false;
-  let resizeTimer: ReturnType<typeof setTimeout> | undefined;
-  const layout = () => {
-    const width = canvas.offsetWidth, height = canvas.offsetHeight;
-    if (disposed || !width || !height) return;
-    if (alone) { draw = makeMeadow(canvas, stage.w, ((devicePixelRatio || 1) * width) / stage.w, pointer, mood, { shadow: false }); draw(time); return; }
-    const w = H * min(4, max(0.32, width / height));
-    draw = makeMeadow(canvas, w, min(1.55, 2176 / w, ((devicePixelRatio || 1) * height) / H), pointer, mood);
-    draw(time);
-  };
+  const next = typeof requestAnimationFrame === "undefined" ? (run: (now: number) => void) => setTimeout(() => run(performance.now()), 33) as unknown as number : requestAnimationFrame;
+  let made: ReturnType<typeof makeMeadow> | undefined, frame = 0, time = 0, last = 0, lastDraw = -1, running = false, still = false;
   const ease = (from: number, to: number, dt: number, speed: number) => from + (to - from) * (1 - Math.exp(-dt * speed));
   const tick = (now: number) => {
-    if (disposed || document.hidden || !seen || reduced.matches) return;
-    const dt = Math.min(0.1, max(0, (now - last) / 1000));
+    frame = 0;
+    if (!running || still) return;
+    const dt = min(0.1, max(0, (now - last) / 1000));
     last = now;
     time = (time + dt) % 48;
     mood.clock += dt;
-    mood.ear = ease(mood.ear, target.level.current, dt, 14);
+    mood.ear = ease(mood.ear, target.level, dt, 14);
     mood.peek = ease(mood.peek, target.peek, dt, 7);
     mood.awake = ease(mood.awake, target.awake, dt, 6);
     pointer.force *= Math.exp(-dt * 2.65);
     const index = Math.floor(time * 30);
-    if (index !== lastDraw) { draw?.(time); lastDraw = index; }
-    frame = requestAnimationFrame(tick);
+    if (index !== lastDraw) { made?.render(time); lastDraw = index; }
+    frame = next(tick);
   };
-  const start = () => { cancelAnimationFrame(frame); last = performance.now(); frame = requestAnimationFrame(tick); };
-  /** With less motion the picture still changes, it just doesn't animate. */
-  const still = () => { if (!reduced.matches) return; mood.peek = target.peek; mood.awake = target.awake; draw?.(time); };
-  const move = (event: PointerEvent) => {
-    const box = canvas.getBoundingClientRect();
-    if (event.clientY > box.bottom) return;
-    pointer.x = (event.clientX - box.left) / box.width;
-    pointer.y = (event.clientY - box.top) / box.height;
-    pointer.force = 1;
-    mood.look = max(-1, min(1, (pointer.x - 0.42) * 2.4));
-  };
-  const resize = new ResizeObserver(() => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { const box = canvas.getBoundingClientRect(); if (!draw || abs(canvas.width / canvas.height - box.width / box.height) > 0.002) layout(); }, 110); });
-  resize.observe(canvas);
-  const view = new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; if (seen) start(); });
-  view.observe(canvas);
-  addEventListener("pointermove", move, { passive: true });
-  document.addEventListener("visibilitychange", start);
-  reduced.addEventListener("change", start);
-  layout(); start();
+  const go = () => { if (running && !still && !frame) { last = performance.now(); frame = next(tick); } };
   return {
-    /** Point the ear at a loudness that changes on its own. */
-    listen(level: { current: number }) { target.level = level; },
-    set(next: { peek?: number; awake?: number }) { Object.assign(target, next); still(); },
-    destroy() {
-      disposed = true;
-      cancelAnimationFrame(frame); clearTimeout(resizeTimer);
-      resize.disconnect(); view.disconnect();
-      removeEventListener("pointermove", move);
-      document.removeEventListener("visibilitychange", start);
-      reduced.removeEventListener("change", start);
+    size({ width, height, density }: Size) {
+      const w = H * min(4, max(0.32, width / height));
+      made = makeMeadow(canvas, w, min(1.55, 2176 / w, (density * height) / H), pointer, mood);
+      made.render(time); onReady(); go();
     },
+    /** With less motion the picture still changes, it just doesn't animate. */
+    set(change: Partial<Target>) { Object.assign(target, change); if (still) { mood.peek = target.peek; mood.awake = target.awake; made?.render(time); } },
+    point(x: number, y: number) { pointer.x = x; pointer.y = y; pointer.force = 1; mood.look = max(-1, min(1, (x - 0.42) * 2.4)); },
+    run(on: boolean, calm: boolean) { running = on; still = calm; go(); },
+    turf: (): Turf | undefined => made?.turf,
   };
 }
+export type Painter = ReturnType<typeof paintMeadow>;
 
+/** The first moment of the hero, as a picture. It's what people see while the real one gets painted. */
+export function meadowPicture(aspect: number, height: number) {
+  const canvas = document.createElement("canvas");
+  makeMeadow(canvas, H * aspect, height / H, { x: -1, y: -1, force: 0 }, { ear: 0, peek: 0, awake: 0, look: 0, clock: 0 }).render(0);
+  return canvas;
+}
 /** The room the cat needs when it isn't lying in the meadow. */
 export const stage = { w: 520, h: 316 };
 /** One still picture of the cat, on nothing. */
 export function catPicture(width: number, awake: boolean) {
   const canvas = document.createElement("canvas");
-  makeMeadow(canvas, stage.w, width / stage.w, { x: -1, y: -1, force: 0 }, { ear: 0, peek: 0, awake: awake ? 1 : 0, look: 0, clock: 0 }, { shadow: true, quiet: true })(1.4);
+  makeMeadow(canvas, stage.w, width / stage.w, { x: -1, y: -1, force: 0 }, { ear: 0, peek: 0, awake: awake ? 1 : 0, look: 0, clock: 0 }, true).render(1.4);
   return canvas;
 }
 
@@ -90,12 +71,12 @@ const H = 1004,
 const { sin, cos, PI, max, min, abs, pow } = Math;
 const tau = PI * 2;
 function makeMeadow(
-  canvas: HTMLCanvasElement,
+  canvas: Sheet,
   W: number,
   quality: number,
   pointer: { x: number; y: number; force: number },
   mood: Mood,
-  only?: { shadow: boolean; quiet?: boolean },
+  only = false,
 ) {
   const scale = quality, high = only ? stage.h : H;
 
@@ -108,16 +89,16 @@ function makeMeadow(
     c.scale(catSize, catSize);
     c.translate(-347, -616);
   }
-  const init = (el: HTMLCanvasElement) => {
+  const init = (el: Sheet) => {
     el.width = Math.round(W * scale);
     el.height = Math.round(high * scale);
-    const c = el.getContext("2d")!;
+    const c = (el as HTMLCanvasElement).getContext("2d")!;
     c.scale(el.width / W, el.height / high);
     c.lineJoin = "round";
     c.lineCap = "round";
     return c;
   };
-  const layer = () => init(document.createElement("canvas"));
+  const layer = () => init(sheet());
   const output = init(canvas),
     grass = only ? output : layer(),
     grain = only ? output : layer();
@@ -324,7 +305,7 @@ function makeMeadow(
     flower(x, y, s, pick(["#fffad5", "#fffced", "#c7ebff"]));
   }
   }
-  const sprites: HTMLCanvasElement[] = [];
+  const sprites: Sheet[] = [];
   type Clump = { x: number; y: number; h: number; slant: number; index: number; phase: number };
   const clumps: Clump[] = [];
   const blooms: { x: number; y: number; h: number; scale: number; col: string }[] = [];
@@ -340,7 +321,7 @@ function makeMeadow(
   grain.putImageData(data, 0, 0);
   // Several depths of swaying grass share cached, hand-painted tufts. Roots stay planted as the tips bend.
   for (let i = 0; i < 96; i++) {
-    const patch = document.createElement("canvas");
+    const patch = sheet() as HTMLCanvasElement;
     patch.width = 48;
     patch.height = 60;
     const brush = patch.getContext("2d")!;
@@ -405,7 +386,6 @@ function makeMeadow(
     addGrass(x, y, rand(40, 123) * (1 + 0.28 * cos(x * 0.039)), rand() < 0.09 ? 1 : 2);
   }
   clumps.sort((a, b) => a.y - b.y);
-  { turf = { canvas: grass.canvas, sprites, W, H }; for (const run of waiting) run(); }
   }
   function breeze(a: number) {
     const px = pointer.x * W,
@@ -506,7 +486,7 @@ function makeMeadow(
   }
   function kitty(a: number, b: number) {
     const twitch = pow(0.5 + 0.5 * cos(2 * a - 0.73), 20) * sin(8 * a) + mood.ear * 2.4 * sin(mood.clock * 21);
-    if (!only || only.shadow) {
+    {
     c.save();
     c.translate(-8, 9);
     tail(a, true);
@@ -826,7 +806,7 @@ function makeMeadow(
     placeCat();
     kitty(a, b);
     c.restore();
-    if (only) { if (!only.quiet) { placeCat(); sleepy(a); c.restore(); } return; }
+    if (only) return;
     seed = 9189;
     shadeField(a);
     for (let i = 0; i < W * 0.04; i++) {
@@ -868,5 +848,5 @@ function makeMeadow(
     }
     c.drawImage(grain.canvas, 0, 0, W, H);
   }
-  return render;
+  return { render, turf: { ground: grass.canvas, sprites, W, H } as Turf };
 }

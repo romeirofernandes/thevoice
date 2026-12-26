@@ -66,19 +66,20 @@ test("fits the screen and never sends its own controls", async ({ page }) => {
 test("holds still when asked to", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  const picture = () => page.locator(".hero canvas").first().evaluate(node => (node as HTMLCanvasElement).toDataURL().length);
-  await page.waitForTimeout(600);
+  await expect(page.locator(".meadow canvas[data-ready]")).toHaveCount(1);
+  const picture = async () => (await page.locator(".hero").screenshot()).toString("base64");
+  await page.waitForTimeout(500);
   const before = await picture();
   await page.waitForTimeout(500);
-  expect(await picture()).toBe(before);
+  expect(await picture() === before).toBe(true);
 });
 test("shows what each framework gets", async ({ page }) => {
   await page.goto("/");
-  const frameworks = page.getByRole("radiogroup", { name: "Your framework" });
-  await frameworks.getByRole("radio", { name: /Nuxt/ }).click();
+  const frameworks = page.getByRole("tablist", { name: "Your framework" });
+  await frameworks.getByRole("tab", { name: "Nuxt" }).click();
   await expect(page.getByText("app/plugins/voice.client.ts")).toBeVisible();
   await page.keyboard.press("ArrowLeft");
-  await expect(frameworks.getByRole("radio", { name: /SvelteKit/ })).toBeChecked();
+  await expect(frameworks.getByRole("tab", { name: "SvelteKit" })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByText("src/hooks.client.ts")).toBeVisible();
 });
 test("one cat per task, and the awake ones say what went wrong", async ({ page }) => {
@@ -87,6 +88,13 @@ test("one cat per task, and the awake ones say what went wrong", async ({ page }
   await expect(page.locator('.cat[data-awake="true"]')).toHaveCount(4);
   await page.getByRole("button", { name: "Show me one it got wrong" }).click();
   await expect(page.locator(".slip")).toContainText("Show me only the hot contacts");
+  const apps = page.getByRole("tablist", { name: "Which app" });
+  await apps.getByRole("tab", { name: "Unified" }).click();
+  await expect(page.locator('.cat[data-faded="false"]')).toHaveCount(14);
+  await expect(page.locator(".slip")).toContainText("Unified");
+  await apps.getByRole("tab", { name: "Umami" }).click();
+  await page.getByRole("button", { name: "Show me one it got wrong" }).click();
+  await expect(apps.getByRole("tab", { name: "All" })).toHaveAttribute("aria-selected", "true");
 });
 test("reads without scripts, for people and crawlers", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false }), page = await context.newPage();
@@ -95,7 +103,7 @@ test("reads without scripts, for people and crawlers", async ({ browser }) => {
   await page.goto("/docs");
   await expect(page.getByRole("heading", { name: "where to run it" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  for (const link of await page.locator(".contents a").all()) await expect(page.locator((await link.getAttribute("href"))!)).toHaveCount(1);
+  for (const link of await page.locator(".contents-item").all()) await expect(page.locator((await link.getAttribute("href"))!)).toHaveCount(1);
   const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
   expect(data.mainEntity).toHaveLength(7);
   for (const file of ["/llms.txt", "/llms-full.txt", "/skill.md"]) expect((await (await context.request.get(file)).text()).length).toBeGreaterThan(900);
@@ -113,4 +121,52 @@ test("grass grows at the end, and the page still ends well without it", async ({
   await expect(page.locator(".grass canvas")).toHaveCount(0);
   await page.locator(".ends").scrollIntoViewIfNeeded();
   await expect(page.getByRole("contentinfo").getByRole("link", { name: "GitHub" })).toBeVisible();
+});
+test("there's a meadow before any script runs", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false }), page = await context.newPage();
+  await page.goto("/");
+  expect(await page.locator(".hero").evaluate(node => getComputedStyle(node).backgroundImage)).toContain("data:image/webp");
+  expect(await page.locator(".meadow img").evaluate(node => (node as HTMLImageElement).naturalWidth)).toBeGreaterThan(500);
+  await context.close();
+});
+test("the talk key can be tapped or held", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium" || test.info().project.name === "phone");
+  // A microphone that hears a steady tone.
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = async () => { const context = new AudioContext(), tone = context.createOscillator(), out = context.createMediaStreamDestination(); tone.connect(out); tone.start(); return out.stream; };
+  });
+  let heard = 0;
+  await answer(page, () => ({ kind: "answer", say: "Heard you." }));
+  await page.route("**/api/voice/transcribe", route => { heard++; return route.fulfill({ json: { text: "what is this" } }); });
+  await page.goto("/");
+  await expect(page.locator(".meadow canvas[data-ready]")).toHaveCount(1);
+  const listening = note(page).getByText(/I'm all ears/);
+  await page.keyboard.press("Alt+KeyV");
+  await expect(listening).toContainText("Pause when you're done");
+  await page.waitForTimeout(700);
+  await page.keyboard.press("Alt+KeyV");
+  await expect(note(page).getByText("Heard you.")).toBeVisible();
+  expect(heard).toBe(1);
+  await page.keyboard.down("Alt"); await page.keyboard.down("KeyV");
+  await expect(listening).toContainText("Let go when you're done");
+  await page.waitForTimeout(700);
+  await page.keyboard.up("KeyV"); await page.keyboard.up("Alt");
+  await expect(listening).toHaveCount(0);
+  await expect.poll(() => heard).toBe(2);
+});
+test("sounds can be turned off, and stay off", async ({ page }) => {
+  await page.goto("/");
+  const mute = page.getByRole("button", { name: "Mute sounds" });
+  await mute.click();
+  await expect(mute).toHaveAttribute("aria-pressed", "true");
+  await page.reload();
+  await expect(mute).toHaveAttribute("aria-pressed", "true");
+});
+test("the docs list follows you down the page", async ({ page }) => {
+  await page.goto("/docs");
+  const list = page.locator(".contents"), opener = page.getByRole("button", { name: "On this page" });
+  if (await opener.isVisible()) await opener.click();
+  await list.getByRole("link", { name: "options" }).click();
+  await expect(page.getByRole("heading", { name: "options", exact: true })).toBeInViewport();
+  await expect(list.locator('[data-active="true"]')).toHaveText("options");
 });

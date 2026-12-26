@@ -35,7 +35,7 @@ Start the app and try these. Don't say it works until you've seen them work.
 
 - **Something the page has no button for:** add an action. In Vite apps, put it in `voice.config.ts`. Elsewhere, pass `actions` to `<Voice />` or `mountVoice()`. Return a short sentence that says what happened. Add `risky: true` if it can't be undone.
 - **Something it must never see:** put `data-voice-private` on the element, or pass `exclude` with a CSS selector.
-- **Your own design:** `voice({ widget: false })`, wrap the app in `VoiceProvider`, and use `useVoice()`. React only.
+- **Your own design:** `voice({ widget: false })`, wrap the app in `VoiceProvider`, and use `useVoice()`. Add `useTalkKey(voice)` for the Alt+V key. React only.
 
 ## Deploy it
 

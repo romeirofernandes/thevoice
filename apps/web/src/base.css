@@ -1,0 +1,37 @@
+/* What the front page and the docs share. */
+@layer theme, base, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "./beui";
+@import "./paint/first.css";
+@font-face { font-family: Chicle; src: url("/fonts/chicle.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: Onest; src: url("/fonts/onest.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+
+:root {
+  --cream: #fff9e4;
+  --cream-2: #f6edcf;
+  --line: #163e2026;
+  --ink: #163e20;
+  --ink-2: #456249;
+  --yolk: #edb82f;
+  --out: cubic-bezier(0.23, 1, 0.32, 1);
+  --edge: clamp(20px, 5vw, 80px);
+  --shadow: 0 0 0 1px #0a261414, 0 2px 4px #0a261414, 0 16px 40px -8px #0a261440;
+  --display: Chicle, Georgia, serif;
+  color-scheme: light;
+}
+
+/* The names the components use for their colours. */
+@theme inline {
+  --color-foreground: var(--ink); --color-background: var(--cream); --color-card: var(--cream-2); --color-muted: var(--cream-2); --color-muted-foreground: var(--ink-2);
+  --color-primary: var(--ink); --color-primary-foreground: var(--cream); --color-border: var(--line); --color-ring: var(--ink);
+}
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+  h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote { margin: 0; padding: 0; }
+  ul, ol { list-style: none; }
+  button, input { font: inherit; color: inherit; }
+  button { border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
+  button:disabled { cursor: default; }
+  a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+}

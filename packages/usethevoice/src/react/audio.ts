@@ -6,6 +6,8 @@ export interface CaptureOptions {
   maxMs?: number;
   /** Finish on its own after this much quiet, once something was said. */
   silenceMs?: number;
+  /** While this says true, quiet doesn't end the recording. */
+  patient?: () => boolean;
 }
 const problem = (error: unknown) => {
   const name = error instanceof DOMException ? error.name : "";
@@ -69,7 +71,9 @@ export class Microphone {
         const volume = Math.sqrt(buffer.reduce((sum, sample) => sum + sample * sample, 0) / buffer.length);
         options.onLevel?.(Math.min(1, volume * 9));
         const now = performance.now();
-        if (volume > 0.014) { heard = true; last = now; }
+        // The first moment can be the page's own sounds, or the key being pressed.
+        if (volume > 0.014 && now - started > 250) { heard = true; last = now; }
+        else if (options.patient?.()) last = now;
         if (now - last > (heard ? options.silenceMs ?? 1400 : 8000)) return finish(false);
         frame = requestAnimationFrame(tick);
       };

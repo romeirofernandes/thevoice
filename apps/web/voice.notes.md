@@ -18,6 +18,10 @@ How it works: it reads the page, picks the parts that matter inside a small budg
 
 It can't upload files, drag things around, draw on a canvas, or press a button that isn't on the page.
 
+To talk to it, hold Alt+V (Option+V on a Mac) and let go to send, or tap it to start and tap again to stop. The yellow button does the same with a click. There is no wake phrase, because that would need the microphone on all the time.
+
+The page makes small sounds. The speaker button at the top mutes them.
+
 The page has a small list called The cat's list. It is a working demo. You can ask to add something to it, tick something off, or remove something.
 
 How well it works: it did 46 of 50 tasks in three real apps, each task run once. The version before it did 6 of 49. In the results, every sleeping cat is a finished task and the four awake ones, on yellow, are the ones it got wrong.

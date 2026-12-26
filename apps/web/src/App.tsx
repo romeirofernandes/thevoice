@@ -1,15 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowRight02Icon, Copy01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
-import { useVoice, VoiceProvider, type RegisteredAction, type SiteMap } from "usethevoice";
+import { useTalkKey, useVoice, VoiceProvider, type RegisteredAction, type SiteMap } from "usethevoice";
 import { object } from "zod";
+import { SharedLayoutBg } from "@/components/motion/shared-layout-bg";
+import { useSound } from "@/lib/sound";
+import { copySound } from "@/lib/sounds/copy";
 import map from "../voice.map.json";
 import results from "./results.json";
 import { Chores } from "./Chores.js";
-import { Cat, Edge, Grass, Meadow, type CatState } from "./Painted.js";
+import { Edge, Grass, Meadow, SideCat, type CatState } from "./Painted.js";
 import { Plant } from "./Plant.js";
 import { Reading } from "./Reading.js";
 import { Results } from "./Results.js";
+import { Mute, Sounds, useVoiceSounds } from "./Sounds.js";
 import { Talk } from "./Talk.js";
 
 export const command = "npx usethevoice init", skill = "npx usethevoice skill";
@@ -22,7 +26,7 @@ export function App() {
     { id: "wake", name: "Wake the cat up", input: object({}), run: () => { setAwake(true); scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }); return "The cat opened its eyes"; } },
     { id: "sleep", name: "Let the cat sleep", input: object({}), run: () => { setAwake(false); return "The cat went back to sleep"; } },
   ], []);
-  return <VoiceProvider map={map as SiteMap} actions={actions}><Page awake={awake} rest={() => setAwake(false)} /></VoiceProvider>;
+  return <Sounds><VoiceProvider map={map as SiteMap} actions={actions}><Page awake={awake} rest={() => setAwake(false)} /></VoiceProvider></Sounds>;
 }
 
 function Page({ awake, rest }: { awake: boolean; rest: () => void }) {
@@ -31,7 +35,8 @@ function Page({ awake, rest }: { awake: boolean; rest: () => void }) {
   const [away, setAway] = useState(false), [end, setEnd] = useState(false);
   const voice = useVoice(), { state, listening } = voice;
   const busy = ["thinking", "acting", "approval"].includes(state.status);
-  const cat: CatState = { level: voice.level, busy: busy || listening === "writing", awake };
+  const cat: CatState = { level: voice.level, hearing: listening === "on", busy: busy || listening === "writing", awake };
+  useTalkKey(voice); useVoiceSounds(voice);
   // One note, wherever the button is. Requests also come from the signpost.
   const [open, setOpen] = useState(false), [text, setText] = useState(""), typing = useRef(false);
   const note = { open, setOpen, text, setText, typing };
@@ -51,10 +56,10 @@ function Page({ awake, rest }: { awake: boolean; rest: () => void }) {
   return <>
     <header className="hero">
       <Meadow {...cat} />
-      <Edge side="bottom" seed={3} />
-      <nav aria-label="Main"><a className="name" href="#top">the voice</a><span><a className="plain" href="/docs">Docs</a><a className="plain" href={github}>GitHub</a></span></nav>
+      <Edge side="bottom" />
+      <nav aria-label="Main"><a className="name" href="#top">the voice</a><span><a className="plain" href="/docs">Docs</a><a className="plain" href={github}>GitHub</a><Mute /></span></nav>
       <div className="pitch" id="top">
-        <h1>Clicking is a lot of&nbsp;work.</h1>
+        <h1>Clicking is a lot of work.</h1>
         <p>Add one command to your app. People say what they want, and it gets done.</p>
       </div>
       <div className="actions" ref={hero}><Command /><Talk here={!away} note={note} /></div>
@@ -66,9 +71,9 @@ function Page({ awake, rest }: { awake: boolean; rest: () => void }) {
           <h2 id="try-title">Go on, ask it something</h2>
           <p>This page runs the real thing. It can see the cat's list, tick things off and add to it, and it asks before it removes anything.</p>
           {/* Hidden from the assistant. These are for people, not things on the site. */}
-          <ul className="requests" data-usethevoice="">{requests.map(text => <li key={text}><button type="button" disabled={busy} onClick={() => voice.send(text)}><span>{text}</span><HugeiconsIcon icon={ArrowRight02Icon} size={24} strokeWidth={2} /></button></li>)}</ul>
+          <SharedLayoutBg as="ul" className="requests" pillClassName="glide" inset={0} data-usethevoice="">{requests.map(text => <li key={text}><button type="button" disabled={busy} onClick={() => voice.send(text)}><span>{text}</span><HugeiconsIcon icon={ArrowRight02Icon} size={24} strokeWidth={2} /></button></li>)}</SharedLayoutBg>
         </div>
-        <div className="sheet"><Cat {...cat} /><Chores /></div>
+        <div className="sheet"><SideCat {...cat} /><Chores /></div>
       </section>
       <Plant />
       <Reading />
@@ -92,17 +97,18 @@ function Page({ awake, rest }: { awake: boolean; rest: () => void }) {
       <div className="actions"><Command /><a className="talk-button" href="/docs">Read the docs</a></div>
       <p className="agents">Got a coding agent? <Command text={skill} what="skill" plain /> teaches it to set all of this up.</p>
       <div className="lawn"><p className="sunk" aria-hidden="true">the voice</p><Grass /></div>
-      <p className="ends"><a href="/docs">Docs</a><a href={github}>GitHub</a><a href="/llms.txt">llms.txt</a></p>
+      <SharedLayoutBg className="ends" pillClassName="glide" inset={0}><a href="/docs">Docs</a><a href={github}>GitHub</a><a href="/llms.txt">llms.txt</a></SharedLayoutBg>
     </footer>
   </>;
 }
 
 export function Command({ text = command, what = "install", plain = false }: { text?: string; what?: string; plain?: boolean }) {
   const [copied, setCopied] = useState<"" | "yes" | "no">("");
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const chime = useSound(copySound), timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const copy = async () => {
     let next: "yes" | "no" = "yes";
     try { await navigator.clipboard.writeText(text); } catch { next = "no"; }
+    if (next === "yes") chime();
     setCopied(next); clearTimeout(timer.current); timer.current = setTimeout(() => setCopied(""), 1800);
   };
   return <button type="button" className={plain ? "command-plain" : "command"} onClick={copy} aria-label={`Copy the ${what} command: ${text}`}>

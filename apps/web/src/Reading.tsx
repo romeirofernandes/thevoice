@@ -78,7 +78,7 @@ export function Reading() {
     if (near !== held.current) { held.current = near; setShown(old => near >= 0 ? picks[near] : old); tag.current?.toggleAttribute("data-on", near >= 0); }
   };
   return <section className="painting how" aria-labelledby="how-title" ref={section}>
-    <Field paint={paint} handle={scene} /><Edge side="top" seed={11} /><Edge side="bottom" seed={7} />
+    <Field paint={paint} handle={scene} /><Edge side="top" /><Edge side="bottom" flip />
     <div className="pitch">
       <h2 id="how-title">It reads less than you'd&nbsp;think.</h2>
       <p>Every daisy here is {each} tokens of one web page. Sending them all is slow, costs more, and the AI gets lost in it. So it scores them against what you asked and picks the few that matter.</p>

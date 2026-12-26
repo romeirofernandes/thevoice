@@ -1,4 +1,4 @@
-import { getTurf, onTurf } from "./meadow.js";
+import { getTurf, onTurf } from "./hero.js";
 
 /** Another painting of the hero's meadow, in the same light. */
 export interface FieldOptions {
@@ -39,13 +39,13 @@ export function mountField(canvas: HTMLCanvasElement, options: FieldOptions) {
       const piece = layer(W, strip), p = piece.getContext("2d")!;
       p.save();
       if (i % 2 === 0) { p.translate(W, 0); p.scale(-1, 1); }
-      p.drawImage(turf.canvas, (W - width) / 2, 0, width, strip);
+      p.drawImage(turf.ground, (W - width) / 2, 0, width, strip);
       p.restore();
       if (i) { p.globalCompositeOperation = "destination-in"; const fade = p.createLinearGradient(0, 0, 0, overlap); fade.addColorStop(0, "#0000"); fade.addColorStop(1, "#000"); p.fillStyle = fade; p.fillRect(0, 0, W, strip); }
       g.drawImage(piece, 0, y, W, strip);
     }
 
-    type Clump = { x: number; y: number; h: number; slant: number; phase: number; sprite: HTMLCanvasElement; alpha: number };
+    type Clump = { x: number; y: number; h: number; slant: number; phase: number; sprite: CanvasImageSource; alpha: number };
     const clumps: Clump[] = [];
     const add = (x: number, y: number, h: number, shade: number, alpha: number) => clumps.push({ x, y, h, slant: rand(-0.56, 0.21), phase: rand(-0.75, 0.75), alpha, sprite: turf.sprites[Math.floor(rand(0, 32)) + shade * 32] });
     for (let base = 20, row = 0; base < H + 50; base += rand(52, 92), row++) {

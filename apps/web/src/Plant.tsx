@@ -1,4 +1,5 @@
-import { Fragment, useRef, useState, type KeyboardEvent } from "react";
+import { Fragment } from "react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/motion/tabs";
 import { Command } from "./App.js";
 
 interface Setup { id: string; name: string; note: string; files: [string, string][] }
@@ -15,15 +16,6 @@ const setups: Setup[] = [
 ];
 /** Where to run it, and what your project looks like afterwards. Everything new has a flower on it. */
 export function Plant() {
-  const [picked, setPicked] = useState(0), row = useRef<HTMLDivElement>(null);
-  const setup = setups[picked];
-  const keys = (event: KeyboardEvent) => {
-    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
-    if (!step) return;
-    event.preventDefault();
-    const next = (picked + step + setups.length) % setups.length;
-    setPicked(next); (row.current!.children[next] as HTMLElement).focus();
-  };
   return <section className="plant" aria-labelledby="plant-title">
     <div className="words">
       <h2 id="plant-title">Plant it in your frontend</h2>
@@ -31,17 +23,19 @@ export function Plant() {
       <p>It shows you every file first, and touches nothing until you say yes.</p>
       <Command />
     </div>
-    <div className="project"><div className="card" data-usethevoice="">
-      <div className="frameworks" role="radiogroup" aria-label="Your framework" ref={row} onKeyDown={keys}>{setups.map((item, i) => <button type="button" key={item.id} role="radio" aria-checked={i === picked} tabIndex={i === picked ? 0 : -1} onClick={() => setPicked(i)}>{item.name}</button>)}</div>
-      <h3 className="quiet">What it adds to a {setup.name} project, {setup.note}</h3>
-      <ul className="tree">
-        <li className="old">my-project</li>
-        <li className="old in">backend</li>
-        <li className="here in">web <strong>run it here</strong></li>
-        <li className="old in-2">package.json</li>
-        {setup.files.map(([file, what], i) => <li className="new in-2" key={`${setup.id}-${file}`} style={{ "--late": `${i * 45}ms` } as React.CSSProperties}><Sprout /><div><code>{file.split("/").map((part, j, all) => <Fragment key={j}>{part}{j < all.length - 1 && <>/<wbr /></>}</Fragment>)}</code><p>{what}</p></div></li>)}
-      </ul>
-    </div></div>
+    <div className="project" data-usethevoice=""><Tabs defaultValue="react" sound className="card">
+      <TabsList className="tab-list" wrapperClassName="tab-row" aria-label="Your framework">{setups.map(item => <TabsTrigger key={item.id} value={item.id} className="tab" indicatorClassName="tab-pill" labelClassName="tab-on">{item.name}</TabsTrigger>)}</TabsList>
+      {setups.map(setup => <TabsContent key={setup.id} value={setup.id} className="setup">
+        <h3 className="quiet">What it adds to a {setup.name} project, {setup.note}</h3>
+        <ul className="tree">
+          <li className="old">my-project</li>
+          <li className="old in">backend</li>
+          <li className="here in">web <strong>run it here</strong></li>
+          <li className="old in-2">package.json</li>
+          {setup.files.map(([file, what], i) => <li className="new in-2" key={file} style={{ "--late": `${i * 45}ms` } as React.CSSProperties}><Sprout /><div><code>{file.split("/").map((part, j, all) => <Fragment key={j}>{part}{j < all.length - 1 && <>/<wbr /></>}</Fragment>)}</code><p>{what}</p></div></li>)}
+        </ul>
+      </TabsContent>)}
+    </Tabs></div>
   </section>;
 }
 /** The hero's daisy, with the hero's yellow. */

@@ -20,7 +20,7 @@ works with React, Vue and Svelte on Vite, Next.js (App Router), SvelteKit and Nu
 
 1. get a [free Groq key](https://console.groq.com/keys) and paste it when asked, it goes in `.env.local` (or `.env` in Nuxt)
 2. write two or three plain sentences about your app in `voice.notes.md`
-3. start your app and press Alt+V
+3. start your app and hold Alt+V (Option+V on a Mac) while you talk. or tap it once to start and once to stop
 
 that's it for local. when you deploy, set `GROQ_API_KEY` and `VOICE_SESSION_SECRET` on your host. on serverless you also want a shared store, so the daily limits actually hold - the [docs](https://usethevoice.pages.dev/docs#the-server) have that, along with every option.
 

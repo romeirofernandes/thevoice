@@ -33,7 +33,7 @@ you need Node 20 or newer. it lists every file it will change and asks first.
 - `--yes` skips the questions, for scripts and coding agents
 - `--no-install` leaves the installing to you
 
-then put a [free Groq key](https://console.groq.com/keys) in `.env.local` as `GROQ_API_KEY`, start the dev server and press Alt+V. never print the key or commit that file.
+then put a [free Groq key](https://console.groq.com/keys) in `.env.local` as `GROQ_API_KEY`, start the dev server, hold Alt+V and talk. never print the key or commit that file.
 
 ## which frameworks
 
@@ -86,7 +86,7 @@ everywhere -
 
 ## what it looks like
 
-a round button in the bottom right corner. press it, or Alt+V, and a small panel opens where people type or talk and watch each step get ticked off. it takes its colours and font from your app, so it looks different in each one.
+a round button in the bottom right corner. press it and a small panel opens where people type or talk and watch each step get ticked off. from the keyboard, hold Alt+V (Option+V on a Mac) while you talk and let go to send, or tap it to start and tap it again to stop. there's no wake phrase, on purpose - the microphone would have to stay on the whole time you're on the site. it takes its colours and font from your app, so it looks different in each one.
 
 ![the assistant in Atomic CRM after adding a contact](/photos/crm.webp)
 ![the assistant in Umami after adding a link](/photos/umami.webp)
@@ -167,9 +167,9 @@ an action is for something the page has no button for, or where one call beats t
 - `maxSteps` - 12 by default
 - `remember` - keep the task and chat across page loads in the tab, true by default
 - `endpoint` - `/api/voice` by default
-- `position`, `shortcut`, `label` - the widget only
+- `position`, `shortcut`, `label` - the widget only. `shortcut` is the letter that goes with Alt, `"v"` by default, and `false` turns it off
 
-to draw your own interface in a React app, set `voice({ widget: false })`, wrap the app in `VoiceProvider` and call `useVoice()`. it gives you `state`, `listening`, `level`, `problem`, `send`, `talk`, `approve`, `decline`, `cancel` and `forget`. put `data-usethevoice=""` on your interface so it doesn't read itself.
+to draw your own interface in a React app, set `voice({ widget: false })`, wrap the app in `VoiceProvider` and call `useVoice()`. it gives you `state`, `listening`, `level`, `problem`, `send`, `talk`, `hold`, `holding`, `approve`, `decline`, `cancel` and `forget`. call `useTalkKey(voice)` too if you want Alt+V. put `data-usethevoice=""` on your interface so it doesn't read itself.
 
 ## the server
 

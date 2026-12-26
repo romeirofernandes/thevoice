@@ -1,4 +1,6 @@
 import { StrictMode } from "react";
 import { renderToString } from "react-dom/server";
 import { App } from "./App.js";
+import { Contents, type Section } from "./Contents.js";
 export const page = () => renderToString(<StrictMode><App /></StrictMode>);
+export const side = (sections: Section[]) => renderToString(<StrictMode><Contents sections={sections} /></StrictMode>);

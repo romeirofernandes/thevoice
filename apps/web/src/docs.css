@@ -1,10 +1,6 @@
-@font-face { font-family: Chicle; src: url("/fonts/chicle.woff2") format("woff2"); font-display: swap; }
-@font-face { font-family: Onest; src: url("/fonts/onest.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-:root { --cream: #fff9e4; --ink: #163e20; --ink-2: #456249; --yolk: #edb82f; --edge: clamp(20px, 5vw, 80px); --display: Chicle, Georgia, serif; }
-*, *::before, *::after { box-sizing: border-box; }
+@import "./base.css";
 html { scroll-behavior: smooth; scroll-padding-top: 32px; -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--cream); color: var(--ink); font: 450 17.5px/1.62 Onest, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
-a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .skip { position: absolute; left: 12px; top: -60px; padding: 12px 18px; background: var(--yolk); z-index: 3; } .skip:focus { top: 12px; }
 header { position: relative; min-height: 400px; padding: 22px var(--edge) 116px; display: flex; flex-direction: column; color: var(--cream); background: #2f7a35 url("/docs-meadow.webp") 76% 60% / cover; }
@@ -15,18 +11,20 @@ header .name { font: 400 32px/1 var(--display); }
 h1 { margin: auto 0 0; font: 400 clamp(68px, 9vw, 128px)/0.92 var(--display); text-shadow: 0 2px 22px #0c3727b0; }
 header p { margin: 12px 0 0; font-size: 20px; font-weight: 550; text-shadow: 0 1px 12px #0c3727; max-width: 22em; }
 .page { display: grid; grid-template-columns: 230px minmax(0, 720px); gap: clamp(40px, 7vw, 110px); max-width: 1180px; margin: 0 auto; padding: 56px var(--edge) 100px; }
-.contents { position: sticky; top: 32px; align-self: start; max-height: calc(100svh - 64px); overflow: auto; }
-.contents ul { list-style: none; margin: 0; padding: 0; } .contents a { display: block; padding: 7px 0 7px 16px; line-height: 1.3; text-decoration: none; color: var(--ink-2); font-size: 16px; font-weight: 500; position: relative; }
-.contents a[aria-current] { color: var(--ink); font-weight: 650; } .contents a[aria-current]::before { content: ""; position: absolute; left: 0; top: 13px; width: 8px; height: 8px; border-radius: 50%; background: var(--yolk); }
+.contents { position: sticky; top: 32px; align-self: start; max-height: calc(100svh - 64px); overflow: auto; margin-left: -12px; }
+.contents-button { display: none; }
+.contents-item { min-height: 40px; padding-left: 8px; font: 500 16.5px/1.3 Onest, sans-serif; text-decoration: none; }
+.contents-item[data-active] { font-weight: 650; }
+.contents-dot { left: 7px; width: 9px; height: 9px; margin-top: -1.5px; background: var(--yolk); }
 main { min-width: 0; } main > p:first-child { margin-top: 0; font-size: 20px; }
 h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.12; text-wrap: balance; } h2 { font-size: clamp(38px, 4.2vw, 54px); margin: 68px 0 14px; } h3 { font-size: 29px; margin: 34px 0 6px; } h2 a, h3 a { text-decoration: none; }
-p, ul, ol { margin: 14px 0; } ul, ol { padding-left: 1.3em; } li { margin: 8px 0; } li::marker { color: #b7861a; font-weight: 650; }
+main p, main ul, main ol { margin: 14px 0; } main ul, main ol { padding-left: 1.3em; } main ul { list-style: disc; } main ol { list-style: decimal; } main li { margin: 8px 0; } li::marker { color: #b7861a; font-weight: 650; }
 code { font: 550 0.94em/1.5 ui-monospace, "SF Mono", Menlo, monospace; background: #f1e6c1; padding: 0.12em 0.36em; border-radius: 5px; overflow-wrap: anywhere; }
 .code { position: relative; margin: 20px 0; } pre { margin: 0; padding: 20px 86px 20px 22px; overflow-x: auto; background: var(--ink); color: #f5efd6; border-radius: 14px; } pre code { background: none; padding: 0; font-size: 15px; line-height: 1.65; font-weight: 450; overflow-wrap: normal; }
 pre:focus-visible { outline-color: var(--yolk); }
 .copy { position: absolute; top: 8px; right: 8px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 20px; background: #285634; color: var(--cream); font: 600 14.5px/1 Onest, sans-serif; cursor: pointer; transition: scale 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease; } .copy:active { scale: 0.96; }
 main img { width: 100%; height: auto; margin: 10px 0; border-radius: 20px; box-shadow: 0 0 0 1px #163e201f, 0 18px 34px -18px #0a261466; }
 footer { background: var(--ink); color: #dfe8d3; padding: 34px var(--edge) 44px; display: flex; flex-wrap: wrap; gap: 6px 28px; } footer a { padding-block: 10px; }
-@media (hover: hover) { .copy:hover { background: #356e44; } .contents a:hover { color: var(--ink); } }
-@media (max-width: 860px) { .page { grid-template-columns: minmax(0, 1fr); gap: 8px; padding-top: 34px; } .contents { position: static; max-height: none; padding-bottom: 26px; border-bottom: 1px solid #163e2026; } .contents ul { columns: 2; } .contents a { padding-block: 10px; break-inside: avoid; } header { min-height: 500px; background: linear-gradient(#0c372700 45%, #0c3727d0 80%), #2f7a35 url("/docs-meadow.webp") 70% 0 / auto 330px; } }
+@media (hover: hover) { .copy:hover { background: #356e44; } }
+@media (max-width: 860px) { .page { grid-template-columns: minmax(0, 1fr); gap: 8px; padding-top: 34px; } #side { min-width: 0; } .contents { position: static; max-height: none; margin: 0 0 18px; background: var(--cream-2); border-radius: 24px; } .contents-button { display: flex; width: 100%; min-height: 52px; align-items: center; justify-content: space-between; padding: 0 20px; font-weight: 600; border-radius: 24px; } .contents-button svg { transition: rotate 220ms var(--out); } .contents[data-open="true"] .contents-button svg { rotate: 180deg; } .contents-list { display: grid; grid-template-rows: 0fr; visibility: hidden; } .contents-list > * { min-height: 0; overflow: hidden; padding-inline: 4px; } .contents[data-open="true"] .contents-list { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 260ms var(--out); } .contents[data-open="true"] .contents-list > * { padding-bottom: 14px; } .contents-item { min-height: 44px; } header { min-height: 500px; background: linear-gradient(#0c372700 45%, #0c3727d0 80%), #2f7a35 url("/docs-meadow.webp") 70% 0 / auto 330px no-repeat; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }

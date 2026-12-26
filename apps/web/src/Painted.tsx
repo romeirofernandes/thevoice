@@ -1,25 +1,12 @@
 import { useCallback, useEffect, useRef } from "react";
-import { brush, mountField, type FieldOptions } from "./field.js";
-import { mountMeadow, stage } from "./meadow.js";
+import { mountField, type FieldOptions } from "./field.js";
+import { mountHero } from "./hero.js";
+import tall from "./paint/tall.webp";
+import wide from "./paint/wide.webp";
+import { sideCat, sideStage } from "./side-cat.js";
 
 /** The ragged edge of a painting. Goes over its top or bottom. */
-export function Edge({ side, seed }: { side: "top" | "bottom"; seed: number }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const canvas = ref.current!;
-    const draw = () => {
-      const width = canvas.offsetWidth, height = canvas.offsetHeight, scale = Math.min(2, devicePixelRatio || 1);
-      if (!width || !height) return;
-      canvas.width = Math.round(width * scale); canvas.height = Math.round(height * scale);
-      const c = canvas.getContext("2d")!;
-      c.scale(scale, scale); brush(c, width, height, seed);
-    };
-    const observer = new ResizeObserver(draw);
-    observer.observe(canvas);
-    return () => observer.disconnect();
-  }, [seed]);
-  return <canvas ref={ref} className="edge" data-side={side} aria-hidden="true" />;
-}
+export const Edge = ({ side, flip = false }: { side: "top" | "bottom"; flip?: boolean }) => <div className="edge" data-side={side} data-flip={flip} aria-hidden="true" />;
 
 /** More of the hero's meadow, filling its parent. */
 export function Field(options: FieldOptions & { handle?: { current: { redraw(): void } | undefined } }) {
@@ -33,17 +20,55 @@ export function Field(options: FieldOptions & { handle?: { current: { redraw(): 
   return <canvas ref={ref} className="field" aria-hidden="true" />;
 }
 
-export interface CatState { level: { current: number }; busy: boolean; awake: boolean }
-function useCat(alone: boolean, { level, busy, awake }: CatState) {
-  const canvas = useRef<HTMLCanvasElement>(null), scene = useRef<ReturnType<typeof mountMeadow>>(undefined);
-  useEffect(() => { const made = scene.current = mountMeadow(canvas.current!, { alone }); made.listen(level); return () => made.destroy(); }, [level, alone]);
+export interface CatState { level: { current: number }; hearing: boolean; busy: boolean; awake: boolean }
+/** The hero: the meadow with the cat in it. A picture first, then the same thing alive on top. */
+export function Meadow({ level, hearing, busy, awake }: CatState) {
+  const place = useRef<HTMLDivElement>(null), scene = useRef<ReturnType<typeof mountHero>>(undefined);
+  useEffect(() => { const made = scene.current = mountHero(place.current!); return () => made.destroy(); }, []);
+  useEffect(() => scene.current?.listen(hearing ? level : undefined), [hearing, level]);
   useEffect(() => scene.current?.set({ peek: busy ? 0.8 : 0, awake: awake ? 1 : 0 }), [busy, awake]);
-  return canvas;
+  return <div ref={place} className="meadow" aria-hidden="true">
+    <picture><source media="(max-aspect-ratio: 4/5)" srcSet={tall} /><img src={wide} alt="" fetchPriority="high" decoding="sync" /></picture>
+  </div>;
 }
-/** The hero: the meadow with the cat in it. */
-export const Meadow = (state: CatState) => <canvas ref={useCat(false, state)} aria-hidden="true" />;
-/** The same cat, lying on something else. */
-export const Cat = (state: CatState) => <canvas ref={useCat(true, state)} className="cat-on-top" style={{ aspectRatio: `${stage.w} / ${stage.h}` }} aria-hidden="true" />;
+
+/** The same cat, asleep on its side along the top of something. */
+export function SideCat(state: CatState) {
+  const ref = useRef<HTMLCanvasElement>(null), latest = useRef(state), nudge = useRef<() => void>(undefined);
+  latest.current = state;
+  useEffect(() => {
+    const canvas = ref.current!, c = canvas.getContext("2d")!, reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const mood = { peek: 0, awake: 0, ear: 0, clock: 0, look: 0 };
+    let frame = 0, last = 0, seconds = 0, seen = false, width = 0;
+    const draw = () => {
+      const scale = canvas.width / sideStage.w;
+      c.setTransform(scale, 0, 0, scale, 0, 0); c.clearRect(0, 0, sideStage.w, sideStage.h);
+      c.translate(sideStage.x, sideStage.y); sideCat(c, seconds, mood);
+    };
+    const tick = (now: number) => {
+      frame = 0;
+      if (!seen || document.hidden || reduced.matches) return;
+      frame = requestAnimationFrame(tick);
+      if (now - last < 31) return;
+      const dt = Math.min(0.1, (now - last) / 1000), { busy, awake, hearing, level } = latest.current, ease = (from: number, to: number, speed: number) => from + (to - from) * (1 - Math.exp(-dt * speed));
+      last = now; seconds = (seconds + dt) % 48; mood.clock += dt;
+      mood.ear = ease(mood.ear, hearing ? level.current : 0, 14); mood.peek = ease(mood.peek, busy ? 0.8 : 0, 7); mood.awake = ease(mood.awake, awake ? 1 : 0, 6);
+      draw();
+    };
+    const go = () => {
+      if (reduced.matches) { mood.peek = latest.current.busy ? 0.8 : 0; mood.awake = latest.current.awake ? 1 : 0; if (width) draw(); }
+      else if (seen && !frame) { last = performance.now(); frame = requestAnimationFrame(tick); }
+    };
+    nudge.current = go;
+    const size = new ResizeObserver(() => { if (canvas.offsetWidth === width) return; width = canvas.offsetWidth; canvas.width = Math.round(width * Math.min(2, devicePixelRatio || 1)); canvas.height = Math.round(canvas.width * sideStage.h / sideStage.w); draw(); });
+    const view = new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; go(); });
+    size.observe(canvas); view.observe(canvas);
+    document.addEventListener("visibilitychange", go); reduced.addEventListener("change", go);
+    return () => { cancelAnimationFrame(frame); size.disconnect(); view.disconnect(); document.removeEventListener("visibilitychange", go); reduced.removeEventListener("change", go); };
+  }, []);
+  useEffect(() => nudge.current?.(), [state.busy, state.awake]);
+  return <canvas ref={ref} className="side-cat" style={{ aspectRatio: `${sideStage.w} / ${sideStage.h}` }} aria-hidden="true" />;
+}
 
 /** The tall grass at the very end. It's heavy, so it's fetched when someone gets near it. */
 export function Grass() {

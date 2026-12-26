@@ -2,12 +2,12 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Alert02Icon, ArrowUp02Icon, Cancel01Icon, Mic01Icon, StopIcon, Tick02Icon } from "@hugeicons/core-free-icons";
-import { useVoiceAgent, type VoiceConfig, type VoiceControls } from "./hook.js";
+import { useTalkKey, useVoiceAgent, type VoiceConfig, type VoiceControls } from "./hook.js";
 import { matchHost } from "./theme.js";
 
 export interface VoiceProps extends VoiceConfig {
   position?: "bottom-right" | "bottom-left";
-  /** The key held with Alt to talk. false turns the shortcut off. */
+  /** The letter that goes with Alt. Tap it to start and stop, or hold it to talk. false turns it off. */
   shortcut?: string | false;
   label?: string;
 }
@@ -40,25 +40,13 @@ function Panel({ voice, position, shortcut, label }: { voice: VoiceControls; pos
   const [text, setText] = useState("");
   const field = useRef<HTMLInputElement>(null), launcher = useRef<HTMLButtonElement>(null);
   const busy = state.status === "thinking" || state.status === "acting";
-  const runtime = useRef(voice);
-  runtime.current = voice;
+  useTalkKey(voice, shortcut);
   useEffect(() => { if (state.status !== "idle" || listening !== "off") setOpen(true); }, [state.status, listening]);
-  useEffect(() => {
-    if (!shortcut) return;
-    const press = (event: KeyboardEvent) => {
-      // On a Mac, Alt changes the letter, so match the physical key too.
-      if (!event.altKey || event.ctrlKey || event.metaKey || event.key.toLowerCase() !== shortcut && event.code !== `Key${shortcut.toUpperCase()}`) return;
-      event.preventDefault();
-      if (!event.repeat) runtime.current.talk();
-    };
-    window.addEventListener("keydown", press, true);
-    return () => window.removeEventListener("keydown", press, true);
-  }, [shortcut]);
   const show = () => { setOpen(true); requestAnimationFrame(() => field.current?.focus({ preventScroll: true })); };
   const hide = () => { voice.cancel(); setOpen(false); requestAnimationFrame(() => launcher.current?.focus({ preventScroll: true })); };
   const submit = (event: FormEvent) => { event.preventDefault(); if (!text.trim()) return; voice.send(text); setText(""); };
   const steps = state.steps.filter(step => step.action.operation !== "look_up");
-  const message = problem || (listening === "starting" ? "Allow the microphone…" : listening === "on" ? "Listening. Pause when you're done." : listening === "writing" ? "Writing down what you said…" : state.message);
+  const message = problem || (listening === "starting" ? "Allow the microphone…" : listening === "on" ? voice.holding ? "Listening. Let go when you're done." : "Listening. Pause when you're done." : listening === "writing" ? "Writing down what you said…" : state.message);
   return <div className={`utv utv-${position}`}>
     <section className="utv-panel" data-open={open} inert={!open} aria-label="Assistant" onKeyDown={event => { if (event.key === "Escape") hide(); }}>
       <header>
@@ -70,7 +58,7 @@ function Panel({ voice, position, shortcut, label }: { voice: VoiceControls; pos
           <HugeiconsIcon icon={step.status === "worked" ? Tick02Icon : Alert02Icon} size={15} /><span>{step.label}{step.status === "worked" ? "" : step.status === "unsure" ? ". Not sure it worked" : step.status === "declined" ? ". Skipped" : ". Didn't work"}</span>
         </li>)}
       </ol>}
-      <p className="utv-message" role="status" data-busy={busy || listening === "writing"} data-error={!!problem || state.status === "error"}>{message || (shortcut ? `Type below, or press Alt+${shortcut.toUpperCase()} and speak.` : "Type below, or press the microphone and speak.")}</p>
+      <p className="utv-message" role="status" data-busy={busy || listening === "writing"} data-error={!!problem || state.status === "error"}>{message || (shortcut ? `Type below, or hold Alt+${shortcut.toUpperCase()} and speak.` : "Type below, or press the microphone and speak.")}</p>
       {state.sources.length > 0 && listening === "off" && <p className="utv-sources">From: {state.sources.map(source => source.label).join(", ")}</p>}
       {state.status === "approval" && <div className="utv-approve"><button type="button" onClick={voice.approve}>Yes, go ahead</button><button type="button" onClick={voice.decline}>No</button></div>}
       <form onSubmit={submit}>
