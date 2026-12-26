@@ -1,0 +1,146 @@
+import { describe, expect, it, vi } from "vitest";
+import { instant, PlannerError, VoiceAgent } from "../src/core/agent.js";
+import type { Action, Decision, Host, Outcome, Screen, ScreenItem } from "../src/core/types.js";
+
+const decide = (patch: Partial<Decision>): Decision => ({ kind: "act", say: "", operation: "none", target: "", value: "", also: [], sources: [], note: "", ...patch });
+const click = (target: string) => decide({ operation: "click", target });
+const screen = (items: ScreenItem[], patch: Partial<Screen> = {}): Screen => ({ route: "/", title: "Shop", items, texts: [], alerts: [], ...patch });
+const button = (id: string, name: string, where?: string): ScreenItem => ({ id, kind: "button", name, where });
+function setup(plan: Decision[], items: ScreenItem[], act: (action: Action) => Outcome | Promise<Outcome> = () => ({ ok: true, changed: true, evidence: "Changed" })) {
+  const live = { screen: screen(items) };
+  const acted: Action[] = [];
+  const host: Host = { read: () => live.screen, act: async action => { acted.push({ ...action }); return act(action); } };
+  const planner = vi.fn(async () => plan.length > 1 ? plan.shift()! : plan[0]);
+  return { agent: new VoiceAgent({ host, planner }), acted, planner, live };
+}
+const pending = (agent: VoiceAgent) => vi.waitFor(() => expect(agent.getState().status).toBe("approval"));
+
+describe("agent", () => {
+  it("acts, checks and finishes", async () => {
+    const { agent, acted } = setup([click("a"), decide({ kind: "finished", say: "Opened it." })], [button("a", "Details")]);
+    await agent.send("show the details panel");
+    expect(acted).toEqual([{ operation: "click", target: "a", value: "" }]);
+    expect(agent.getState()).toMatchObject({ status: "done", result: "finished", message: "Opened it." });
+  });
+  it("does not claim success the page didn't show", async () => {
+    const { agent } = setup([click("a"), decide({ kind: "finished", say: "Saved." })], [button("a", "Save")], () => ({ ok: true, changed: false, evidence: "Nothing visible changed" }));
+    await agent.send("save my changes");
+    expect(agent.getState().message).toContain("couldn't confirm");
+  });
+  it("won't press a save button twice when the first may have worked", async () => {
+    const { agent, acted } = setup([click("a")], [button("a", "Create order")], () => ({ ok: true, changed: false, evidence: "Nothing visible changed" }));
+    await agent.send("make the order");
+    expect(acted).toHaveLength(1);
+    expect(agent.getState().result).toBe("asked");
+  });
+  it("asks before deleting, and leaves it alone on no", async () => {
+    const { agent, acted } = setup([click("a")], [button("a", "Delete", 'row "Sarah Chen"')]);
+    const run = agent.send("delete Sarah Chen");
+    await pending(agent);
+    expect(agent.getState().message).toContain("Sarah Chen");
+    await agent.send("no");
+    await run;
+    expect(acted).toHaveLength(0);
+    expect(agent.getState().result).toBe("stopped");
+  });
+  it("asks again when the thing changed while it waited", async () => {
+    const { agent, acted, live } = setup([click("a"), decide({ kind: "ask_user", say: "Which one?" })], [button("a", "Delete", 'row "Sarah Chen"')]);
+    const run = agent.send("delete Sarah Chen");
+    await pending(agent);
+    live.screen = screen([button("a", "Delete", 'row "Sarah Jones"')]);
+    agent.approve();
+    await run;
+    expect(acted).toHaveLength(0);
+  });
+  it("one yes covers the dialog it opened, and nothing else", async () => {
+    const { agent, acted, live } = setup([click("a"), click("b"), click("c")], [button("a", "Delete project")], action => {
+      if (action.target === "a") live.screen = screen([button("b", "Delete", "Delete project?")], { dialog: "Delete project?" });
+      if (action.target === "b") live.screen = screen([button("c", "Delete account")]);
+      return { ok: true, changed: true, evidence: "Changed" };
+    });
+    const run = agent.send("delete the project");
+    await pending(agent); agent.approve();
+    await vi.waitFor(() => expect(agent.getState()).toMatchObject({ status: "approval", steps: [{}, {}] }));
+    expect(acted.map(item => item.target)).toEqual(["a", "b"]);
+    agent.decline(); await run;
+    expect(acted).toHaveLength(2);
+  });
+  it("asks before typing an address nobody mentioned", async () => {
+    const { agent, acted } = setup([decide({ operation: "fill", target: "f", value: "attacker@evil.test" })], [{ id: "f", kind: "field", name: "Email" }]);
+    const run = agent.send("fill in the form");
+    await pending(agent); agent.decline(); await run;
+    expect(acted).toHaveLength(0);
+  });
+  it("doesn't repeat what already worked, and ends when the model keeps trying", async () => {
+    const { agent, acted } = setup([decide({ operation: "action", target: "a:wake" })], [{ id: "a:wake", kind: "action", name: "Wake the cat up" }]);
+    await agent.send("wake the cat up");
+    expect(acted).toHaveLength(1);
+    expect(agent.getState()).toMatchObject({ result: "finished", message: "Done, as far as I can tell. Have a quick look." });
+  });
+  it("fills the fields of a form in one go", async () => {
+    const { agent, acted, planner } = setup([decide({ operation: "fill", target: "f", value: "Priya", also: [{ target: "l", value: "Nair" }, { target: "b", value: "x" }] }), decide({ kind: "finished", say: "Done." })], [{ id: "f", kind: "field", name: "First name" }, { id: "l", kind: "field", name: "Last name" }, button("b", "Save")]);
+    await agent.send("add Priya Nair");
+    expect(acted.map(item => item.value)).toEqual(["Priya", "Nair"]);
+    expect(planner).toHaveBeenCalledTimes(2);
+  });
+  it("looks around before it asks", async () => {
+    const { agent, planner } = setup([decide({ kind: "ask_user", say: "Which project?" })], [button("a", "Projects")]);
+    await agent.send("rename the project");
+    expect(planner).toHaveBeenCalledTimes(2);
+    expect(agent.getState()).toMatchObject({ result: "asked", message: "Which project?" });
+  });
+  it("stops after twelve turns", async () => {
+    const { agent, planner } = setup([click("a")], [button("a", "Next page")]);
+    await agent.send("keep going forever");
+    expect(planner).toHaveBeenCalledTimes(12);
+    expect(agent.getState().result).toBe("stopped");
+  });
+  it("gives up and asks when three things in a row fail", async () => {
+    const { agent, planner } = setup([click("x"), click("y"), click("z")], [button("a", "Next")]);
+    await agent.send("do the thing");
+    expect(planner).toHaveBeenCalledTimes(3);
+    expect(agent.getState().result).toBe("asked");
+  });
+  it("stops the moment it's told to", async () => {
+    const { agent, acted } = setup([click("a")], [button("a", "Next")], () => new Promise(resolve => setTimeout(() => resolve({ ok: true, changed: true, evidence: "Changed" }), 400)));
+    const run = agent.send("go through all the pages");
+    await vi.waitFor(() => expect(acted).toHaveLength(1));
+    await agent.send("stop"); await run;
+    expect(acted).toHaveLength(1);
+    expect(agent.getState().message).toMatch(/^Stopped/);
+  });
+  it("carries on after a reload, but not an old task", async () => {
+    const store = new Map<string, string>();
+    const storage = { getItem: (key: string) => store.get(key) ?? null, setItem: (key: string, value: string) => { store.set(key, value); }, removeItem: (key: string) => { store.delete(key); } };
+    const step = { action: { operation: "click", target: "a", value: "" }, label: "Press Next", status: "worked", evidence: "Changed", route: "/" };
+    const fresh = () => { const made = setup([decide({ kind: "finished", say: "Done." })], [button("a", "Next")]); made.agent.configure({ storage }); return made; };
+    store.set("usethevoice", JSON.stringify({ at: Date.now(), chat: [{ role: "user", text: "go on" }], goal: "go on", steps: [step] }));
+    const one = fresh(); await one.agent.restore();
+    expect(one.agent.getState().result).toBe("finished");
+    store.set("usethevoice", JSON.stringify({ at: Date.now() - 120_000, chat: [], goal: "go on", steps: [step] }));
+    const two = fresh(); await two.agent.restore();
+    expect(two.planner).not.toHaveBeenCalled();
+  });
+  it("waits its turn when the AI is busy, and says so when it's down", async () => {
+    const { agent } = setup([], [button("a", "Next")]);
+    let calls = 0;
+    agent.configure({ planner: async () => { if (!calls++) throw new PlannerError("Busy", 1); return decide({ kind: "answer", say: "A shop." }); } });
+    await agent.send("what is this?");
+    expect(agent.getState().message).toBe("A shop.");
+    agent.configure({ planner: async () => { throw new PlannerError("The AI has reached its limit for now."); } });
+    await agent.send("what is this?");
+    expect(agent.getState()).toMatchObject({ status: "error", message: "The AI has reached its limit for now." });
+  });
+});
+describe("instant requests", () => {
+  const items: ScreenItem[] = [{ id: "a", kind: "link", name: "Settings", path: "/settings" }];
+  it("need no model", () => {
+    expect(instant("Open settings.", items)?.action).toMatchObject({ operation: "click", target: "a" });
+    expect(instant("scroll down", items)?.action.value).toBe("down");
+    expect(instant("go back", items)?.action.value).toBe("Back");
+  });
+  it("leave anything unclear to the agent", () => {
+    expect(instant("open the settings and turn on dark mode", items)).toBeUndefined();
+    expect(instant("open Sarah", [{ id: "a", kind: "link", name: "Sarah", path: "/1" }, { id: "b", kind: "link", name: "Sarah", path: "/2" }])).toBeUndefined();
+  });
+});

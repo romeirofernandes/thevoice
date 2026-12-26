@@ -10,7 +10,7 @@ import { learn } from "./learn.js";
 
 const own = JSON.parse(readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "../package.json"), "utf8")) as { version: string };
 /** Where the package is installed from. Change to `usethevoice@${own.version}` once it is on npm. */
-const packageSpec = "https://usethevoice.pages.dev/usethevoice.tgz";
+const packageSpec = `https://usethevoice.pages.dev/usethevoice-${own.version}.tgz`;
 const colour = process.stdout.isTTY && !process.env.NO_COLOR;
 const bold = (text: string) => colour ? `\x1b[1m${text}\x1b[22m` : text;
 const dim = (text: string) => colour ? `\x1b[2m${text}\x1b[22m` : text;
@@ -68,7 +68,7 @@ async function init(root: string, args: string[]) {
   }
   await apply(root, steps.changes);
   const map = await writeMap(root);
-  console.log(`\nMapped ${map.screens.length} ${map.screens.length === 1 ? "screen" : "screens"}.`);
+  console.log(map.screens.length ? `\nMapped ${map.screens.length} ${map.screens.length === 1 ? "screen" : "screens"}.` : "\nNo routes found, so it will work from the page itself.");
   let missing = steps.needsKey;
   if (missing && process.stdin.isTTY && !args.includes("--yes")) {
     console.log(`\nIt needs a Groq key. They're free at ${bold("https://console.groq.com/keys")}`);
@@ -78,7 +78,7 @@ async function init(root: string, args: string[]) {
   const run = `${tool}${tool === "npm" ? " run" : ""} dev`;
   console.log(`\n${bold("Done.")} ${missing ? `Add GROQ_API_KEY to .env.local, then run ${bold(run)}.` : `Run ${bold(run)}, then press Alt+V and speak.`}`);
   console.log(`Write what your site is in ${bold("voice.notes.md")} so it can answer questions about it.`);
-  console.log(dim(`When you deploy, set GROQ_API_KEY and VOICE_SESSION_SECRET on your host${steps.host || steps.kind === "next" ? "" : ", and see the README for the one API route it needs"}.`));
+  console.log(dim(`When you deploy, set GROQ_API_KEY and VOICE_SESSION_SECRET on your host${steps.host || steps.kind === "next" ? "" : ", and add the one API route it needs: https://usethevoice.pages.dev/llms-full.txt"}.`));
 }
 async function main() {
   const [command = "help", ...args] = process.argv.slice(2);

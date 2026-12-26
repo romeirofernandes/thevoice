@@ -1,7 +1,7 @@
 import type { Action, AgentState, Decision, Flow, Host, MapScreen, Outcome, Planner, Screen, ScreenItem, SiteMap, Step, Turn } from "./types.js";
 import { looksLikeQuestion, pickContext, type Context } from "./context.js";
-import { clip, tidy } from "./text.js";
-import { commits, concern } from "./safety.js";
+import { clip, noMatch, queryTerms, tidy, words } from "./text.js";
+import { commits, concern, risk } from "./safety.js";
 
 export interface AgentOptions {
   host: Host;
@@ -19,7 +19,9 @@ export interface AgentOptions {
 export class PlannerError extends Error {
   constructor(message: string, public retryAfter?: number) { super(message); }
 }
+const already = "This already worked earlier. If nothing else is missing, say finished.";
 const key = "usethevoice";
+const wantsScreen = /^\s*(please )?(show( me)?( only| just)?|filter|sort|open|go to|take me to|bring up) (?!how|what|why|when|where|who)/i;
 const memoryMs = 30 * 60_000;
 const resumeMs = 60_000;
 const yes = /^(yes|yep|yeah|ok|okay|sure|do it|go ahead|confirm|approve|please do)\b/i;
@@ -44,6 +46,13 @@ export function instant(goal: string, items: ScreenItem[], map?: SiteMap): { act
   if (links.length && paths.size === 1) return { action: { operation: "click", target: links[0].id, value: "" }, say: `You're on ${links[0].name}.` };
   const screens = (map?.screens ?? []).filter(screen => !screen.path.includes(":") && same(screen.name));
   return screens.length === 1 && !links.length ? { action: { operation: "open", target: screens[0].path, value: "" }, say: `You're on ${screens[0].name}.` } : undefined;
+}
+
+/** Whether a search would show anything new. Data on other screens can't be seen from here. */
+function lookedUp(query: string, screen: Screen, map?: SiteMap) {
+  const wanted = [...queryTerms(query)].filter(([, weight]) => weight >= 1).map(([word]) => word);
+  const found = new Set(words([...screen.items.map(item => `${item.name} ${item.where ?? ""}`), ...screen.texts.map(text => text.text), ...(map?.screens ?? []).map(item => `${item.name} ${(item.controls ?? []).map(control => control.name).join(" ")}`), ...(map?.knowledge ?? []).map(note => note.text)].join(" ")));
+  return wanted.filter(word => found.has(word)).length * 2 > wanted.length;
 }
 
 export class VoiceAgent {
@@ -143,6 +152,7 @@ export class VoiceAgent {
     const steps = [...earlier];
     const lookUps: string[] = [];
     const notes: string[] = [];
+    let nudged = false;
     this.granted = undefined;
     this.update({ status: "thinking", message: "Thinking…", goal, steps, sources: [], result: undefined, trace: undefined, pending: undefined });
     const record = (step: Step) => { steps.push(step); this.update({ steps: [...steps] }); };
@@ -168,9 +178,15 @@ export class VoiceAgent {
         const note = clip(tidy(decision.note), 200);
         if (note && !notes.includes(note)) { notes.push(note); if (notes.length > 6) notes.shift(); }
 
-        // The easy way out is to ask. Make it look around once before it bothers the person.
-        if (decision.kind === "ask_user" && !steps.length && !looksLikeQuestion(goal)) {
-          record({ action: { operation: "look_up", target: "", value: "" }, label: `Wanted to ask "${clip(decision.say, 120)}"`, route: screen.route, status: "failed", evidence: "Not asked yet. Try to find out on the site first. Ask again only if nothing here can tell you." });
+        // Asking is the easy way out. Make it look again once before it bothers the person.
+        if (decision.kind === "ask_user" && !nudged && !looksLikeQuestion(goal)) {
+          nudged = true;
+          record({ action: { operation: "look_up", target: "", value: "" }, label: `Wanted to ask "${clip(decision.say, 120)}"`, route: screen.route, status: "failed", evidence: "Not asked yet. Try the likeliest reading, or find out on the site. Ask again only if nothing here can tell you, or if two things match equally well." });
+          continue;
+        }
+        // "Show me only the open ones" wants the page to change, not a list read out.
+        if (decision.kind === "answer" && !steps.length && wantsScreen.test(goal)) {
+          record({ action: { operation: "look_up", target: "", value: "" }, label: "Wanted to answer in words", route: screen.route, status: "failed", evidence: "They want this on the screen, not read out. Open it, search for it or press the filter. If the page has no way to, answer." });
           continue;
         }
         if (decision.kind !== "act") {
@@ -196,11 +212,14 @@ export class VoiceAgent {
           const query = tidy(first.value || first.target).slice(0, 120);
           const repeated = !query || lookUps.includes(query) || lookUps.length >= 3;
           if (!repeated) lookUps.push(query);
-          record({ action: first, label: `Looked for "${query}"`, route: screen.route, status: repeated ? "failed" : "worked", evidence: repeated ? "Already searched. Use what is listed or ask the person." : "Closest matches are now listed." });
+          record({ action: first, label: `Looked for "${query}"`, route: screen.route, status: repeated ? "failed" : "worked", evidence: repeated ? "Already searched. Open the screen it belongs to and use the search box there." : lookedUp(query, screen, map) ? "Closest matches are now listed." : "Not on this screen. look_up only sees this screen and the list of screens. Open the screen that would list it, then type the name in its search box." });
         } else for (const action of [first, ...also]) {
           if (!await this.perform({ action, goal, screen, context, steps, record, signal })) return;
           if (steps.at(-1)?.status !== "worked") break;
         }
+        const looping = steps.filter(step => step.evidence === already).length >= 2;
+        if (looping && steps.some(step => step.evidence.endsWith(noMatch))) return this.finish("asked", "I searched for that and couldn't find it. Is the name right?");
+        if (looping) return this.finish("finished", "Done, as far as I can tell. Have a quick look.");
         if (this.stuck(steps)) return this.giveUp(steps);
       }
       this.finish("stopped", `That took more than ${limit} steps, so I stopped. Try asking for a smaller part of it.`);
@@ -222,6 +241,8 @@ export class VoiceAgent {
     const label = this.describe(action, target?.name ?? action.target) + place;
     const refuse = (evidence: string) => record({ action, label, status: "failed", evidence, route: screen.route });
     if (!known) { refuse("That control isn't on this screen. Pick an id from the list."); }
+    // Saying "wake up" twice does nothing, and pressing a switch twice undoes it.
+    else if (this.repeats(action, item, label, screen, steps)) { record({ action: { operation: "look_up", target: "", value: "" }, label, status: "failed", evidence: already, route: screen.route }); }
     else if (item?.disabled) { refuse("It is disabled. Something else may need filling in first."); }
     else if (steps.some(step => step.status === "unsure" && item && commits(item.name) && step.label === label)) { refuse("Already pressed, and it may have gone through. Not pressing it twice."); }
     else if (steps.slice(-3).filter(step => step.label === label && step.route === screen.route && step.status !== "worked").length >= 2) { refuse("Tried twice without effect. Try another way."); }
@@ -250,6 +271,12 @@ export class VoiceAgent {
       record({ action, label, route: screen.route, status: !outcome.ok ? "failed" : outcome.changed ? "worked" : "unsure", evidence: clip(outcome.evidence, 220) });
     }
     return true;
+  }
+  private repeats(action: Action, item: ScreenItem | undefined, label: string, screen: Screen, steps: Step[]) {
+    if (!["fill", "choose", "action"].includes(action.operation) && item?.kind !== "toggle" && !(item && ["send", "pay"].includes(risk(item) ?? ""))) return false;
+    const before = steps.map(step => step.status === "worked" && step.label === label && step.action.value === action.value).lastIndexOf(true);
+    // After going somewhere else and back, typing the same search again is fair.
+    return before >= 0 && steps.slice(before).every(step => step.route === screen.route);
   }
   private stuck(steps: Step[]) { return steps.length >= 3 && steps.slice(-3).every(step => step.status === "failed" || step.status === "unsure"); }
   private giveUp(steps: Step[]) {

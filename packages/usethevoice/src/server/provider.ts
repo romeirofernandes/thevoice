@@ -10,6 +10,7 @@ export class BusyError extends Error { constructor(public retryAfter: number) { 
 export interface GroqOptions {
   /** With several keys, the next is used while one that hit its limit rests. */
   apiKeys: string[];
+  /** Several, separated by commas, are used in order when the one before is out of quota. */
   model?: string;
   speechModel?: string;
   /** Any OpenAI-compatible address, including one on your own machine. */
@@ -17,53 +18,78 @@ export interface GroqOptions {
   onUsage?: (usage: Usage) => void;
 }
 export function groq(options: GroqOptions): Provider {
-  const keys = options.apiKeys.map(key => ({ key, rest: 0 }));
-  const model = options.model ?? "openai/gpt-oss-120b";
+  const models = (options.model ?? "openai/gpt-oss-120b").split(",").map(item => item.trim()).filter(Boolean);
+  // Limits are counted per key and per model.
+  const slots = new Map<string, { key: string; rest: number }[]>();
   const base = (options.baseUrl ?? "https://api.groq.com/openai/v1").replace(/\/$/, "");
-  const call = async (path: string, init: (key: string) => RequestInit, signal: AbortSignal) => {
+  // Tokens one step usually takes. Learned as it goes.
+  let usual = 0;
+  const call = async (path: string, model: string, init: (key: string) => RequestInit, signal: AbortSignal) => {
+    const keys = slots.get(model) ?? options.apiKeys.map(key => ({ key, rest: 0 }));
+    slots.set(model, keys);
     for (let tries = 0; tries < keys.length; tries++) {
       const now = Date.now();
       // Stay on one key while it works: the provider remembers the start of the prompt per key.
       const slot = keys.find(item => item.rest <= now);
       if (!slot) break;
-      const response = await fetch(base + path, { ...init(slot.key), signal });
+      // Asking again is harmless: nothing happens on the page until an answer arrives.
+      const send = async (tries = 0): Promise<Response> => {
+        try { return await fetch(base + path, { ...init(slot.key), signal }); }
+        catch (error) { if (signal.aborted || tries >= 2) throw error; await new Promise(resolve => setTimeout(resolve, 300 + tries * 900)); return send(tries + 1); }
+      };
+      const response = await send();
       if (response.status === 429) {
         const seconds = Number(response.headers.get("retry-after")) || 20;
         slot.rest = Date.now() + seconds * 1000;
         continue;
       }
+      // Refused calls count against the day's limit too, so rest a key before it runs dry, not after.
+      const [left, limit] = ["remaining", "limit"].map(name => Number(response.headers.get(`x-ratelimit-${name}-tokens`) ?? NaN));
+      if (left < usual && limit > usual) slot.rest = Date.now() + (usual - left) / limit * 60_000;
       if (response.status === 401 || response.status === 403) { slot.rest = Date.now() + 3_600_000; continue; }
       return response;
     }
     throw new BusyError(Math.max(1000, Math.min(...keys.map(item => item.rest)) - Date.now()));
   };
-  const oss = /gpt-oss/.test(model);
+  const ask = async (model: string, body: StepBody, signal: AbortSignal) => {
+    const oss = /gpt-oss/.test(model);
+    for (let attempt = 0; ; attempt++) {
+      const started = Date.now();
+      const response = await call("/chat/completions", model, key => ({
+        method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model, temperature: 0.2, max_completion_tokens: 1200,
+          ...(oss ? { reasoning_effort: "low", include_reasoning: false } : /qwen/.test(model) ? { reasoning_effort: "none" } : {}),
+          response_format: { type: "json_schema", json_schema: { name: "decision", strict: oss, schema: decisionJsonSchema } },
+          messages: [{ role: "system", content: systemPrompt }, { role: "user", content: userPrompt(body) }],
+        }),
+      }), signal);
+      const data = await response.json().catch(() => undefined) as { choices?: { message?: { content?: string } }[]; usage?: { prompt_tokens: number; completion_tokens: number; prompt_tokens_details?: { cached_tokens?: number } } } | undefined;
+      if (data?.usage) usual = Math.round(data.usage.prompt_tokens * 1.15 + 1200);
+      if (data?.usage) options.onUsage?.({ model, input: data.usage.prompt_tokens, cached: data.usage.prompt_tokens_details?.cached_tokens ?? 0, output: data.usage.completion_tokens, ms: Date.now() - started });
+      try {
+        if (!response.ok) throw new Error(`Provider answered ${response.status}`);
+        return decisionSchema.parse(JSON.parse(data?.choices?.[0]?.message?.content ?? ""));
+      } catch (error) { if (attempt >= 1) throw error; }
+    }
+  };
   return {
     async decide(body, signal) {
-      for (let attempt = 0; ; attempt++) {
-        const started = Date.now();
-        const response = await call("/chat/completions", key => ({
-          method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-          body: JSON.stringify({
-            model, temperature: 0.2, max_completion_tokens: 1200,
-            ...(oss ? { reasoning_effort: "low", include_reasoning: false } : /qwen/.test(model) ? { reasoning_effort: "none" } : {}),
-            response_format: { type: "json_schema", json_schema: { name: "decision", strict: oss, schema: decisionJsonSchema } },
-            messages: [{ role: "system", content: systemPrompt }, { role: "user", content: userPrompt(body) }],
-          }),
-        }), signal);
-        const data = await response.json().catch(() => undefined) as { choices?: { message?: { content?: string } }[]; usage?: { prompt_tokens: number; completion_tokens: number; prompt_tokens_details?: { cached_tokens?: number } } } | undefined;
-        if (data?.usage) options.onUsage?.({ model, input: data.usage.prompt_tokens, cached: data.usage.prompt_tokens_details?.cached_tokens ?? 0, output: data.usage.completion_tokens, ms: Date.now() - started });
-        try {
-          if (!response.ok) throw new Error(`Provider answered ${response.status}`);
-          return decisionSchema.parse(JSON.parse(data?.choices?.[0]?.message?.content ?? ""));
-        } catch (error) { if (attempt >= 1) throw error; }
+      let busy: BusyError | undefined;
+      for (const model of models) try { return await ask(model, body, signal); } catch (error) {
+        if (!(error instanceof BusyError)) throw error;
+        if (!busy || error.retryAfter < busy.retryAfter) busy = error;
       }
+      throw busy ?? new BusyError(20_000);
     },
     async transcribe(audio, signal) {
-      const response = await call("/audio/transcriptions", key => {
+      const speech = options.speechModel ?? "whisper-large-v3-turbo";
+      const response = await call("/audio/transcriptions", speech, key => {
         const form = new FormData();
-        form.append("file", audio, audio.name || "speech.webm");
-        form.append("model", options.speechModel ?? "whisper-large-v3-turbo");
+        // Groq goes by the file's extension, and a recording from a browser has none.
+        const kind = audio.type.match(/webm|mp4|ogg|wav|mpeg|flac|m4a/)?.[0] ?? "webm";
+        form.append("file", audio, `speech.${kind === "mpeg" ? "mp3" : kind}`);
+        form.append("model", speech);
         form.append("response_format", "verbose_json");
         form.append("temperature", "0");
         return { method: "POST", headers: { Authorization: `Bearer ${key}` }, body: form };

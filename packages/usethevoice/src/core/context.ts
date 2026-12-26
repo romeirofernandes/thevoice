@@ -91,7 +91,10 @@ export function pickContext(input: ContextInput): Context {
     targets.set(item.id, item);
     add({ kind: "item", label: item.name, why, line: describeItem(item), group: item.where ?? "", order, score, id: item.id, share: "items" });
   });
+  // A button's own label is on the page as text too. Listing it twice, with two ids, gets the wrong one pressed.
+  const labels = new Set(screen.items.map(item => tidy(item.name).toLowerCase()));
   screen.texts.forEach((text, order) => {
+    if (labels.has(tidy(text.text).toLowerCase())) return;
     const found = match(`${text.heading ?? ""} ${text.text}`);
     // With nothing to match ("what is this?"), the top of the page says what a site is.
     const lead = asking ? Math.max(0, 3 - order * 0.35) : 0;

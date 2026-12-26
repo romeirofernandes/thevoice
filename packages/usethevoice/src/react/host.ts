@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { Action, Host, Outcome, RegisteredAction, Screen, ScreenItem, ScreenText } from "../core/types.js";
-import { clip, tidy } from "../core/text.js";
+import { clip, noMatch, tidy } from "../core/text.js";
 
 export interface BrowserHostOptions {
   /** Client-side navigation. Without it, history navigation is used, which React Router and most routers follow. */
@@ -234,7 +234,7 @@ export function browserHost(options: BrowserHostOptions = {}): Host {
     return { failed, stop: () => observer.disconnect() };
   };
   /** Wait until the page stops changing, longer while it says it is loading. */
-  const settle = async (signal: AbortSignal, target?: Element) => {
+  const settle = async (signal: AbortSignal, target?: Element, atLeast = 240) => {
     const started = performance.now(), from = pathOf(location);
     let last = started;
     const observer = new MutationObserver(records => {
@@ -250,7 +250,7 @@ export function browserHost(options: BrowserHostOptions = {}): Host {
         if (now - started > (loading ? 8000 : 3500)) return;
         // A new screen usually draws its frame first and its data a moment later.
         const moved = pathOf(location) !== from || !target;
-        if (!loading && now - started > (moved ? 700 : 240) && now - last > (moved ? 420 : 260)) return;
+        if (!loading && now - started > (moved ? 700 : atLeast) && now - last > (moved ? 420 : 260)) return;
       }
     } finally { observer.disconnect(); }
   };
@@ -362,9 +362,13 @@ export function browserHost(options: BrowserHostOptions = {}): Host {
       window.dispatchEvent(new CustomEvent("usethevoice:act", { detail: { element, operation: action.operation } }));
       if (action.operation === "fill") {
         const kept = type(element, action.value);
-        await settle(signal, element);
-        const after = summarise(before, read(), requests.failed);
-        const appeared = after.evidence.startsWith("Nothing") ? "" : `. ${after.evidence}`;
+        // Search boxes usually wait for you to stop typing, then ask the server.
+        const searching = element.matches("[type=search],[role=searchbox],[role=combobox],[cmdk-input]") || /\b(search|filter|find)\b/i.test(label(element));
+        await settle(signal, element, searching ? 1100 : undefined);
+        const screen = read(), after = summarise(before, screen, requests.failed);
+        const wanted = action.value.toLowerCase();
+        const match = searching && [...screen.items.filter(item => item.id !== action.target).map(item => item.name), ...screen.texts.map(text => text.text)].find(text => text.toLowerCase().includes(wanted));
+        const appeared = searching ? match ? `. The list now shows "${clip(match, 80)}"` : `. ${noMatch}` : after.evidence.startsWith("Nothing") ? "" : `. ${after.evidence}`;
         return { ok: kept && after.ok, changed: kept, evidence: kept ? `Typed it${appeared}` : "The field changed or refused the text" };
       }
       if (action.operation === "choose" && element instanceof HTMLSelectElement) {
@@ -376,6 +380,19 @@ export function browserHost(options: BrowserHostOptions = {}): Host {
         element.dispatchEvent(new Event("change", { bubbles: true }));
         await settle(signal, element);
         return { ...summarise(before, read(), requests.failed), changed: true, evidence: `Chose ${tidy(option.text)}` };
+      }
+      if (action.operation === "choose") {
+        // A list drawn by the app: open it if it's closed, then press the option itself.
+        const wanted = tidy(action.value).toLowerCase();
+        const options = () => [...document.querySelectorAll<HTMLElement>("[role=option],[role=menuitem],[role=menuitemradio],[role=menuitemcheckbox],[role=radio]")].filter(node => !privately(node) && visible(node) && !!plain(node));
+        const pick = () => { const all = options(), name = (node: HTMLElement) => tidy(label(node) || plain(node)).toLowerCase(); return wanted ? all.find(node => name(node) === wanted) ?? all.find(node => name(node).includes(wanted)) : undefined; };
+        let option = element.getAttribute("aria-expanded") === "true" ? pick() : undefined;
+        if (!option) { press(element); await settle(signal, element); option = pick(); }
+        if (!option) return { ok: false, changed: true, evidence: `The list is open but has no "${clip(action.value, 40)}". Options: ${clip(options().map(node => plain(node)).join(", "), 120) || "none showing yet"}` };
+        press(option);
+        await settle(signal, element);
+        const after = summarise(before, read(), requests.failed);
+        return { ...after, changed: true, evidence: `Chose ${clip(plain(option), 60) || action.value}. ${after.evidence}` };
       }
       if (action.operation === "press") {
         element.focus?.();

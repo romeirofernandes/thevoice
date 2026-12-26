@@ -10,7 +10,9 @@ const verbs: [RegExp, string][] = [
 /** Fields such as "Email" or "Role" are only risky when acted on by a button or a choice. */
 export function risk(item: Pick<ScreenItem, "name" | "kind" | "risky">): string | undefined {
   if (item.risky === false || item.kind === "field" || item.kind === "link") return undefined;
-  const label = item.name.replace(/\b(filters?|sort(ing)?|search|selection)\b.*$/i, "");
+  // Clearing a filter or a search only changes the view.
+  if (/\b(filters?|sort(ing)?|search|selection)\b/i.test(item.name) && !/\b(delete|send|pay)\b/i.test(item.name)) return undefined;
+  const label = item.name;
   for (const [pattern, verb] of verbs) {
     if (!pattern.test(label)) continue;
     // Opening a picker or a tab called "Roles" changes nothing. Choosing a role does.
@@ -32,7 +34,8 @@ export function concern(action: Action, item: ScreenItem | undefined, said: stri
     if (found) return { verb: "enter", reason: `You didn't mention “${found}”.` };
   }
   if (!item || !["click", "choose", "action", "press"].includes(action.operation)) return undefined;
-  const verb = risk(item);
+  // Picking "Delete" from a menu is as final as pressing a Delete button.
+  const verb = risk(item) ?? (action.operation === "choose" ? risk({ kind: "option", name: action.value }) : undefined);
   return verb ? { verb, reason: verb === "delete" ? "This may not be reversible." : "This affects more than this page." } : undefined;
 }
 /** Pressing these twice could create or send something twice. */

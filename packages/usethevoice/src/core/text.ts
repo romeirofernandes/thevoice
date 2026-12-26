@@ -49,3 +49,6 @@ export function rarity(documents: string[][]) {
 export const tokens = (text: string) => Math.ceil(text.length / 3.6);
 export const clip = (text: string, length: number) => text.length > length ? text.slice(0, length - 1).trimEnd() + "…" : text;
 export const tidy = (text: string) => text.replace(/\s+/g, " ").trim();
+
+/** What a search box reports when nothing on the page has the words typed. */
+export const noMatch = "Nothing on screen matches it. Try one part of the name, spelled the usual way";
