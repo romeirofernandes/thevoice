@@ -13,10 +13,12 @@
     "@hugeicons/react": "^1.1.10",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "three": "^0.188.0",
     "usethevoice": "0.2.0",
     "zod": "^4.1.0"
   },
   "devDependencies": {
+    "@types/three": "^0.188.0",
     "marked": "^18.4.4"
   }
 }

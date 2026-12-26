@@ -1,32 +1,32 @@
-@font-face { font-family: Caprasimo; src: url("/fonts/caprasimo.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: Chicle; src: url("/fonts/chicle.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: Onest; src: url("/fonts/onest.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-:root { --cream: #fff9e4; --ink: #163e20; --ink-2: #456249; --yolk: #edb82f; --edge: clamp(20px, 5vw, 80px); --display: Caprasimo, Georgia, serif; }
+:root { --cream: #fff9e4; --ink: #163e20; --ink-2: #456249; --yolk: #edb82f; --edge: clamp(20px, 5vw, 80px); --display: Chicle, Georgia, serif; }
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 32px; -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--cream); color: var(--ink); font: 450 17.5px/1.62 Onest, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .skip { position: absolute; left: 12px; top: -60px; padding: 12px 18px; background: var(--yolk); z-index: 3; } .skip:focus { top: 12px; }
-header { position: relative; min-height: 400px; padding: 22px var(--edge) 92px; display: flex; flex-direction: column; color: var(--cream); background: #2f7a35 url("/docs-meadow.webp") 76% 60% / cover; }
-/* Torn along the bottom like the packets. */
-header::after { content: ""; position: absolute; inset: auto 0 -1px; height: 18px; background: var(--cream); --t: 9px; mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / calc(var(--t) * 2) 100% repeat-x; }
+header { position: relative; min-height: 400px; padding: 22px var(--edge) 116px; display: flex; flex-direction: column; color: var(--cream); background: #2f7a35 url("/docs-meadow.webp") 76% 60% / cover; }
+/* The same painted edge as the front page. */
+header::after { content: ""; position: absolute; inset: auto 0 -1px; height: clamp(60px, 6vw, 100px); background: url("/edge.webp") 50% 100% / max(100%, 1100px) 100% no-repeat; }
 header nav { display: flex; justify-content: space-between; align-items: center; } header nav a { text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; font-weight: 550; }
-header .name { font: 400 27px/1 var(--display); }
-h1 { margin: auto 0 0; font: 400 clamp(52px, 7vw, 96px)/1 var(--display); letter-spacing: -0.02em; text-shadow: 0 2px 22px #0c3727b0; }
+header .name { font: 400 32px/1 var(--display); }
+h1 { margin: auto 0 0; font: 400 clamp(68px, 9vw, 128px)/0.92 var(--display); text-shadow: 0 2px 22px #0c3727b0; }
 header p { margin: 12px 0 0; font-size: 20px; font-weight: 550; text-shadow: 0 1px 12px #0c3727; max-width: 22em; }
 .page { display: grid; grid-template-columns: 230px minmax(0, 720px); gap: clamp(40px, 7vw, 110px); max-width: 1180px; margin: 0 auto; padding: 56px var(--edge) 100px; }
 .contents { position: sticky; top: 32px; align-self: start; max-height: calc(100svh - 64px); overflow: auto; }
 .contents ul { list-style: none; margin: 0; padding: 0; } .contents a { display: block; padding: 7px 0 7px 16px; line-height: 1.3; text-decoration: none; color: var(--ink-2); font-size: 16px; font-weight: 500; position: relative; }
 .contents a[aria-current] { color: var(--ink); font-weight: 650; } .contents a[aria-current]::before { content: ""; position: absolute; left: 0; top: 13px; width: 8px; height: 8px; border-radius: 50%; background: var(--yolk); }
 main { min-width: 0; } main > p:first-child { margin-top: 0; font-size: 20px; }
-h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.12; text-wrap: balance; } h2 { font-size: clamp(30px, 3.4vw, 42px); margin: 68px 0 14px; } h3 { font-size: 23px; margin: 34px 0 6px; } h2 a, h3 a { text-decoration: none; }
+h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.12; text-wrap: balance; } h2 { font-size: clamp(38px, 4.2vw, 54px); margin: 68px 0 14px; } h3 { font-size: 29px; margin: 34px 0 6px; } h2 a, h3 a { text-decoration: none; }
 p, ul, ol { margin: 14px 0; } ul, ol { padding-left: 1.3em; } li { margin: 8px 0; } li::marker { color: #b7861a; font-weight: 650; }
 code { font: 550 0.94em/1.5 ui-monospace, "SF Mono", Menlo, monospace; background: #f1e6c1; padding: 0.12em 0.36em; border-radius: 5px; overflow-wrap: anywhere; }
 .code { position: relative; margin: 20px 0; } pre { margin: 0; padding: 20px 86px 20px 22px; overflow-x: auto; background: var(--ink); color: #f5efd6; border-radius: 14px; } pre code { background: none; padding: 0; font-size: 15px; line-height: 1.65; font-weight: 450; overflow-wrap: normal; }
 pre:focus-visible { outline-color: var(--yolk); }
 .copy { position: absolute; top: 8px; right: 8px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 20px; background: #285634; color: var(--cream); font: 600 14.5px/1 Onest, sans-serif; cursor: pointer; transition: scale 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease; } .copy:active { scale: 0.96; }
-main img { width: 100%; height: auto; margin: 10px 0; padding: 9px; background: #fffdf6; box-shadow: 0 1px 1px #0a261440, 0 12px 24px -10px #0a261470; }
+main img { width: 100%; height: auto; margin: 10px 0; border-radius: 20px; box-shadow: 0 0 0 1px #163e201f, 0 18px 34px -18px #0a261466; }
 footer { background: var(--ink); color: #dfe8d3; padding: 34px var(--edge) 44px; display: flex; flex-wrap: wrap; gap: 6px 28px; } footer a { padding-block: 10px; }
 @media (hover: hover) { .copy:hover { background: #356e44; } .contents a:hover { color: var(--ink); } }
-@media (max-width: 860px) { .page { grid-template-columns: minmax(0, 1fr); gap: 8px; padding-top: 34px; } .contents { position: static; max-height: none; padding-bottom: 26px; border-bottom: 1px solid #163e2026; } .contents ul { columns: 2; } .contents a { padding-block: 10px; break-inside: avoid; } header { min-height: 440px; background: linear-gradient(#0c372700 45%, #0c3727d0 80%), #2f7a35 url("/docs-meadow.webp") 70% 0 / auto 330px; } }
+@media (max-width: 860px) { .page { grid-template-columns: minmax(0, 1fr); gap: 8px; padding-top: 34px; } .contents { position: static; max-height: none; padding-bottom: 26px; border-bottom: 1px solid #163e2026; } .contents ul { columns: 2; } .contents a { padding-block: 10px; break-inside: avoid; } header { min-height: 500px; background: linear-gradient(#0c372700 45%, #0c3727d0 80%), #2f7a35 url("/docs-meadow.webp") 70% 0 / auto 330px; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }

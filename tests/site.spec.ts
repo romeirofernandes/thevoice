@@ -66,7 +66,7 @@ test("fits the screen and never sends its own controls", async ({ page }) => {
 test("holds still when asked to", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  const picture = () => page.locator(".hero canvas").evaluate(node => (node as HTMLCanvasElement).toDataURL().length);
+  const picture = () => page.locator(".hero canvas").first().evaluate(node => (node as HTMLCanvasElement).toDataURL().length);
   await page.waitForTimeout(600);
   const before = await picture();
   await page.waitForTimeout(500);
@@ -74,11 +74,11 @@ test("holds still when asked to", async ({ page }) => {
 });
 test("shows what each framework gets", async ({ page }) => {
   await page.goto("/");
-  const packets = page.getByRole("radiogroup", { name: "Your framework" });
-  await packets.getByRole("radio", { name: /Nuxt/ }).click();
+  const frameworks = page.getByRole("radiogroup", { name: "Your framework" });
+  await frameworks.getByRole("radio", { name: /Nuxt/ }).click();
   await expect(page.getByText("app/plugins/voice.client.ts")).toBeVisible();
   await page.keyboard.press("ArrowLeft");
-  await expect(packets.getByRole("radio", { name: /SvelteKit/ })).toBeChecked();
+  await expect(frameworks.getByRole("radio", { name: /SvelteKit/ })).toBeChecked();
   await expect(page.getByText("src/hooks.client.ts")).toBeVisible();
 });
 test("one cat per task, and the awake ones say what went wrong", async ({ page }) => {
@@ -107,4 +107,10 @@ test("the copy button copies the command", async ({ page, context, browserName }
   await page.goto("/");
   await page.getByRole("button", { name: /Copy the install command/ }).first().click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("npx https://usethevoice.pages.dev/i init");
+});
+test("grass grows at the end, and the page still ends well without it", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".grass canvas")).toHaveCount(0);
+  await page.locator(".ends").scrollIntoViewIfNeeded();
+  await expect(page.getByRole("contentinfo").getByRole("link", { name: "GitHub" })).toBeVisible();
 });

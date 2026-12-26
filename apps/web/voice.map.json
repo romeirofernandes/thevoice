@@ -48,7 +48,7 @@
     },
     {
       "id": "k12",
-      "text": "How well it works: it did 46 of 50 tasks in three real apps, each task run once. The version before it did 6 of 49. In the results, every sleeping cat is a finished task and the four awake cats are the ones it got wrong."
+      "text": "How well it works: it did 46 of 50 tasks in three real apps, each task run once. The version before it did 6 of 49. In the results, every sleeping cat is a finished task and the four awake ones, on yellow, are the ones it got wrong."
     },
     {
       "id": "k13",
@@ -56,7 +56,7 @@
     },
     {
       "id": "k14",
-      "text": "It was made by Romeiro. The code is on GitHub."
+      "text": "The code is on GitHub."
     }
   ]
 }

@@ -26,7 +26,7 @@ writeFileSync("dist/docs.html", `<!doctype html>
 <link rel="alternate" type="text/markdown" href="/llms-full.txt">
 <meta property="og:title" content="Docs: The Voice"><meta property="og:description" content="${description}"><meta property="og:image" content="${site}/og.jpg"><meta property="og:url" content="${site}/docs"><meta property="og:type" content="article"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="preload" href="/fonts/caprasimo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/chicle.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/docs.css">
 ${data({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: questions })}
 </head>

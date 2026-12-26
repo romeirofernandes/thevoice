@@ -1,8 +1,8 @@
 # third party notices
 
-## Napping Meadow
+## Backdrops
 
-the meadow and the cat on the site, in `apps/web/src/meadow.ts`, are adapted from [Backdrops](https://backdrops.fun). MIT License.
+`apps/web/src/meadow.ts` and `apps/web/src/grass.ts`. MIT License.
 
 Copyright (c) 2026 Palak Sharma
 
@@ -14,8 +14,12 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ## fonts
 
-Caprasimo and Onest, SIL Open Font License 1.1. the full licences are next to the files in `apps/web/public/fonts`.
+Chicle and Onest, SIL Open Font License 1.1. the full licences are next to the files in `apps/web/public/fonts`.
 
 ## Hugeicons
 
 the free icon set, MIT License.
+
+## three.js
+
+MIT License.

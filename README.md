@@ -96,6 +96,6 @@ npm test               # unit tests
 npm run test:browser   # the site in Chrome and Safari's engine, with a pretend model
 ```
 
-MIT. the meadow and the cat are by [Palak Sharma](https://backdrops.fun), and the rest of the credits are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+MIT.
 
 if it does something stupid in your app, open an issue with what you asked it and i'll have a look :)

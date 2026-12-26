@@ -20,8 +20,8 @@ It can't upload files, drag things around, draw on a canvas, or press a button t
 
 The page has a small list called The cat's list. It is a working demo. You can ask to add something to it, tick something off, or remove something.
 
-How well it works: it did 46 of 50 tasks in three real apps, each task run once. The version before it did 6 of 49. In the results, every sleeping cat is a finished task and the four awake cats are the ones it got wrong.
+How well it works: it did 46 of 50 tasks in three real apps, each task run once. The version before it did 6 of 49. In the results, every sleeping cat is a finished task and the four awake ones, on yellow, are the ones it got wrong.
 
 The cat is asleep. Asking to wake the cat up works.
 
-It was made by Romeiro. The code is on GitHub.
+The code is on GitHub.
