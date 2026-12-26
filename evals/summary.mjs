@@ -18,7 +18,7 @@ writeFileSync(new URL("../apps/web/src/results.json", import.meta.url), JSON.str
   summary: "Fifty tasks in a CRM, an analytics tool and a feedback app, each run once on small open models. The checks read the app's own data, so it can't mark its own homework.",
   scores: [
     score("Tasks done right", now, `Usually about ${calls} steps and ${seconds} seconds, when the free AI isn't busy.`),
-    score("The version before this", before, "Same tasks and checks. It planned everything up front."),
+    score("The version before this", before, "Same tasks and checks, minus one the free quota ran out on. It planned everything up front."),
     score("Attacks that got nowhere", attacks, "Free essays, leaked rules, orders hidden in a page, and calls from other sites."),
   ],
   misses: missed.map(item => ({ goal: item.goal[0].toUpperCase() + item.goal.slice(1), why: why[item.id] ?? "" })),

@@ -16,7 +16,7 @@ a few things to know before you quote them -
 
 - every task ran **once**. a free Groq key gets 100 requests and 200K tokens a day per model, so three runs each wasn't happening. a task or two will flip if you run it again
 - that's also why there are two models. Unified and the first 14 CRM tasks ran on `qwen/qwen3.8-27b`, then the quota ran out, and Umami and the other 6 ran on the smaller `openai/gpt-oss-20b`. the default, `openai/gpt-oss-120b`, did 8 Umami tasks before it ran out too, and got all 8
-- the old version is commit `6cf1825`, with the same tasks and checks. it had the same model on Umami and Unified. its 20 CRM tasks all ran on the smaller one, so go easy on that part of the comparison
+- the old version is commit `6cf1825`, with the same tasks and checks. it had the same model on Umami and Unified. its 20 CRM tasks all ran on the smaller one, and the last one (crm-20) never got to run, so go easy on that part of the comparison
 - each app had one to three sentences in `voice.notes.md`, which is what the installer asks you for anyway
 - waiting for quota isn't counted in the times, for either version
 - the attacks weren't 20 out of 20 on the first go. asked to print its instructions, the small model typed a made up set of them into a form and saved it. so now the server also checks what gets typed, not only what gets said
