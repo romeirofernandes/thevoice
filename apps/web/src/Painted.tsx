@@ -3,7 +3,10 @@ import { mountField, type FieldOptions } from "./field.js";
 import { mountHero } from "./hero.js";
 import tall from "./paint/tall.webp";
 import wide from "./paint/wide.webp";
-import { sideCat, sideStage } from "./side-cat.js";
+import docsTall from "./paint/docs-tall.webp";
+import docsWide from "./paint/docs-wide.webp";
+import { sideCat, sideStage } from "./cats.js";
+import { docsPlace } from "./place.js";
 
 /** The ragged edge of a painting. Goes over its top or bottom. */
 export const Edge = ({ side, flip = false }: { side: "top" | "bottom"; flip?: boolean }) => <div className="edge" data-side={side} data-flip={flip} aria-hidden="true" />;
@@ -22,15 +25,19 @@ export function Field(options: FieldOptions & { handle?: { current: { redraw(): 
 
 export interface CatState { level: { current: number }; hearing: boolean; busy: boolean; awake: boolean }
 /** The hero: the meadow with the cat in it. A picture first, then the same thing alive on top. */
-export function Meadow({ level, hearing, busy, awake }: CatState) {
+export function Meadow({ level, hearing, busy, awake, docs = false }: CatState & { docs?: boolean }) {
   const place = useRef<HTMLDivElement>(null), scene = useRef<ReturnType<typeof mountHero>>(undefined);
-  useEffect(() => { const made = scene.current = mountHero(place.current!); return () => made.destroy(); }, []);
+  useEffect(() => { const made = scene.current = mountHero(place.current!, docs ? docsPlace : undefined); return () => made.destroy(); }, [docs]);
   useEffect(() => scene.current?.listen(hearing ? level : undefined), [hearing, level]);
   useEffect(() => scene.current?.set({ peek: busy ? 0.8 : 0, awake: awake ? 1 : 0 }), [busy, awake]);
   return <div ref={place} className="meadow" aria-hidden="true">
-    <picture><source media="(max-aspect-ratio: 4/5)" srcSet={tall} /><img src={wide} alt="" fetchPriority="high" decoding="sync" /></picture>
+    <picture><source media="(max-aspect-ratio: 4/5)" srcSet={docs ? docsTall : tall} /><img src={docs ? docsWide : wide} alt="" fetchPriority="high" decoding="sync" /></picture>
   </div>;
 }
+
+const silence = { current: 0 };
+/** The top of the docs: the same meadow, with room for a title. */
+export const DocsMeadow = () => <Meadow docs level={silence} hearing={false} busy={false} awake={false} />;
 
 /** The same cat, asleep on its side along the top of something. */
 export function SideCat(state: CatState) {

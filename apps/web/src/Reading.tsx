@@ -84,8 +84,8 @@ export function Reading() {
       <p>Every daisy here is {each} tokens of one web page. Sending them all is slow, costs more, and the AI gets lost in it. So it scores them against what you asked and picks the few that matter.</p>
     </div>
     <figure className="bar" data-usethevoice="">
-      <figcaption>{mine ? "Your last request" : "A real one, from a CRM"}<span>{goal}</span></figcaption>
-      <p className="count"><strong>{trace.used.toLocaleString("en")}</strong> of about {(Math.round(whole / 100) * 100).toLocaleString("en")} tokens picked</p>
+      <figcaption>{mine ? "Your last request" : "A real request, in a CRM"}<span>{goal}</span></figcaption>
+      <p className="count"><strong>{trace.used.toLocaleString("en")}</strong> tokens sent, out of about {(Math.round(whole / 100) * 100).toLocaleString("en")} on the page</p>
       <ul>{totals.map(([kind, tokens]) => <li key={kind}><Bloom colour={kinds[kind]?.colour ?? "#fff"} /><span>{kinds[kind]?.name ?? kind}</span><span className="number">{tokens.toLocaleString("en")}</span></li>)}</ul>
     </figure>
     <div className="tag" ref={tag} aria-hidden="true"><div><strong>{kinds[shown?.kind ?? ""]?.name}</strong>{shown?.labels.slice(0, 3).map((label, i) => <span key={i}>{label.length > 44 ? `${label.slice(0, 42).trimEnd()}…` : label}</span>)}</div></div>

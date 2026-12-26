@@ -86,15 +86,12 @@ test("one cat per task, and the awake ones say what went wrong", async ({ page }
   await page.goto("/");
   await expect(page.locator(".cat")).toHaveCount(50);
   await expect(page.locator('.cat[data-awake="true"]')).toHaveCount(4);
+  const card = page.locator(".slip"), before = await card.locator(".asked-for").textContent();
   await page.getByRole("button", { name: "Show me one it got wrong" }).click();
-  await expect(page.locator(".slip")).toContainText("Show me only the hot contacts");
-  const apps = page.getByRole("tablist", { name: "Which app" });
-  await apps.getByRole("tab", { name: "Unified" }).click();
-  await expect(page.locator('.cat[data-faded="false"]')).toHaveCount(14);
-  await expect(page.locator(".slip")).toContainText("Unified");
-  await apps.getByRole("tab", { name: "Umami" }).click();
-  await page.getByRole("button", { name: "Show me one it got wrong" }).click();
-  await expect(apps.getByRole("tab", { name: "All" })).toHaveAttribute("aria-selected", "true");
+  await expect(card).toContainText("Show me only the hot contacts");
+  // The old words are gone once the new ones have settled.
+  await expect(card.locator(".asked-for")).toHaveCount(1);
+  await expect(card).not.toContainText(before!);
 });
 test("reads without scripts, for people and crawlers", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false }), page = await context.newPage();

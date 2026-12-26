@@ -8,8 +8,8 @@ execFileSync("npm", ["pack", "--silent", "--workspace", "usethevoice", "--pack-d
 copyFileSync(`dist/usethevoice-${version}.tgz`, "dist/i");
 copyFileSync("../../packages/usethevoice/SKILL.md", "dist/skill.md");
 // The page's words go into the HTML, for readers and crawlers that don't run scripts.
-const { page, side } = await import("./.prerender/prerender.js");
+const { page, scene, side } = await import("./.prerender/prerender.js");
 const html = readFileSync("dist/index.html", "utf8");
 writeFileSync("dist/index.html", html.replace('<div id="root"></div>', () => `<div id="root">${page()}</div>`));
-writeFileSync("dist/docs.html", readFileSync("dist/docs.html", "utf8").replace('<div id="side"></div>', () => `<div id="side">${side(contents)}</div>`));
+writeFileSync("dist/docs.html", readFileSync("dist/docs.html", "utf8").replace('<div id="scene"></div>', () => `<div id="scene">${scene()}</div>`).replace('<div id="side"></div>', () => `<div id="side">${side(contents)}</div>`));
 rmSync(".prerender", { recursive: true });

@@ -77,7 +77,6 @@ function Page({ awake, rest }: { awake: boolean; rest: () => void }) {
       </section>
       <Plant />
       <Reading />
-      <Results />
       <section className="safe" aria-labelledby="safe-title">
         <div className="words">
           <h2 id="safe-title">{results.attacks.total} attacks, {results.attacks.total === results.attacks.passed ? "none" : results.attacks.total - results.attacks.passed} got in</h2>
@@ -90,6 +89,7 @@ function Page({ awake, rest }: { awake: boolean; rest: () => void }) {
           <div><dt>What it can't do</dt><dd>Upload files, drag things around, or press a button that isn't there. It tells you so.</dd></div>
         </dl>
       </section>
+      <Results />
     </main>
     <footer ref={last}>
       <h2>Put it in, then go lie&nbsp;down.</h2>

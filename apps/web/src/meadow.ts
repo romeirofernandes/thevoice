@@ -11,9 +11,12 @@ const sheet = (): Sheet => typeof OffscreenCanvas === "undefined" ? document.cre
 export interface Turf { ground: CanvasImageSource; sprites: CanvasImageSource[]; W: number; H: number }
 
 export interface Size { width: number; height: number; density: number }
+/** Where the cat lies, as parts of the width and height. One spot for wide pictures and one for tall ones. */
+export interface Place { wide: [number, number]; tall: [number, number] }
+const middle: Place = { wide: [0.5, 0.69], tall: [0.5, 0.61] }; // Phones stack the hero's buttons, so there the cat is higher.
 export interface Target { peek: number; awake: number; level: number }
 /** The hero, moving. Knows nothing about the page, so it can run in a worker. */
-export function paintMeadow(canvas: Sheet, onReady: () => void) {
+export function paintMeadow(canvas: Sheet, onReady: () => void, place?: Place) {
   const mood: Mood = { ear: 0, peek: 0, awake: 0, look: 0, clock: 0 }, target: Target = { peek: 0, awake: 0, level: 0 };
   const pointer = { x: -1, y: -1, force: 0 };
   const next = typeof requestAnimationFrame === "undefined" ? (run: (now: number) => void) => setTimeout(() => run(performance.now()), 33) as unknown as number : requestAnimationFrame;
@@ -38,7 +41,7 @@ export function paintMeadow(canvas: Sheet, onReady: () => void) {
   return {
     size({ width, height, density }: Size) {
       const w = H * min(4, max(0.32, width / height));
-      made = makeMeadow(canvas, w, min(1.55, 2176 / w, (density * height) / H), pointer, mood);
+      made = makeMeadow(canvas, w, min(1.55, 2176 / w, (density * height) / H), pointer, mood, false, place);
       made.render(time); onReady(); go();
     },
     /** With less motion the picture still changes, it just doesn't animate. */
@@ -51,9 +54,9 @@ export function paintMeadow(canvas: Sheet, onReady: () => void) {
 export type Painter = ReturnType<typeof paintMeadow>;
 
 /** The first moment of the hero, as a picture. It's what people see while the real one gets painted. */
-export function meadowPicture(aspect: number, height: number) {
+export function meadowPicture(aspect: number, height: number, place?: Place) {
   const canvas = document.createElement("canvas");
-  makeMeadow(canvas, H * aspect, height / H, { x: -1, y: -1, force: 0 }, { ear: 0, peek: 0, awake: 0, look: 0, clock: 0 }).render(0);
+  makeMeadow(canvas, H * aspect, height / H, { x: -1, y: -1, force: 0 }, { ear: 0, peek: 0, awake: 0, look: 0, clock: 0 }, false, place).render(0);
   return canvas;
 }
 /** The room the cat needs when it isn't lying in the meadow. */
@@ -77,11 +80,13 @@ function makeMeadow(
   pointer: { x: number; y: number; force: number },
   mood: Mood,
   only = false,
+  place = middle,
 ) {
   const scale = quality, high = only ? stage.h : H;
 
-  const catX = only ? 243 : W * 0.5;
-  const catY = only ? 140 : H * (W < H * 0.8 ? 0.61 : 0.69); // Phones stack the buttons, so the cat moves up.
+  const [px, py] = W < H * 0.8 ? place.tall : place.wide;
+  const catX = only ? 243 : W * px;
+  const catY = only ? 140 : H * py;
   const catSize = only ? 1 : min(1.235, W / 586);
   function placeCat() {
     c.save();

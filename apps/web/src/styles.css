@@ -12,12 +12,6 @@ p, dd { text-wrap: pretty; }
 /* The meadow */
 .hero { position: relative; min-height: 660px; height: 100svh; max-height: 1080px; display: flex; flex-direction: column; background: #2f7a35; color: var(--cream); }
 .hero { background: #2f7a35 var(--meadow) 50% 100% / cover; }
-/* Three layers, each one there before the next: a blur that comes with the styles, a picture, and the one that moves. */
-.meadow { position: absolute; inset: 0; overflow: clip; }
-.meadow img, .meadow canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.meadow img { object-fit: cover; }
-.meadow canvas { opacity: 0; transition: opacity 500ms ease; }
-.meadow canvas[data-ready] { opacity: 1; }
 @media (max-aspect-ratio: 4/5) { .hero { background-image: var(--meadow-tall); background-position: 50% 61%; } .meadow img { object-position: 50% 61%; } }
 .hero nav { position: relative; display: flex; justify-content: space-between; align-items: center; padding: 28px clamp(20px, 3.4vw, 48px); }
 .hero nav > span { display: flex; gap: 26px; }
@@ -33,7 +27,7 @@ h1 { font-size: min(10.3vw, 17svh, 150px); line-height: 0.95; white-space: nowra
 
 .command, .talk-button { height: 54px; border-radius: 27px; font-weight: 600; white-space: nowrap; box-shadow: 0 1px 2px #0a261433, 0 8px 20px -6px #0a261466; transition: scale 160ms var(--out), background-color 160ms ease; }
 .command { display: inline-flex; align-items: center; gap: 12px; padding: 0 18px 0 22px; background: var(--cream); color: var(--ink); max-width: 100%; }
-.command code { font: 550 16px/1 Onest, sans-serif; letter-spacing: -0.01em; user-select: all; }
+.command code { font: 550 16px/1 Onest, sans-serif; letter-spacing: -0.01em; }
 .command:active, .talk-button:active { scale: 0.97; }
 .swap { display: grid; }
 .swap > * { grid-area: 1 / 1; transition: opacity 180ms var(--out), scale 180ms var(--out), filter 180ms var(--out); }
@@ -82,6 +76,13 @@ input::placeholder { color: var(--ink-2); opacity: 1; }
 .dock[data-shown="true"] { translate: -50% 0; visibility: visible; transition-delay: 0s; }
 .dock .note { left: 50%; margin-left: calc(min(350px, 100vw - 40px) / -2); transform-origin: 50% calc(100% + 30px); }
 
+/* On wide screens it keeps out of the way of what's in the middle. */
+@media (min-width: 1081px) {
+  .dock { left: auto; right: 28px; translate: 0 calc(100% + 32px); }
+  .dock[data-shown="true"] { translate: 0; }
+  .dock .note { left: auto; right: 0; margin-left: 0; transform-origin: calc(100% - 90px) calc(100% + 30px); }
+}
+
 /* Paper. The paintings sit on it, and so does everything else. */
 .edge { position: absolute; left: 0; width: 100%; height: clamp(70px, 8vw, 120px); pointer-events: none; }
 .hero .edge { inset: auto 0 -1px; height: clamp(70px, 8vw, 120px); }
@@ -113,15 +114,12 @@ h2 { font-size: clamp(50px, 6.6vw, 96px); line-height: 0.94; }
 .chores header { display: flex; gap: 14px; align-items: baseline; padding: 0 4px; }
 .chores h3 { font: 400 40px/1 var(--display); }
 .chores header p { font-weight: 550; font-variant-numeric: tabular-nums; }
-.views { margin: 14px 0 8px; }
 /* Tabs, wherever they are */
 .tab-list { --track: var(--cream-2); background: var(--track); padding: 4px; gap: 0; }
 .tab { min-height: 44px; padding: 0 15px; font: 600 16px/1 Onest, sans-serif; color: var(--ink-2); }
 .tab-pill { background: var(--ink); }
 .tab-on { color: var(--cream); }
-.views .tab-list { --track: #d9a21d; }
-.views .tab { color: #3d3c0f; }
-.chores > ul { min-height: 226px; }
+.chores > ul { margin-top: 10px; min-height: 226px; }
 .chores > ul > li { display: flex; align-items: center; }
 .chores > ul > li + li { border-top: 1px solid #163e2030; }
 .chores li label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 56px; padding-left: 4px; font-weight: 520; cursor: pointer; }
@@ -182,24 +180,25 @@ main .painting { padding: clamp(130px, 13vw, 200px) var(--edge) clamp(120px, 12v
 .tag > div { position: absolute; bottom: 10px; left: 0; translate: -50% 0; width: max-content; max-width: 270px; padding: 11px 16px; border-radius: 18px; background: var(--cream); color: var(--ink); font-size: 14.5px; line-height: 1.35; display: grid; gap: 2px; box-shadow: var(--shadow); }
 
 .cats { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: clamp(12px, 2vw, 30px) 0; max-width: 1240px; margin: clamp(40px, 4vw, 60px) auto clamp(40px, 5vw, 70px); }
-.apps { display: flex; justify-content: center; margin-top: 34px; }
-.apps > div { width: auto; }
-.score { margin-left: 8px; font-weight: 500; font-variant-numeric: tabular-nums; opacity: 0.75; }
-.cat { position: relative; display: block; aspect-ratio: 520 / 316; border-radius: 45%; }
-.cat img { position: absolute; left: -5%; top: -5%; width: 110%; height: auto; transition: scale 180ms var(--out), filter 180ms ease, opacity 220ms ease; animation: breathe 4.6s ease-in-out var(--late) infinite; }
-.cat[data-awake="true"]::before { content: ""; position: absolute; inset: -6% 4% -2% 0; border-radius: 50%; background: var(--yolk); }
+.cat { position: relative; display: block; aspect-ratio: 400 / 244; border-radius: 45%; }
+.cat span, .cat img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cat img { transform-origin: 50% 90%; transition: scale 260ms var(--out), filter 180ms ease; animation: breathe 4.6s ease-in-out var(--late) infinite; }
+/* A patch of sun for the ones still up. */
+.cat[data-awake="true"]::before { content: ""; position: absolute; inset: 70% 14% -8%; border-radius: 50%; background: var(--yolk); }
+.cat[data-awake="true"] img { scale: 1.12; animation: none; }
 .cat[aria-pressed="true"] { z-index: 1; }
 .cat[aria-pressed="true"] img { scale: 1.3; filter: drop-shadow(0 0 1px #fff9e4) drop-shadow(0 0 1.5px #fff9e4); }
-.cat[data-awake="true"] img { animation: none; }
 @keyframes breathe { 50% { transform: scale(1.01, 1.03); } }
-.cat[data-pose="side"] img { transform-origin: 50% 84%; }
-.cat::before { transition: opacity 220ms ease; }
-.cat[data-faded="true"]:not([aria-pressed="true"]) img { opacity: 0.2; }
-.cat[data-faded="true"]::before { opacity: 0.2; }
-.slip { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto; width: 100%; max-width: 1000px; min-height: 108px; }
+.slip { display: block; width: 100%; max-width: 1120px; padding: 0; overflow: clip; }
+.slip-inner { display: grid; grid-template-columns: 128px minmax(0, 1fr) minmax(0, 1.05fr) auto; align-items: center; gap: 14px 26px; min-height: 120px; padding: 16px 28px 16px 22px; }
+.swapper { position: relative; min-width: 0; }
+.slip-cat { border-radius: 20px; background: #dcebb4; padding: 8px 8px 6px; }
+.slip-cat img { display: block; width: 100%; height: auto; }
+.outcome { display: flex; gap: 9px; } .outcome svg { flex: none; margin-top: 2px; color: #3a8a3a; }
+.missed svg { color: #b0601a; }
 .slip button { min-height: 44px; padding: 0 18px; border-radius: 22px; font-weight: 600; background: var(--yolk); transition: scale 160ms var(--out), background-color 160ms ease; }
 .slip button:active { scale: 0.97; }
-.aside { text-align: center; margin-top: 20px; font-weight: 520; text-shadow: 0 1px 8px #0c3921; }
+.aside { text-align: center; text-wrap: balance; max-width: 46em; margin: 22px auto 0; font-weight: 520; text-shadow: 0 1px 8px #0c3921; }
 
 .safe { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 50px clamp(40px, 6vw, 90px); align-items: center; }
 .safe dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px clamp(24px, 3vw, 44px); }
@@ -215,7 +214,7 @@ footer .actions .command { background: var(--ink); color: var(--cream); }
 footer .talk-button { display: inline-flex; align-items: center; justify-content: center; padding: 0 26px; text-decoration: none; }
 .agents { margin: 26px auto 0; padding-inline: 20px; color: var(--ink-2); font-size: 16px; }
 .command-plain { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; max-width: 100%; font-weight: 600; color: var(--ink); vertical-align: middle; }
-.command-plain code { font: inherit; user-select: all; overflow-wrap: anywhere; }
+.command-plain code { font: inherit; overflow-wrap: anywhere; }
 .lawn { position: relative; height: clamp(440px, 52vw, 760px); margin-top: -10px; }
 .sunk { position: absolute; left: 50%; bottom: 47%; translate: -50% 0; font: 400 clamp(120px, 27vw, 430px)/0.74 var(--display); letter-spacing: -0.015em; color: var(--yolk); white-space: nowrap; user-select: none; }
 .grass { position: absolute; inset: 0; opacity: 0; transition: opacity 500ms ease; mask: linear-gradient(#0000 34%, #000 50%); }
@@ -243,8 +242,10 @@ main :focus-visible, footer :focus-visible { outline-color: var(--ink); }
 @media (max-width: 1080px) {
   .how .bar { grid-template-columns: auto auto; }
   .how .bar ul { grid-column: 1 / -1; }
-  .slip { grid-template-columns: minmax(0, 1fr) auto; }
-  .slip p:nth-child(2) { grid-row: 2; grid-column: 1 / -1; }
+  .slip-inner { grid-template-columns: 116px minmax(0, 1fr) auto; }
+  .slip-inner > .swapper:nth-child(3) { grid-column: 2 / -1; }
+  .slip-inner > button { grid-row: 1; grid-column: 3; }
+  .slip-cat { grid-row: 1 / 3; }
 }
 @media (max-width: 940px) {
   .try, .plant, .safe { grid-template-columns: minmax(0, 1fr); }
@@ -260,11 +261,14 @@ main :focus-visible, footer :focus-visible { outline-color: var(--ink); }
   .tree .in { padding-left: 14px; } .tree .in-2 { padding-left: 26px; }
   .cats { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px 0; }
   .bar { padding: 20px 22px; border-radius: 28px; }
-  .how .bar, .slip { grid-template-columns: minmax(0, 1fr); width: 100%; }
+  .how .bar { grid-template-columns: minmax(0, 1fr); width: 100%; }
+  .slip { padding: 0; }
+  .slip-inner { grid-template-columns: 92px minmax(0, 1fr); gap: 12px 16px; padding: 18px; }
+  .slip-cat { grid-row: 1; }
+  .slip-inner > .swapper:nth-child(3) { grid-column: 1 / -1; }
+  .slip-inner > button { grid-column: 1 / -1; grid-row: auto; }
   .how .bar { margin-top: 340px; }
   .bar ul { grid-template-columns: minmax(0, 1fr); }
-  .slip p:nth-child(2) { grid-row: auto; }
-  .slip { min-height: 236px; align-content: space-between; }
   .safe dl { grid-template-columns: minmax(0, 1fr); }
   .sunk { bottom: 57%; }
   .actions { flex-direction: column-reverse; padding-bottom: 84px; width: 100%; }

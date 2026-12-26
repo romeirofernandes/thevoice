@@ -1,4 +1,4 @@
-import type { Painter, Target, Turf } from "./meadow.js";
+import type { Painter, Place, Target, Turf } from "./meadow.js";
 import type { Order, Reply } from "./meadow.worker.js";
 
 let turf: Turf | undefined, ask: (() => void) | undefined, wanted = false;
@@ -9,7 +9,7 @@ export function onTurf(run: () => void) { waiting.add(run); return () => void wa
 const arrived = (next: Turf | undefined) => { turf = next; for (const run of waiting) run(); };
 
 /** Paints the hero into `host`, off the main thread wherever the browser can. */
-export function mountHero(host: HTMLElement) {
+export function mountHero(host: HTMLElement, place?: Place) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const canvas = host.appendChild(document.createElement("canvas"));
   let send: (order: Order, move?: Transferable[]) => void = () => {}, worker: Worker | undefined, gone = false, seen = true, size = "", timer: ReturnType<typeof setTimeout> | undefined;
@@ -34,10 +34,10 @@ export function mountHero(host: HTMLElement) {
     worker.onmessage = ({ data }: MessageEvent<Reply>) => { if ("ready" in data) ready(); else arrived(data.turf); };
     send = (order, move = []) => worker!.postMessage(order, move);
     const paper = canvas.transferControlToOffscreen();
-    send({ canvas: paper }, [paper]); begin();
+    send({ canvas: paper, place }, [paper]); begin();
   } else void import("./meadow.js").then(({ paintMeadow }) => {
     if (gone) return;
-    const painter: Painter = paintMeadow(canvas, ready);
+    const painter: Painter = paintMeadow(canvas, ready, place);
     send = order => {
       if ("size" in order) painter.size(order.size);
       else if ("set" in order) painter.set(order.set);

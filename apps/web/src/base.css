@@ -27,11 +27,19 @@
   --color-primary: var(--ink); --color-primary-foreground: var(--cream); --color-border: var(--line); --color-ring: var(--ink);
 }
 @layer base {
+  html { overscroll-behavior: none; }
   *, *::before, *::after { box-sizing: border-box; }
   h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote { margin: 0; padding: 0; }
   ul, ol { list-style: none; }
   button, input { font: inherit; color: inherit; }
-  button { border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
+  button { user-select: none; -webkit-user-select: none; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
   button:disabled { cursor: default; }
   a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 }
+
+/* Three layers, each one there before the next: a blur that comes with the styles, a picture, and the one that moves. */
+.meadow { position: absolute; inset: 0; overflow: clip; }
+.meadow img, .meadow canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.meadow img { object-fit: cover; }
+.meadow canvas { opacity: 0; transition: opacity 500ms ease; }
+.meadow canvas[data-ready] { opacity: 1; }

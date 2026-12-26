@@ -25,6 +25,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "@types/three": "^0.188.0",
     "marked": "^18.4.4",
+    "shiki": "^4.8.2",
     "tailwindcss": "^4.3.5"
   }
 }
