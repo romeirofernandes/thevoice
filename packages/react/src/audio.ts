@@ -31,8 +31,9 @@ export class MicrophoneCapture {
       if (stopped) return;
       stopped = true;
       discard = drop;
-      cleanup();
+      // Stop the recorder before its tracks so a short recording keeps its audio.
       if (recorder?.state === "recording") recorder.stop();
+      cleanup();
     };
     this.finish = finish;
     try {
@@ -82,8 +83,9 @@ export class MicrophoneCapture {
         const audio = new Blob(chunks, { type: recorder!.mimeType });
         chunks = [];
         cleanup();
-        if (generation === this.generation && !discard && audio.size)
-          options.onAudio(audio);
+        if (generation !== this.generation || discard) return;
+        if (audio.size) options.onAudio(audio);
+        else options.onError("That was too short to hear. Try again, and hold while you speak.");
       };
       recorder.start(250);
       options.onStart?.();

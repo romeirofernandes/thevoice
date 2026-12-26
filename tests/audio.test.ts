@@ -109,3 +109,29 @@ it("strips finish phrases without matching part of a word", async () => {
   expect(stripFinishPhrase("show turnover", "over")).toBe("show turnover");
   expect(stripFinishPhrase("over", "over")).toBe("");
 });
+
+it("reports a recording that ended before any audio was captured", async () => {
+  const order: string[] = [];
+  Object.defineProperty(navigator, "mediaDevices", {
+    configurable: true,
+    value: { getUserMedia: async () => ({ getTracks: () => [{ stop: () => order.push("track") }] }) },
+  });
+  vi.stubGlobal("MediaRecorder", class {
+    static isTypeSupported = () => true;
+    state = "inactive"; mimeType = "audio/webm"; onstop?: () => void;
+    start() { this.state = "recording"; }
+    stop() { this.state = "inactive"; order.push("recorder"); queueMicrotask(() => this.onstop?.()); }
+  });
+  vi.stubGlobal("AudioContext", class { resume = async () => {}; close = async () => {}; });
+  try {
+    const capture = new MicrophoneCapture();
+    const onAudio = vi.fn(), onError = vi.fn();
+    await capture.start({ onAudio, onError, onStart: () => capture.stop() });
+    await vi.waitFor(() => expect(onError).toHaveBeenCalledOnce());
+    expect(onError.mock.calls[0][0]).toContain("too short");
+    expect(onAudio).not.toHaveBeenCalled();
+    expect(order[0]).toBe("recorder");
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

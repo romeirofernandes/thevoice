@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 test("portable assistant stays compact, voice-only, and follows host theme tokens", async ({ page, context, browserName }) => {
   const modules: string[] = [];
   page.on("request", request => modules.push(request.url()));
-  await page.goto("/docs");
+  await page.goto("/");
   await page.getByRole("heading", { level: 1 }).waitFor();
   const reactUrl = modules.find(url => /\/react\.js\?/.test(url));
   const domUrl = modules.find(url => /\/react-dom_client\.js\?/.test(url));
@@ -43,10 +43,12 @@ test("portable assistant stays compact, voice-only, and follows host theme token
     await context.grantPermissions(["microphone"]);
     await page.keyboard.down("Alt"); await page.keyboard.down("v");
     await expect(assistant.locator(".tv-waveform")).toBeVisible();
+    await page.waitForFunction(() => [...document.querySelectorAll<HTMLElement>(".tv-waveform i")].some(bar => parseFloat(bar.style.height) > 5));
     await page.keyboard.up("v"); await page.keyboard.up("Alt");
     await expect(assistant.getByRole("status").first()).toContainText("Working on it");
     await expect(assistant.locator(".tv-feedback canvas")).toHaveCount(1);
     await page.screenshot({ path: "/tmp/voice-processing-orb.png" });
+    await page.waitForFunction(() => (window as any).resolveAssistant);
     await page.evaluate(() => (window as any).resolveAssistant());
     await expect(assistant.locator(".tv-response")).toHaveText("Ready.");
   }
