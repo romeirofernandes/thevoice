@@ -1,9 +1,11 @@
 {
   "name": "usethevoice",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Let people ask your site anything and tell it what to do",
   "type": "module",
   "license": "MIT",
+  "homepage": "https://usethevoice.pages.dev",
+  "keywords": ["voice", "assistant", "agent", "react", "nextjs", "vue", "svelte", "nuxt", "groq"],
   "repository": { "type": "git", "url": "git+https://github.com/romeirofernandes/thevoice.git", "directory": "packages/usethevoice" },
   "bin": { "usethevoice": "dist/cli.js" },
   "files": ["dist", "SKILL.md", "LICENSE"],
@@ -16,7 +18,7 @@
     "./vite": { "types": "./dist/vite.d.ts", "import": "./dist/vite.js" },
     "./styles.css": "./dist/styles.css"
   },
-  "scripts": { "build": "tsup && cp src/react/styles.css dist/styles.css && cp ../../LICENSE LICENSE" },
+  "scripts": { "build": "tsup && cp src/react/styles.css dist/styles.css && cp ../../LICENSE LICENSE && sed 's#(apps/web/public/og.jpg)#(https://usethevoice.pages.dev/og.jpg)#' ../../README.md > README.md" },
   "dependencies": {
     "@hugeicons/core-free-icons": "^3.3.0",
     "@hugeicons/react": "^1.1.10",

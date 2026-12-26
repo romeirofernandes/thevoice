@@ -11,7 +11,7 @@ try it on [usethevoice.pages.dev](https://usethevoice.pages.dev). the cat's list
 ## put it in your app
 
 ```sh
-npx https://usethevoice.pages.dev/i init
+npx usethevoice init
 ```
 
 run it in your frontend folder, next to its `package.json`, not in the backend. if you're at the top of a repo with a few projects in it that's fine too, it goes and finds the app.
@@ -27,7 +27,7 @@ that's it for local. when you deploy, set `GROQ_API_KEY` and `VOICE_SESSION_SECR
 or let your coding agent do the whole thing. this writes it a skill -
 
 ```sh
-npx https://usethevoice.pages.dev/i skill
+npx usethevoice skill
 ```
 
 ## why i made this

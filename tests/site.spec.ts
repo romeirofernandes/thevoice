@@ -106,7 +106,7 @@ test("the copy button copies the command", async ({ page, context, browserName }
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/");
   await page.getByRole("button", { name: /Copy the install command/ }).first().click();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("npx https://usethevoice.pages.dev/i init");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("npx usethevoice init");
 });
 test("grass grows at the end, and the page still ends well without it", async ({ page }) => {
   await page.goto("/");

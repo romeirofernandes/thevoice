@@ -22,7 +22,7 @@ in the folder your website lives in, the one whose `package.json` has your frame
 
 ```sh
 cd my-project/web
-npx https://usethevoice.pages.dev/i init
+npx usethevoice init
 ```
 
 if you're at the top of a repo with a few projects in it, run it there anyway. it looks for the app, up to three folders down, and tells you which one it picked. if there's more than one it asks. or just say it - `init web`.
@@ -97,7 +97,7 @@ don't like it? [draw your own](#options).
 ## let a coding agent do it
 
 ```sh
-npx https://usethevoice.pages.dev/i skill
+npx usethevoice skill
 ```
 
 that writes a skill to `.agents/skills/usethevoice`, and to `.claude/skills` too if you use Claude Code. then ask your agent to add The Voice. it's also [here to read](/skill.md), and this whole page is at [/llms-full.txt](/llms-full.txt).

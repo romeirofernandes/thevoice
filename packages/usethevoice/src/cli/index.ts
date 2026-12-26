@@ -9,8 +9,8 @@ import { writeMap } from "./scan.js";
 import { learn } from "./learn.js";
 
 const own = JSON.parse(readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "../package.json"), "utf8")) as { version: string };
-/** Where the package is installed from. Change to `usethevoice@${own.version}` once it is on npm. */
-const packageSpec = `https://usethevoice.pages.dev/usethevoice-${own.version}.tgz`;
+/** The version that ran is the version that gets installed. */
+const packageSpec = `usethevoice@${own.version}`;
 const colour = process.stdout.isTTY && !process.env.NO_COLOR;
 const bold = (text: string) => colour ? `\x1b[1m${text}\x1b[22m` : text;
 const dim = (text: string) => colour ? `\x1b[2m${text}\x1b[22m` : text;

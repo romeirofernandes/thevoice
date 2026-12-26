@@ -50,7 +50,7 @@ writeFileSync("dist/llms.txt", `# The Voice (usethevoice)
 
 Install it in the frontend folder, next to its package.json (not the backend). At the top of a monorepo it finds the app by itself:
 
-    npx https://usethevoice.pages.dev/i init
+    npx usethevoice init
 
 Things worth knowing:
 
@@ -59,7 +59,6 @@ Things worth knowing:
 - Source code never goes to an AI. A local parser writes screen names and button labels to \`voice.map.json\`.
 - It sends about 2,200 tokens of the page per step, does one thing, then checks the page before the next.
 - It asks before it deletes, sends, pays or changes access. It is not a permission system.
-- It is not published on npm yet, so install it from the address above.
 
 ## Docs
 

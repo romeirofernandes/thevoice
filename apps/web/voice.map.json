@@ -16,7 +16,7 @@
     },
     {
       "id": "k4",
-      "text": "To install it, run one command: npx https://usethevoice.pages.dev/i init. Run it in the frontend folder, next to its package.json, not in the backend. At the top of a repo with several projects, it finds the app by itself. It shows every file it will change and asks first."
+      "text": "To install it, run one command: npx usethevoice init. Run it in the frontend folder, next to its package.json, not in the backend. At the top of a repo with several projects, it finds the app by itself. It shows every file it will change and asks first."
     },
     {
       "id": "k5",
@@ -24,7 +24,7 @@
     },
     {
       "id": "k6",
-      "text": "The docs are at usethevoice.pages.dev/docs. Coding agents can learn to set it up with: npx https://usethevoice.pages.dev/i skill"
+      "text": "The docs are at usethevoice.pages.dev/docs. Coding agents can learn to set it up with: npx usethevoice skill"
     },
     {
       "id": "k7",

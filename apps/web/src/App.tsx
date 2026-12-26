@@ -12,7 +12,7 @@ import { Reading } from "./Reading.js";
 import { Results } from "./Results.js";
 import { Talk } from "./Talk.js";
 
-export const command = "npx https://usethevoice.pages.dev/i init", skill = "npx https://usethevoice.pages.dev/i skill";
+export const command = "npx usethevoice init", skill = "npx usethevoice skill";
 const requests = ["What is this, no fluff?", "Add tuna and tick off the nap", "Remove the bath", "Wake the cat up"];
 const github = "https://github.com/romeirofernandes/thevoice";
 

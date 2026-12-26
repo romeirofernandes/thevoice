@@ -4,11 +4,11 @@ It is for developers who want their app to be usable by talking or typing instea
 
 It costs nothing and is open source under the MIT licence. It runs on your own Groq API key, which is free to get, so the only cost is what you use beyond Groq's free limit.
 
-To install it, run one command: npx https://usethevoice.pages.dev/i init. Run it in the frontend folder, next to its package.json, not in the backend. At the top of a repo with several projects, it finds the app by itself. It shows every file it will change and asks first.
+To install it, run one command: npx usethevoice init. Run it in the frontend folder, next to its package.json, not in the backend. At the top of a repo with several projects, it finds the app by itself. It shows every file it will change and asks first.
 
 It works with React, Vue and Svelte on Vite, the Next.js App Router, SvelteKit and Nuxt. Astro, Remix and other setups need a few lines by hand. A plain HTML site with no build step isn't supported.
 
-The docs are at usethevoice.pages.dev/docs. Coding agents can learn to set it up with: npx https://usethevoice.pages.dev/i skill
+The docs are at usethevoice.pages.dev/docs. Coding agents can learn to set it up with: npx usethevoice skill
 
 Privacy: your source code never goes to an AI. A parser on your own machine reads it and writes a plain file listing your screens and buttons. At run time, only the few parts of the page that matter for a request are sent. Passwords, card fields and anything you mark private are never read.
 

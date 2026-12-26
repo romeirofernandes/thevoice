@@ -1,4 +1,4 @@
-// Puts the installable package next to the site, so one command works before and without npm.
+// Keeps the package next to the site too, for anyone who installed it from here before it was on npm.
 import { execFileSync } from "node:child_process";
 import { copyFileSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import "./docs.mjs";

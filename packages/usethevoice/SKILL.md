@@ -14,7 +14,7 @@ One command adds a button. People ask it a question about the site, or tell it w
 
    ```sh
    cd <frontend folder>
-   npx https://usethevoice.pages.dev/i init --dry-run
+   npx usethevoice init --dry-run
    ```
 
 3. Run it for real with `init --yes`. If it stops with an error, do what the error says. Don't work around it by editing its generated files.
