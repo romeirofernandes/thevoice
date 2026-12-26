@@ -167,6 +167,7 @@ dt { font-weight: 650; font-size: 19px; }
 dd { margin-top: 4px; color: var(--ink-2); }
 
 footer { background: var(--ink); color: #c6d6b9; padding: 40px var(--edge) 110px; display: flex; flex-wrap: wrap; gap: 8px 32px; justify-content: space-between; }
+footer a { display: inline-block; padding-block: 10px; margin-block: -10px; }
 footer p:last-child { display: flex; flex-wrap: wrap; gap: 8px 24px; }
 
 @media (hover: hover) and (pointer: fine) {
@@ -177,14 +178,19 @@ footer p:last-child { display: flex; flex-wrap: wrap; gap: 8px 24px; }
   a:hover { text-decoration: underline; }
 }
 
+@media (min-width: 621px) and (max-width: 1080px) {
+  .actions .note { left: auto; right: 0; transform-origin: calc(100% - 90px) calc(100% + 30px); }
+}
 @media (max-width: 860px) {
   .try, .how, .install { grid-template-columns: minmax(0, 1fr); }
   .how .words, .receipt { grid-column: 1; grid-row: auto; }
   main .chores { justify-self: start; }
+  .hero nav { padding-block: 14px; }
+}
+@media (max-width: 620px) {
   .actions { flex-direction: column-reverse; padding-bottom: 60px; width: 100%; }
   .actions .talk { display: grid; justify-items: center; }
   .actions .note { left: 50%; margin-left: calc(min(350px, 100vw - 40px) / -2); transform-origin: 50% calc(100% + 30px); }
-  .hero nav { padding-block: 14px; }
 }
 @media (max-width: 420px) {
   .command { padding: 0 14px 0 16px; gap: 8px; }

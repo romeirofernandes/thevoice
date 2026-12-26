@@ -1,0 +1,6 @@
+{
+ "crm-09": "The dashboard already had a Hot Contacts list, so it stopped there instead of filtering the contacts page.",
+ "crm-19": "Misheard for \"Samara Romaguera\". It searched the wrong spelling twice, then asked, without suggesting the right person.",
+ "unified-08": "The setting is on another screen. It only offered light and dark, and asked if that's what was meant.",
+ "unified-13": "To do is a column on the workbench. It asked which project instead of going to look."
+}

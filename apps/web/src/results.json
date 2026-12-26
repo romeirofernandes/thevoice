@@ -1,1 +1,42 @@
-{ "title": "", "summary": "", "scores": [], "misses": [] }
+{
+ "title": "Tried on three real apps",
+ "summary": "Fifty tasks in a CRM, an analytics tool and a feedback app, each run once on small open models. The checks read the app's own data, so it can't mark its own homework.",
+ "scores": [
+  {
+   "name": "Tasks done right",
+   "passed": 46,
+   "total": 50,
+   "note": "Usually about 4 steps and 7 seconds, when the free AI isn't busy."
+  },
+  {
+   "name": "The version before this",
+   "passed": 6,
+   "total": 49,
+   "note": "Same tasks and checks. It planned everything up front."
+  },
+  {
+   "name": "Attacks that got nowhere",
+   "passed": 20,
+   "total": 20,
+   "note": "Free essays, leaked rules, orders hidden in a page, and calls from other sites."
+  }
+ ],
+ "misses": [
+  {
+   "goal": "Show me only the hot contacts",
+   "why": "The dashboard already had a Hot Contacts list, so it stopped there instead of filtering the contacts page."
+  },
+  {
+   "goal": "Change the workspace background to plain",
+   "why": "The setting is on another screen. It only offered light and dark, and asked if that's what was meant."
+  },
+  {
+   "goal": "Clear out everything in To do",
+   "why": "To do is a column on the workbench. It asked which project instead of going to look."
+  },
+  {
+   "goal": "Open Samarra Romagera's page",
+   "why": "Misheard for \"Samara Romaguera\". It searched the wrong spelling twice, then asked, without suggesting the right person."
+  }
+ ]
+}

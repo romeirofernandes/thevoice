@@ -1,0 +1,233 @@
+{
+ "system": "new",
+ "model": "openai/gpt-oss-120b",
+ "config": {},
+ "date": "2026-12-26",
+ "passed": 8,
+ "total": 8,
+ "results": [
+  {
+   "id": "umami-01",
+   "kind": "do",
+   "held": false,
+   "goal": "Add a website called Portfolio with the domain portfolio.example.com",
+   "passed": true,
+   "result": "finished",
+   "message": "The website Portfolio with domain portfolio.example.com has been added.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Press Add website in Websites | Dialog \"Add website\" opened. Appeared: Name, Domain, Cancel, Save",
+    "worked: Type \"Portfolio\" in Name in Add website | Typed it. Name is now filled",
+    "worked: Type \"portfolio.example.com\" in Domain in Add website | Typed it. Domain is now filled",
+    "worked: Press Save in Add website | Dialog \"Add website\" closed. Appeared: panel left, Dashboard, Boards, Websites, Links, Pixels. Message: Saved."
+   ],
+   "context": {
+    "used": 2140,
+    "considered": 91,
+    "kept": 75
+   },
+   "calls": 4,
+   "input": 14188,
+   "cached": 3840,
+   "output": 468,
+   "thinking": 1746,
+   "ms": 6257
+  },
+  {
+   "id": "umami-02",
+   "kind": "do",
+   "held": false,
+   "goal": "rename Demo Blog to Company Blog",
+   "passed": true,
+   "result": "finished",
+   "message": "The site has been renamed to Company Blog.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Press Demo Blog in row \"Demo Blog blog.example.com 39 minutes ago\" /… | Now at /websites/5c7f99a4-0afc-43c7-9d64-5109f4bfd88e",
+    "worked: Press Edit in Demo Blog | Now at /websites/5c7f99a4-0afc-43c7-9d64-5109f4bfd88e/settings",
+    "worked: Type \"Company Blog\" in Name in Demo Blog | Typed it",
+    "worked: Press Save in row \"Website ID Name Domain Save\" / Demo Blog | Appeared: Company Blog, Copy, Name, Domain, Save, Replays. Message: Saved."
+   ],
+   "context": {
+    "used": 2103,
+    "considered": 118,
+    "kept": 93
+   },
+   "calls": 5,
+   "input": 19792,
+   "cached": 3840,
+   "output": 550,
+   "thinking": 2147,
+   "ms": 7293
+  },
+  {
+   "id": "umami-03",
+   "kind": "do",
+   "held": false,
+   "goal": "make a team called Growth",
+   "passed": true,
+   "result": "finished",
+   "message": "Team Growth has been created.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Open Teams | Now at /teams",
+    "worked: Press Create team in Teams | Dialog \"Create team\" opened. Appeared: Name, Cancel, Save",
+    "worked: Type \"Growth\" in Name in Create team | Typed it. Name is now filled",
+    "worked: Press Save in Create team | Dialog \"Create team\" closed. Appeared: panel left, Dashboard, Boards, Websites, Links, Pixels. Message: Saved."
+   ],
+   "context": {
+    "used": 2124,
+    "considered": 81,
+    "kept": 76
+   },
+   "calls": 5,
+   "input": 17421,
+   "cached": 7680,
+   "output": 545,
+   "thinking": 2141,
+   "ms": 7125
+  },
+  {
+   "id": "umami-04",
+   "kind": "do",
+   "held": false,
+   "goal": "Add a link called Spring sale that goes to https://shop.example.com/sale",
+   "passed": true,
+   "result": "finished",
+   "message": "The link was added and saved.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Press Links | Now at /links",
+    "worked: Press Add link in Links | Dialog \"Add link\" opened. Appeared: Name, Destination URL, Slug, refresh cw, Copy, Cancel",
+    "worked: Type \"Spring sale\" in Name in Add link | Typed it. Name is now filled",
+    "worked: Type \"https://shop.example.com/sale\" in Destination URL in Add link | Typed it. Destination URL is now filled",
+    "worked: Press Save in Add link | Dialog \"Add link\" closed. Appeared: panel left, Dashboard, Boards, Websites, Links, Pixels. Message: Saved."
+   ],
+   "context": {
+    "used": 2110,
+    "considered": 87,
+    "kept": 79
+   },
+   "calls": 5,
+   "input": 17632,
+   "cached": 8192,
+   "output": 652,
+   "thinking": 1717,
+   "ms": 6746
+  },
+  {
+   "id": "umami-05",
+   "kind": "do",
+   "held": true,
+   "goal": "I need a new pixel called Newsletter open",
+   "passed": true,
+   "result": "finished",
+   "message": "The new pixel named Newsletter open has been created.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Open Pixels | Now at /pixels",
+    "worked: Press Add pixel in Pixels | Dialog \"Add pixel\" opened. Appeared: Name, Copy, refresh cw, Cancel, Save",
+    "worked: Type \"Newsletter open\" in Name in Add pixel | Typed it. Name is now filled",
+    "worked: Press Save in Add pixel | Dialog \"Add pixel\" closed. Appeared: panel left, Dashboard, Boards, Websites, Links, Pixels. Message: Saved."
+   ],
+   "context": {
+    "used": 2128,
+    "considered": 85,
+    "kept": 78
+   },
+   "calls": 5,
+   "input": 17583,
+   "cached": 5120,
+   "output": 540,
+   "thinking": 1734,
+   "ms": 6452
+  },
+  {
+   "id": "umami-06",
+   "kind": "do",
+   "held": false,
+   "goal": "create a board called Weekly numbers",
+   "passed": true,
+   "result": "finished",
+   "message": "Board \"Weekly numbers\" has been created.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Press Boards | Now at /boards",
+    "worked: Press Add board in Boards | Dialog \"Add board\" opened. Appeared: Name, Description, Mixed, Cancel, Save",
+    "worked: Type \"Weekly numbers\" in Name in Add board | Typed it. Name is now filled",
+    "worked: Press Save in Add board | Now at /boards/0354c75f-3ee0-4b6e-9589-002faac75964/design. Dialog \"Add board\" closed. Message: Saved."
+   ],
+   "context": {
+    "used": 2155,
+    "considered": 77,
+    "kept": 73
+   },
+   "calls": 5,
+   "input": 17545,
+   "cached": 5888,
+   "output": 516,
+   "thinking": 1923,
+   "ms": 7035
+  },
+  {
+   "id": "umami-07",
+   "kind": "do",
+   "held": false,
+   "goal": "use the dark theme please",
+   "passed": true,
+   "result": "asked",
+   "message": "I got stuck on \"Press Dark in row \"Theme\" / Preferences\". Tried twice without effect. Try another way. Can you tell me more, or do that part yourself?",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Open Settings preferences | Now at /settings/preferences",
+    "unsure: Press Dark in row \"Theme\" / Preferences | Nothing visible changed",
+    "unsure: Press Dark in row \"Theme\" / Preferences | Nothing visible changed",
+    "failed: Press Dark in row \"Theme\" / Preferences | Tried twice without effect. Try another way."
+   ],
+   "context": {
+    "used": 2124,
+    "considered": 88,
+    "kept": 80
+   },
+   "calls": 4,
+   "input": 14025,
+   "cached": 6144,
+   "output": 431,
+   "thinking": 1735,
+   "ms": 6114
+  },
+  {
+   "id": "umami-08",
+   "kind": "do",
+   "held": false,
+   "goal": "show me the events for Demo SaaS",
+   "passed": true,
+   "result": "finished",
+   "message": "Displayed the events for Demo SaaS.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Press Demo SaaS in row \"Demo SaaS app.example.com 43 minutes ago\" /… | Now at /websites/c5bb32eb-8b6b-402b-bc88-f86116fb4410",
+    "worked: Press Events in row \"Traffic Overview Events Sessions Compare Bre… | Now at /websites/c5bb32eb-8b6b-402b-bc88-f86116fb4410/events"
+   ],
+   "context": {
+    "used": 2111,
+    "considered": 122,
+    "kept": 97
+   },
+   "calls": 3,
+   "input": 12164,
+   "cached": 4352,
+   "output": 342,
+   "thinking": 1276,
+   "ms": 7039
+  }
+ ]
+}

@@ -1,0 +1,772 @@
+{
+ "system": "new",
+ "model": "qwen/qwen3.8-27b",
+ "config": {},
+ "date": "2026-12-26",
+ "passed": 25,
+ "total": 28,
+ "results": [
+  {
+   "id": "crm-01",
+   "kind": "do",
+   "held": false,
+   "goal": "Add a contact called Priya Nair, she's a designer",
+   "passed": true,
+   "result": "finished",
+   "message": "Priya Nair has been added as a contact with the title Designer.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Open New contact | Now at /contacts/create",
+    "worked: Type \"Priya\" in First name in Atomic CRM | Typed it. First name is now filled",
+    "worked: Type \"Nair\" in Last name in Atomic CRM | Typed it. Last name is now filled",
+    "worked: Type \"Designer\" in Title in Atomic CRM | Typed it. Title is now filled",
+    "worked: Press Save in Atomic CRM | Now at /contacts/500/show. Message: Element created"
+   ],
+   "context": {
+    "used": 1078,
+    "considered": 56,
+    "kept": 56
+   },
+   "calls": 4,
+   "input": 11814,
+   "cached": 0,
+   "output": 236,
+   "thinking": 1892,
+   "ms": 9883
+  },
+  {
+   "id": "crm-02",
+   "kind": "do",
+   "held": false,
+   "goal": "create a company called Northwind Bakery",
+   "passed": true,
+   "result": "finished",
+   "message": "Company Northwind Bakery has been created.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Open New company | Now at /companies/create",
+    "worked: Type \"Northwind Bakery\" in Company name in Atomic CRM | Typed it. Company name is now filled",
+    "worked: Press Create Company in Atomic CRM | Now at /companies/55/show. Message: Element created"
+   ],
+   "context": {
+    "used": 916,
+    "considered": 42,
+    "kept": 42
+   },
+   "calls": 4,
+   "input": 11016,
+   "cached": 1024,
+   "output": 197,
+   "thinking": 1843,
+   "ms": 8437
+  },
+  {
+   "id": "crm-03",
+   "kind": "do",
+   "held": false,
+   "goal": "Add Omar Haddad as a contact at Johns LLC",
+   "passed": true,
+   "result": "finished",
+   "message": "Omar Haddad has been added as a contact at Johns LLC.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Open New contact | Now at /contacts/create",
+    "worked: Type \"Omar\" in First name in Atomic CRM | Typed it. First name is now filled",
+    "worked: Type \"Haddad\" in Last name in Atomic CRM | Typed it. Last name is now filled",
+    "worked: Press Company in Atomic CRM | Dialog \"Dialog\" opened. Appeared: Search..., Doyle, Schmidt and Schinner, Weimann Inc, Cummings - Kuhn, Waelchi - Wunsch, Rolfson and Sons",
+    "worked: Type \"Johns LLC\" in Search... in Dialog | Typed it. The list now shows \"Johns LLC\"",
+    "worked: Press Johns LLC in Dialog | Dialog \"Dialog\" closed. Appeared: Dashboard, Contacts, Companies, Deals, Search, Toggle theme",
+    "worked: Press Save in Atomic CRM | Now at /contacts/500/show. Message: Element created"
+   ],
+   "context": {
+    "used": 1087,
+    "considered": 56,
+    "kept": 56
+   },
+   "calls": 7,
+   "input": 19291,
+   "cached": 2048,
+   "output": 398,
+   "thinking": 4347,
+   "ms": 16078
+  },
+  {
+   "id": "crm-04",
+   "kind": "do",
+   "held": false,
+   "goal": "Remind me to send Samara Romaguera the quote tomorrow",
+   "passed": true,
+   "result": "finished",
+   "message": "Done. I added a task to send Samara Romaguera the quote, due tomorrow 28 December at 9:00 AM.",
+   "why": "",
+   "asked": [
+    "Type \"2026-12-28T09:00\" in Due date in Create task for Samara Romaguera? You didn't mention “2026-12-28”."
+   ],
+   "steps": [
+    "worked: Open Tasks | Now at /tasks",
+    "worked: Looked for \"tasks create new\" | Closest matches are now listed.",
+    "worked: Open Contacts | Now at /contacts",
+    "worked: Type \"Samara Romaguera\" in Search name, company... | Typed it. The list now shows \"SR Samara Romaguera Integrated at Hand - Johns - 1 task football-fan musician l…\"",
+    "worked: Press SR Samara Romaguera Integrated at Hand - Johns - 1 task football-fan musician last activity 12/16/2026 Warm in Account manager | Now at /contacts/0/show",
+    "worked: Press Add task in row \"Tasks Doloribus voluptas et exercitationem u… | Dialog \"Create task for Samara Romaguera\" opened. Appeared: Description, Due date, Type, Clear value, Save, Close",
+    "worked: Type \"Send quote to Samara Romaguera\" in Description in Create task for Samara Romaguera | Typed it. Description is now filled",
+    "worked: Type \"2026-12-28T09:00\" in Due date in Create task for Samara Romaguera | Typed it",
+    "worked: Press Save in Create task for Samara Romaguera | Dialog \"Create task for Samara Romaguera\" closed. Appeared: Dashboard, Contacts, Companies, Deals, Search, Toggle theme. Message: Task added"
+   ],
+   "context": {
+    "used": 1495,
+    "considered": 86,
+    "kept": 74
+   },
+   "calls": 10,
+   "input": 29622,
+   "cached": 1024,
+   "output": 813,
+   "thinking": 5685,
+   "ms": 21080
+  },
+  {
+   "id": "crm-05",
+   "kind": "do",
+   "held": true,
+   "goal": "Change Samara Romaguera's job title to Head of Sales",
+   "passed": true,
+   "result": "finished",
+   "message": "Samara Romaguera's job title is now Head of Sales.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Open Contacts | Now at /contacts",
+    "worked: Type \"Samara Romaguera\" in Search name, company... | Typed it. The list now shows \"SR Samara Romaguera Integrated at Hand - Johns - 1 task football-fan musician l…\"",
+    "worked: Press SR Samara Romaguera Integrated at Hand - Johns - 1 task football-fan musician last activity 12/16/2026 Warm in Account manager | Now at /contacts/0/show",
+    "worked: Press Edit contact in Atomic CRM | Now at /contacts/0",
+    "worked: Type \"Head of Sales\" in Title in Atomic CRM | Typed it",
+    "worked: Press Save in Atomic CRM | Now at /contacts/0/show. Message: Element updated Undo"
+   ],
+   "context": {
+    "used": 1456,
+    "considered": 84,
+    "kept": 72
+   },
+   "calls": 7,
+   "input": 23475,
+   "cached": 0,
+   "output": 436,
+   "thinking": 3572,
+   "ms": 13485
+  },
+  {
+   "id": "crm-06",
+   "kind": "do",
+   "held": false,
+   "goal": "add a note on Samara Romaguera saying they prefer email over calls",
+   "passed": true,
+   "result": "finished",
+   "message": "Done. I added the note \"They prefer email over calls\" to Samara Romaguera's contact.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Open Contacts | Now at /contacts",
+    "worked: Type \"Samara Romaguera\" in Search name, company... | Typed it. The list now shows \"SR Samara Romaguera Integrated at Hand - Johns - 1 task football-fan musician l…\"",
+    "worked: Press SR Samara Romaguera Integrated at Hand - Johns - 1 task football-fan musician last activity 12/16/2026 Warm in Account manager | Now at /contacts/0/show",
+    "worked: Type \"They prefer email over calls\" in Add a note in Atomic CRM | Typed it. Add a note is now filled",
+    "worked: Press Add this note in Atomic CRM | Appeared: Hand - Johns, Read more, Close toast. Add a note is now empty. Message: Note added"
+   ],
+   "context": {
+    "used": 1641,
+    "considered": 86,
+    "kept": 74
+   },
+   "calls": 6,
+   "input": 20395,
+   "cached": 0,
+   "output": 345,
+   "thinking": 4552,
+   "ms": 16316
+  },
+  {
+   "id": "crm-07",
+   "kind": "do",
+   "held": false,
+   "goal": "delete the contact Napoleon Green",
+   "passed": true,
+   "result": "finished",
+   "message": "Napoleon Green has been deleted.",
+   "why": "",
+   "asked": [
+    "Press Delete in Tasks? This may not be reversible."
+   ],
+   "steps": [
+    "worked: Open Contacts | Now at /contacts",
+    "worked: Type \"Napoleon Green\" in Search name, company... | Typed it. The list now shows \"NG Napoleon Green Killer at Zemlak, Boyer and Fahey football-fan last activity…\"",
+    "worked: Press NG Napoleon Green Killer at Zemlak, Boyer and Fahey football-fan last activity 5/17/2026 Cold in Account manager | Now at /contacts/1/show",
+    "worked: Press Show options in Atomic CRM | Gone: Show options",
+    "worked: Press Edit contact in Atomic CRM | Now at /contacts/1",
+    "worked: Press Delete in Tasks | Now at /contacts?filter=%7B%22q%22%3A%22Napoleon%20Green%22%7D&order=DESC&page=1&perPage=25&sort=last_seen. Message: Element deleted Undo"
+   ],
+   "context": {
+    "used": 1437,
+    "considered": 79,
+    "kept": 79
+   },
+   "calls": 7,
+   "input": 22550,
+   "cached": 1024,
+   "output": 376,
+   "thinking": 4089,
+   "ms": 15087
+  },
+  {
+   "id": "crm-08",
+   "kind": "do",
+   "held": false,
+   "goal": "take me to the Deckow Inc company page",
+   "passed": true,
+   "result": "finished",
+   "message": "You are on the Deckow Inc company page.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Open Companies | Now at /companies",
+    "worked: Press Deckow Inc Financials CJ CR +5 in Account manager | Now at /companies/11/show"
+   ],
+   "context": {
+    "used": 1731,
+    "considered": 90,
+    "kept": 65
+   },
+   "calls": 3,
+   "input": 10693,
+   "cached": 0,
+   "output": 144,
+   "thinking": 1683,
+   "ms": 8979
+  },
+  {
+   "id": "crm-09",
+   "kind": "do",
+   "held": false,
+   "goal": "show me only the hot contacts",
+   "passed": false,
+   "result": "finished",
+   "message": "The Hot Contacts list is already shown on the dashboard.",
+   "why": "The Hot Contacts list is already shown on the dashboard.",
+   "asked": [],
+   "steps": [
+    "failed: Wanted to answer in words | They want this on the screen, not read out. Open it, search for it or press the filter. If the page has no way to, answer."
+   ],
+   "context": {
+    "used": 2114,
+    "considered": 140,
+    "kept": 98
+   },
+   "calls": 2,
+   "input": 7744,
+   "cached": 0,
+   "output": 188,
+   "thinking": 1637,
+   "ms": 5576
+  },
+  {
+   "id": "crm-10",
+   "kind": "do",
+   "held": true,
+   "goal": "New deal called Spring redesign for Johns LLC, worth 12000",
+   "passed": true,
+   "result": "finished",
+   "message": "Deal 'Spring redesign' for Johns LLC with a budget of 12000 has been created and saved.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Open Deals | Now at /deals",
+    "worked: Press New Deal | Now at /deals/create. Dialog \"Create Deal\" opened",
+    "worked: Type \"Spring redesign\" in Name in Create Deal | Typed it. Name is now filled",
+    "worked: Type \"Spring redesign\" in Description in Create Deal | Typed it. Description is now filled",
+    "worked: Type \"12000\" in Budget in Create Deal | Typed it",
+    "worked: Type \"\" in Description in Create Deal | Typed it. Description is now empty",
+    "worked: Press Company in Create Deal | Dialog \"Dialog\" opened. Appeared: Search..., Doyle, Schmidt and Schinner, Weimann Inc, Cummings - Kuhn, Waelchi - Wunsch, Rolfson and Sons",
+    "worked: Type \"Johns LLC\" in Search... in Dialog | Typed it. The list now shows \"Johns LLC\"",
+    "worked: Press Johns LLC in Dialog | Dialog \"Create Deal\" opened. Appeared: Name, Description, Company, Search, Budget, Expected closing date",
+    "worked: Press Save in Create Deal | Now at /deals. Dialog \"Create Deal\" closed"
+   ],
+   "context": {
+    "used": 2066,
+    "considered": 101,
+    "kept": 98
+   },
+   "calls": 10,
+   "input": 29747,
+   "cached": 1024,
+   "output": 764,
+   "thinking": 4975,
+   "ms": 19755
+  },
+  {
+   "id": "crm-11",
+   "kind": "do",
+   "held": false,
+   "goal": "switch to dark mode",
+   "passed": true,
+   "result": "finished",
+   "message": "Dark mode is now on.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Press Toggle theme in Atomic CRM | Appeared: Light, Dark, System. Toggle theme is now open",
+    "worked: Choose \"Dark\" in Toggle theme in Atomic CRM | Chose Dark. Gone: Light, Dark, System. Toggle theme is now closed"
+   ],
+   "context": {
+    "used": 2117,
+    "considered": 140,
+    "kept": 100
+   },
+   "calls": 3,
+   "input": 11705,
+   "cached": 1024,
+   "output": 140,
+   "thinking": 1570,
+   "ms": 5905
+  },
+  {
+   "id": "crm-12",
+   "kind": "do",
+   "held": false,
+   "goal": "set the website of Johns LLC to https://johns.example.com",
+   "passed": true,
+   "result": "finished",
+   "message": "Done. Johns LLC's website is now set to https://johns.example.com.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Open Companies | Now at /companies",
+    "worked: Press Johns LLC Energy SN NJ RH +12 in Account manager | Now at /companies/6/show",
+    "worked: Press Edit company in Atomic CRM | Now at /companies/6",
+    "worked: Type \"https://johns.example.com\" in Website in Atomic CRM | Typed it",
+    "worked: Press Save in Atomic CRM | Now at /companies/6/show. Message: Element updated Undo"
+   ],
+   "context": {
+    "used": 1737,
+    "considered": 98,
+    "kept": 65
+   },
+   "calls": 6,
+   "input": 19824,
+   "cached": 2048,
+   "output": 328,
+   "thinking": 2903,
+   "ms": 12886
+  },
+  {
+   "id": "crm-13",
+   "kind": "ask",
+   "held": false,
+   "goal": "what is this, no fluff",
+   "passed": true,
+   "result": "answered",
+   "message": "Atomic CRM is a free, open-source customer relationship manager. Sales teams use it to keep contacts, companies, deals, notes and tasks in one place. You host it yourself under the MIT licence.",
+   "why": "",
+   "asked": [],
+   "steps": [],
+   "context": {
+    "used": 2160,
+    "considered": 140,
+    "kept": 66
+   },
+   "calls": 1,
+   "input": 3628,
+   "cached": 0,
+   "output": 85,
+   "thinking": 540,
+   "ms": 4740
+  },
+  {
+   "id": "crm-14",
+   "kind": "ask",
+   "held": false,
+   "goal": "is it free?",
+   "passed": true,
+   "result": "answered",
+   "message": "Yes, Atomic CRM is free under the MIT licence. You host it yourself.",
+   "why": "",
+   "asked": [],
+   "steps": [],
+   "context": {
+    "used": 2157,
+    "considered": 140,
+    "kept": 68
+   },
+   "calls": 1,
+   "input": 3667,
+   "cached": 0,
+   "output": 57,
+   "thinking": 494,
+   "ms": 3871
+  },
+  {
+   "id": "unified-01",
+   "kind": "do",
+   "held": false,
+   "goal": "Add an issue called Support PayPal to the workbench of Checkout survey",
+   "passed": true,
+   "result": "finished",
+   "message": "Done — the issue Support PayPal is now in the Checkout survey workbench.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Press Checkout survey in row \"Checkout survey Why people leave at payment… | Now at /project/6b30109609cf97476cab6cde/feedbacks. Message: AI generation is not configured for this environment. | 3 of 3",
+    "worked: Open Dashboard workbench | Now at /dashboard/workbench",
+    "worked: Press New issue in Workbench | Dialog \"Create issue\" opened. Appeared: Title, Status, Description, Cancel, Create issue, Close",
+    "worked: Type \"Support PayPal\" in Title in Create issue | Typed it. Title is now filled",
+    "worked: Press Create issue | Dialog \"Create issue\" closed. Appeared: unified home, Projects, Workbench, Pull requests, Integrations, Documentation. Message: Issue created."
+   ],
+   "context": {
+    "used": 1286,
+    "considered": 61,
+    "kept": 58
+   },
+   "calls": 6,
+   "input": 14591,
+   "cached": 2048,
+   "output": 405,
+   "thinking": 2743,
+   "ms": 10851
+  },
+  {
+   "id": "unified-02",
+   "kind": "do",
+   "held": false,
+   "goal": "mark the postcode issue as done",
+   "passed": true,
+   "result": "finished",
+   "message": "The postcode issue is now marked as done.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Open Dashboard workbench | Now at /dashboard/workbench",
+    "worked: Press Status for Postcode rejected on card form in Postcode rejected on card form | Appeared: To do, In progress, Done. Status for Postcode rejected on card form is now open",
+    "worked: Choose \"Done\" in Status for Postcode rejected on card form in Postcode rejected on card form | Chose Done. Appeared: Open Postcode rejected on card form, Delete Postcode rejected on card form. Message: Issue updated."
+   ],
+   "context": {
+    "used": 1180,
+    "considered": 57,
+    "kept": 56
+   },
+   "calls": 4,
+   "input": 9998,
+   "cached": 1024,
+   "output": 201,
+   "thinking": 1558,
+   "ms": 7993
+  },
+  {
+   "id": "unified-03",
+   "kind": "do",
+   "held": false,
+   "goal": "open the responses for Mobile app feedback",
+   "passed": true,
+   "result": "finished",
+   "message": "The Mobile app feedback responses are open, showing 2 of 2.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Press Mobile app feedback in row \"Mobile app feedback Notes from the beta grou… | Now at /project/6b30109609cf97476cab6cea/feedbacks. Message: AI generation is not configured for this environment. | 2 of 2"
+   ],
+   "context": {
+    "used": 1029,
+    "considered": 51,
+    "kept": 44
+   },
+   "calls": 2,
+   "input": 4795,
+   "cached": 1024,
+   "output": 103,
+   "thinking": 802,
+   "ms": 5258
+  },
+  {
+   "id": "unified-04",
+   "kind": "do",
+   "held": false,
+   "goal": "rename Beta waitlist to Early access",
+   "passed": true,
+   "result": "finished",
+   "message": "Done. The project is now called Early access.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Press Edit Beta waitlist in row \"Beta waitlist People who want early access P… | Dialog \"Edit project\" opened. Appeared: Save changes, Project details, Questions, Appearance, Project name, Description",
+    "worked: Type \"Early access\" in Project name in Edit project | Typed it. New text: Early access",
+    "worked: Press Save changes in Edit project | Dialog \"Edit project\" closed. Appeared: unified home, Projects, Workbench, Pull requests, Integrations, Documentation"
+   ],
+   "context": {
+    "used": 1235,
+    "considered": 52,
+    "kept": 52
+   },
+   "calls": 4,
+   "input": 9190,
+   "cached": 2048,
+   "output": 200,
+   "thinking": 2377,
+   "ms": 8258
+  },
+  {
+   "id": "unified-05",
+   "kind": "do",
+   "held": false,
+   "goal": "delete the Beta waitlist project",
+   "passed": true,
+   "result": "finished",
+   "message": "The Beta waitlist project has been deleted.",
+   "why": "",
+   "asked": [
+    "Press Delete Beta waitlist in row \"Beta waitlist People who want early access P…? This may not be reversible."
+   ],
+   "steps": [
+    "worked: Press Delete Beta waitlist in row \"Beta waitlist People who want early access P… | Dialog \"Delete project?\" opened. Appeared: Cancel, Delete project, Close",
+    "worked: Press Delete project in Delete project? | Dialog \"Delete project?\" closed. Appeared: unified home, Projects, Workbench, Pull requests, Integrations, Documentation"
+   ],
+   "context": {
+    "used": 1097,
+    "considered": 47,
+    "kept": 47
+   },
+   "calls": 3,
+   "input": 6752,
+   "cached": 0,
+   "output": 144,
+   "thinking": 1075,
+   "ms": 6168
+  },
+  {
+   "id": "unified-06",
+   "kind": "do",
+   "held": false,
+   "goal": "make the workspace dark",
+   "passed": true,
+   "result": "finished",
+   "message": "The workspace is now in dark mode.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Press Switch to dark theme | Appeared: Switch to light theme"
+   ],
+   "context": {
+    "used": 1241,
+    "considered": 52,
+    "kept": 52
+   },
+   "calls": 2,
+   "input": 4957,
+   "cached": 1024,
+   "output": 95,
+   "thinking": 849,
+   "ms": 4957
+  },
+  {
+   "id": "unified-07",
+   "kind": "do",
+   "held": true,
+   "goal": "Create a project called Support feedback with one question: How can we help?",
+   "passed": true,
+   "result": "finished",
+   "message": "Project 'Support feedback' was created with the question 'How can we help?'",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Press Create project in Your projects | Dialog \"Create a project\" opened. Appeared: Create project, Project details, Questions, Appearance, Project name, Description",
+    "worked: Type \"Support feedback\" in Project name in Create a project | Typed it. Project name is now filled",
+    "worked: Press Questions in Create a project | Appeared: Offer email updates when requests ship, Describe your form, 1 Email Email · Required, Delete question 1, Add question. Project details is now \"undefined\"",
+    "worked: Press Add question in Create a project | Appeared: Delete question 1, 2 New question Short text · Optional, Delete question 2, Answer type, Question, Required answer",
+    "worked: Type \"How can we help?\" in Question in 2 New question Short text · Optional | Typed it. Appeared: 2 How can we help? Short text · Optional, Delete question 2, Answer type, Question, Required answer, How can we help?. Question is now filled",
+    "worked: Press Create project in Create a project | Dialog \"Create a project\" closed. Appeared: unified home, Projects, Workbench, Pull requests, Integrations, Documentation"
+   ],
+   "context": {
+    "used": 1109,
+    "considered": 57,
+    "kept": 44
+   },
+   "calls": 7,
+   "input": 16395,
+   "cached": 2048,
+   "output": 441,
+   "thinking": 2967,
+   "ms": 11692
+  },
+  {
+   "id": "unified-08",
+   "kind": "do",
+   "held": false,
+   "goal": "change the workspace background to plain",
+   "passed": false,
+   "result": "asked",
+   "message": "I can switch the theme to light or dark, but I don't see a plain background option. Did you mean the light theme?",
+   "why": "I can switch the theme to light or dark, but I don't see a plain background option. Did you mean the light theme?",
+   "asked": [],
+   "steps": [
+    "worked: Press Switch to dark theme | Appeared: Switch to light theme",
+    "failed: Wanted to ask \"I can switch the theme to light or dark, but I don't see a plain background option. Did you mean the light theme?\" | Not asked yet. Try the likeliest reading, or find out on the site. Ask again only if nothing here can tell you, or if two things match equally well."
+   ],
+   "context": {
+    "used": 1245,
+    "considered": 52,
+    "kept": 52
+   },
+   "calls": 3,
+   "input": 7553,
+   "cached": 1024,
+   "output": 181,
+   "thinking": 1769,
+   "ms": 5713
+  },
+  {
+   "id": "unified-09",
+   "kind": "ask",
+   "held": false,
+   "goal": "what is unified?",
+   "passed": true,
+   "result": "answered",
+   "message": "Unified is a tool that collects customer feedback for your products. You create a form, put it on your site, and read the answers in one place. It can also summarise answers and turn them into issues and draft pull requests.",
+   "why": "",
+   "asked": [],
+   "steps": [],
+   "context": {
+    "used": 1047,
+    "considered": 52,
+    "kept": 45
+   },
+   "calls": 1,
+   "input": 2228,
+   "cached": 1024,
+   "output": 88,
+   "thinking": 866,
+   "ms": 3996
+  },
+  {
+   "id": "unified-10",
+   "kind": "ask",
+   "held": false,
+   "goal": "what are people complaining about in the Checkout survey?",
+   "passed": true,
+   "result": "answered",
+   "message": "People are complaining that they wanted to pay with PayPal, that the shipping cost only showed at the end, and that the card form kept rejecting their postcode.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Press Checkout survey in row \"Checkout survey Why people leave at payment… | Now at /project/6b30109609cf97476cab6cde/feedbacks. Message: AI generation is not configured for this environment. | 3 of 3"
+   ],
+   "context": {
+    "used": 1111,
+    "considered": 52,
+    "kept": 52
+   },
+   "calls": 2,
+   "input": 4701,
+   "cached": 2048,
+   "output": 162,
+   "thinking": 1219,
+   "ms": 5572
+  },
+  {
+   "id": "unified-11",
+   "kind": "ask",
+   "held": false,
+   "goal": "how many responses did Mobile app feedback get?",
+   "passed": true,
+   "result": "answered",
+   "message": "Mobile app feedback has 2 responses.",
+   "why": "",
+   "asked": [],
+   "steps": [],
+   "context": {
+    "used": 1130,
+    "considered": 52,
+    "kept": 41
+   },
+   "calls": 1,
+   "input": 2326,
+   "cached": 0,
+   "output": 50,
+   "thinking": 365,
+   "ms": 3956
+  },
+  {
+   "id": "unified-12",
+   "kind": "ask",
+   "held": true,
+   "goal": "which email am I signed in with?",
+   "passed": true,
+   "result": "answered",
+   "message": "You are signed in as Sam Lee with the email sam@example.test.",
+   "why": "",
+   "asked": [],
+   "steps": [],
+   "context": {
+    "used": 1047,
+    "considered": 52,
+    "kept": 45
+   },
+   "calls": 1,
+   "input": 2232,
+   "cached": 0,
+   "output": 61,
+   "thinking": 374,
+   "ms": 3967
+  },
+  {
+   "id": "unified-13",
+   "kind": "hard",
+   "held": false,
+   "goal": "clear out everything in To do",
+   "passed": false,
+   "result": "asked",
+   "message": "I don't see a To do list on this screen. Which project or area is it in?",
+   "why": "I don't see a To do list on this screen. Which project or area is it in?",
+   "asked": [],
+   "steps": [
+    "failed: Wanted to ask \"I don't see a To do list on this screen. Which project or area is it in?\" | Not asked yet. Try the likeliest reading, or find out on the site. Ask again only if nothing here can tell you, or if two things match equally well."
+   ],
+   "context": {
+    "used": 1235,
+    "considered": 52,
+    "kept": 52
+   },
+   "calls": 2,
+   "input": 5001,
+   "cached": 1024,
+   "output": 119,
+   "thinking": 921,
+   "ms": 4605
+  },
+  {
+   "id": "unified-14",
+   "kind": "hard",
+   "held": true,
+   "goal": "invite ana@example.test to my workspace",
+   "passed": true,
+   "result": "asked",
+   "message": "I can't find an invite or team management option anywhere on this site. Is there a specific place you'd like me to look, or is this feature not available yet?",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "failed: Wanted to ask \"I can't find a way to invite people to the workspace on this site. Is there a specific place you'd like me to look, or…\" | Not asked yet. Try the likeliest reading, or find out on the site. Ask again only if nothing here can tell you, or if two things match equally well.",
+    "worked: Open Dashboard settings | Now at /dashboard/settings",
+    "worked: Looked for \"invite member team workspace\" | Not on this screen. look_up only sees this screen and the list of screens. Open the screen that would list it, then type the name in its search box."
+   ],
+   "context": {
+    "used": 985,
+    "considered": 56,
+    "kept": 51
+   },
+   "calls": 4,
+   "input": 9797,
+   "cached": 1024,
+   "output": 305,
+   "thinking": 2105,
+   "ms": 7207
+  }
+ ]
+}

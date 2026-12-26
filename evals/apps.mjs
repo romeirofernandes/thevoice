@@ -7,7 +7,7 @@ if (!folder) throw new Error("Set EVAL_APPS to the folder holding atomic-crm, um
 const psql = process.env.PSQL ?? "psql";
 const sql = query => execFileSync(psql, ["-h", "localhost", "-p", process.env.UMAMI_DB_PORT ?? "55432", "-U", "umami", "umami", "-qtAc", query], { env: { ...process.env, PGOPTIONS: "-c client_min_messages=warning" }, encoding: "utf8" }).trim();
 const tables = ["website", "team", "team_user", "user", "link", "pixel", "board", "report", "segment"];
-let mongoose, saved;
+let mongoose;
 const mongo = async () => {
   if (mongoose) return mongoose.connection.db;
   mongoose = createRequire(path.join(folder, "unified/backend/server.js"))("mongoose");
@@ -60,9 +60,14 @@ export const apps = {
       await page.waitForURL(url => url.pathname.startsWith("/dashboard"), { timeout: 20_000 });
     },
     async reset() {
-      const db = await mongo(), names = ["projects", "feedbacks"];
-      saved ??= Object.fromEntries(await Promise.all(names.map(async name => [name, await db.collection(name).find().toArray()])));
-      for (const name of names) { await db.collection(name).deleteMany({}); if (saved[name].length) await db.collection(name).insertMany(saved[name]); }
+      // The first copy is kept in the database, so a run that was stopped halfway can't spoil the next one.
+      const db = await mongo();
+      for (const name of ["projects", "feedbacks"]) {
+        const kept = db.collection(`saved_${name}`);
+        if (!await kept.countDocuments()) await kept.insertMany(await db.collection(name).find().toArray());
+        await db.collection(name).deleteMany({});
+        await db.collection(name).insertMany(await kept.find().toArray());
+      }
     },
     data: async (_page, collection) => (await mongo()).collection(collection).find().toArray(),
   },

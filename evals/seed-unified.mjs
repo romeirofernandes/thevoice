@@ -10,6 +10,7 @@ const user = await User.findOne({ email: "sam@example.test" });
 if (!user) throw new Error("Sign in once first, so the account exists.");
 await Project.deleteMany({ userId: user._id });
 await Feedback.deleteMany({});
+for (const name of ["saved_projects", "saved_feedbacks"]) await mongoose.connection.db.collection(name).deleteMany({});
 const field = (type, label, required = false, options = []) => ({ type, label, required, options: options.map(value => ({ label: value, value })) });
 const make = async (name, description, fields, answers, issues = []) => {
   const project = await Project.create({ name, description, userId: user._id, fields, workbenchIssues: issues.map((issue, position) => ({ position, ...issue })) });

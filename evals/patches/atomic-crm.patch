@@ -1,0 +1,44 @@
+diff --git a/src/components/atomic-crm/providers/fakerest/dataGenerator/index.ts b/src/components/atomic-crm/providers/fakerest/dataGenerator/index.ts
+index bf04dd1..ce7ecb7 100644
+--- a/src/components/atomic-crm/providers/fakerest/dataGenerator/index.ts
++++ b/src/components/atomic-crm/providers/fakerest/dataGenerator/index.ts
+@@ -1,3 +1,5 @@
++import enUS from "faker/locale/en_US";
++import en from "faker/locale/en";
+ import { generateCompanies } from "./companies";
+ import { generateContactNotes } from "./contactNotes";
+ import { generateContacts } from "./contacts";
+@@ -10,6 +12,9 @@ import { generateTasks } from "./tasks";
+ import type { Db } from "./types";
+ 
+ export default (): Db => {
++  // Same people on every load, for the evals.
++  (enUS as any).seed(7);
++  (en as any).seed(7);
+   const db = {} as Db;
+   db.sales = generateSales(db);
+   db.tags = generateTags(db);
+diff --git a/vite.demo.config.ts b/vite.demo.config.ts
+index 8ae698d..40961fa 100644
+--- a/vite.demo.config.ts
++++ b/vite.demo.config.ts
+@@ -1,4 +1,5 @@
+ import tailwindcss from "@tailwindcss/vite";
++import voice from "usethevoice/vite";
+ import react from "@vitejs/plugin-react";
+ import path from "node:path";
+ import { visualizer } from "rollup-plugin-visualizer";
+@@ -15,11 +16,12 @@ export default defineConfig({
+     host: true,
+   },
+   plugins: [
++    voice({ entry: "demo/main.tsx" }),
+     react(),
+     tailwindcss(),
+     runtimeConfig(),
+     visualizer({
+-      open: process.env.NODE_ENV !== "CI",
++      open: false,
+       filename: "./dist/stats.html",
+     }),
+     createHtmlPlugin({

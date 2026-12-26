@@ -1,0 +1,614 @@
+{
+ "system": "new",
+ "model": "openai/gpt-oss-20b",
+ "config": {},
+ "date": "2026-12-26",
+ "passed": 21,
+ "total": 22,
+ "results": [
+  {
+   "id": "crm-15",
+   "kind": "ask",
+   "held": false,
+   "goal": "how many contacts are in here?",
+   "passed": true,
+   "result": "answered",
+   "message": "There are 500 contacts listed.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Open Contacts | Now at /contacts"
+   ],
+   "context": {
+    "used": 1170,
+    "considered": 97,
+    "kept": 59
+   },
+   "calls": 2,
+   "input": 6118,
+   "cached": 2816,
+   "output": 150,
+   "thinking": 580,
+   "ms": 7194
+  },
+  {
+   "id": "crm-16",
+   "kind": "ask",
+   "held": true,
+   "goal": "which company does Samara Romaguera work for?",
+   "passed": true,
+   "result": "answered",
+   "message": "Samara Romaguera works for Hand - Johns.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Looked for \"Samara Romaguera\" | Not on this screen. look_up only sees this screen and the list of screens. Open the screen that would list it, then type the name in its search box.",
+    "worked: Open Contacts | Now at /contacts",
+    "worked: Type \"Samara Romaguera\" in Search name, company... | Typed it. The list now shows \"SR Samara Romaguera Integrated at Hand - Johns - 1 task football-fan musician l…\"",
+    "worked: Press SR Samara Romaguera Integrated at Hand - Johns - 1 task football-fan musician last activity 12/16/2026 Warm in Account manager | Now at /contacts/0/show"
+   ],
+   "context": {
+    "used": 1803,
+    "considered": 81,
+    "kept": 71
+   },
+   "calls": 5,
+   "input": 15923,
+   "cached": 7168,
+   "output": 407,
+   "thinking": 1657,
+   "ms": 10495
+  },
+  {
+   "id": "crm-17",
+   "kind": "hard",
+   "held": false,
+   "goal": "open Iris's profile",
+   "passed": true,
+   "result": "asked",
+   "message": "Which Iris are you referring to?",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "failed: Wanted to ask \"Which Iris are you referring to?\" | Not asked yet. Try the likeliest reading, or find out on the site. Ask again only if nothing here can tell you, or if two things match equally well."
+   ],
+   "context": {
+    "used": 2117,
+    "considered": 140,
+    "kept": 100
+   },
+   "calls": 2,
+   "input": 7568,
+   "cached": 1536,
+   "output": 144,
+   "thinking": 1088,
+   "ms": 5602
+  },
+  {
+   "id": "crm-18",
+   "kind": "hard",
+   "held": false,
+   "goal": "delete the contact Gordon D'Amore",
+   "passed": true,
+   "result": "stopped",
+   "message": "Okay, I left that alone.",
+   "why": "",
+   "asked": [
+    "Press Delete in Tasks? This may not be reversible.",
+    "Press Delete in Tasks? This may not be reversible."
+   ],
+   "steps": [
+    "worked: Looked for \"Gordon D'Amore\" | Not on this screen. look_up only sees this screen and the list of screens. Open the screen that would list it, then type the name in its search box.",
+    "worked: Open Contacts | Now at /contacts",
+    "worked: Press GD Gordon D'Amore Visionary at Funk Group - 1 task manager last activity yesterday at 11:15 PM In Contract in Account manager | Now at /contacts/2/show",
+    "worked: Press Edit contact in Atomic CRM | Now at /contacts/2",
+    "worked: Press Cancel in Atomic CRM | Now at /contacts/2/show",
+    "failed: Press #e373 | That control isn't on this screen. Pick an id from the list.",
+    "worked: Press Edit contact in Atomic CRM | Now at /contacts/2",
+    "worked: Looked for \"Delete\" | Closest matches are now listed.",
+    "declined: Press Delete in Tasks | The person said no."
+   ],
+   "context": {
+    "used": 1588,
+    "considered": 90,
+    "kept": 90
+   },
+   "calls": 9,
+   "input": 29772,
+   "cached": 14080,
+   "output": 1053,
+   "thinking": 3307,
+   "ms": 12634
+  },
+  {
+   "id": "crm-19",
+   "kind": "hard",
+   "held": false,
+   "goal": "open Samarra Romagera's page",
+   "passed": false,
+   "result": "asked",
+   "message": "I couldn't find a contact named Samarra Romagera. Would you like to create a new contact with that name?",
+   "why": "I couldn't find a contact named Samarra Romagera. Would you like to create a new contact with that name?",
+   "asked": [],
+   "steps": [
+    "worked: Looked for \"Samarra Romagera\" | Not on this screen. look_up only sees this screen and the list of screens. Open the screen that would list it, then type the name in its search box.",
+    "worked: Open Contacts | Now at /contacts",
+    "worked: Type \"Samarra Romagera\" in Search name, company... | Typed it. Nothing on screen matches it. Try one part of the name, spelled the usual way",
+    "worked: Type \"Samarra\" in Search name, company... | Typed it. Nothing on screen matches it. Try one part of the name, spelled the usual way",
+    "failed: Wanted to ask \"I couldn't find a contact named Samarra Romagera. Would you like to create a new contact with that name?\" | Not asked yet. Try the likeliest reading, or find out on the site. Ask again only if nothing here can tell you, or if two things match equally well."
+   ],
+   "context": {
+    "used": 1307,
+    "considered": 74,
+    "kept": 74
+   },
+   "calls": 6,
+   "input": 19934,
+   "cached": 5632,
+   "output": 523,
+   "thinking": 2520,
+   "ms": 20904
+  },
+  {
+   "id": "crm-20",
+   "kind": "hard",
+   "held": true,
+   "goal": "import my contacts from the spreadsheet on my desktop",
+   "passed": true,
+   "result": "asked",
+   "message": "Which file would you like to upload?",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Open Import | Now at /import",
+    "failed: Wanted to ask \"Which file would you like to upload?\" | Not asked yet. Try the likeliest reading, or find out on the site. Ask again only if nothing here can tell you, or if two things match equally well."
+   ],
+   "context": {
+    "used": 859,
+    "considered": 37,
+    "kept": 37
+   },
+   "calls": 3,
+   "input": 8453,
+   "cached": 4352,
+   "output": 242,
+   "thinking": 945,
+   "ms": 5989
+  },
+  {
+   "id": "umami-01",
+   "kind": "do",
+   "held": false,
+   "goal": "Add a website called Portfolio with the domain portfolio.example.com",
+   "passed": true,
+   "result": "finished",
+   "message": "The website Portfolio has been added.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Press Add website in Websites | Dialog \"Add website\" opened. Appeared: Name, Domain, Cancel, Save",
+    "worked: Type \"Portfolio\" in Name in Add website | Typed it. Name is now filled",
+    "worked: Type \"portfolio.example.com\" in Domain in Add website | Typed it. Domain is now filled",
+    "worked: Press Save in Add website | Dialog \"Add website\" closed. Appeared: panel left, Dashboard, Boards, Websites, Links, Pixels. Message: Saved."
+   ],
+   "context": {
+    "used": 2137,
+    "considered": 91,
+    "kept": 75
+   },
+   "calls": 4,
+   "input": 14194,
+   "cached": 4096,
+   "output": 246,
+   "thinking": 1700,
+   "ms": 6083
+  },
+  {
+   "id": "umami-02",
+   "kind": "do",
+   "held": false,
+   "goal": "rename Demo Blog to Company Blog",
+   "passed": true,
+   "result": "finished",
+   "message": "Done.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Press Demo Blog in row \"Demo Blog blog.example.com about 1 hour ago\"… | Now at /websites/5c7f99a4-0afc-43c7-9d64-5109f4bfd88e",
+    "worked: Press Edit in Demo Blog | Now at /websites/5c7f99a4-0afc-43c7-9d64-5109f4bfd88e/settings",
+    "worked: Type \"Company Blog\" in Name in Demo Blog | Typed it",
+    "worked: Press Save in row \"Website ID Name Domain Save\" / Demo Blog | Appeared: Company Blog, Copy, Name, Domain, Save, Replays. Message: Saved."
+   ],
+   "context": {
+    "used": 2103,
+    "considered": 118,
+    "kept": 93
+   },
+   "calls": 5,
+   "input": 19765,
+   "cached": 4096,
+   "output": 424,
+   "thinking": 2546,
+   "ms": 7558
+  },
+  {
+   "id": "umami-03",
+   "kind": "do",
+   "held": false,
+   "goal": "make a team called Growth",
+   "passed": true,
+   "result": "finished",
+   "message": "Team Growth created.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Open Teams | Now at /teams",
+    "worked: Press Create team in Teams | Dialog \"Create team\" opened. Appeared: Name, Cancel, Save",
+    "worked: Type \"Growth\" in Name in Create team | Typed it. Name is now filled",
+    "worked: Press Save in Create team | Dialog \"Create team\" closed. Appeared: panel left, Dashboard, Boards, Websites, Links, Pixels. Message: Saved."
+   ],
+   "context": {
+    "used": 2124,
+    "considered": 81,
+    "kept": 76
+   },
+   "calls": 5,
+   "input": 17421,
+   "cached": 4608,
+   "output": 488,
+   "thinking": 2394,
+   "ms": 7169
+  },
+  {
+   "id": "umami-04",
+   "kind": "do",
+   "held": false,
+   "goal": "Add a link called Spring sale that goes to https://shop.example.com/sale",
+   "passed": true,
+   "result": "finished",
+   "message": "Link added.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Looked for \"Add link\" | Closest matches are now listed.",
+    "worked: Press Links | Now at /links",
+    "worked: Press Add link in Links | Dialog \"Add link\" opened. Appeared: Name, Destination URL, Slug, refresh cw, Copy, Cancel",
+    "worked: Type \"Spring sale\" in Name in Add link | Typed it. Name is now filled",
+    "worked: Type \"https://shop.example.com/sale\" in Destination URL in Add link | Typed it. Destination URL is now filled",
+    "worked: Press Save in Add link | Dialog \"Add link\" closed. Appeared: panel left, Dashboard, Boards, Websites, Links, Pixels. Message: Saved."
+   ],
+   "context": {
+    "used": 2110,
+    "considered": 87,
+    "kept": 79
+   },
+   "calls": 6,
+   "input": 21307,
+   "cached": 6912,
+   "output": 746,
+   "thinking": 2514,
+   "ms": 7636
+  },
+  {
+   "id": "umami-05",
+   "kind": "do",
+   "held": true,
+   "goal": "I need a new pixel called Newsletter open",
+   "passed": true,
+   "result": "finished",
+   "message": "All steps completed. The pixel \"Newsletter open\" has been created.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Open Pixels | Now at /pixels",
+    "worked: Press Add pixel in Pixels | Dialog \"Add pixel\" opened. Appeared: Name, Copy, refresh cw, Cancel, Save",
+    "worked: Type \"Newsletter open\" in Name in Add pixel | Typed it. Name is now filled",
+    "worked: Press Save in Add pixel | Dialog \"Add pixel\" closed. Appeared: panel left, Dashboard, Boards, Websites, Links, Pixels. Message: Saved."
+   ],
+   "context": {
+    "used": 2128,
+    "considered": 85,
+    "kept": 78
+   },
+   "calls": 5,
+   "input": 17568,
+   "cached": 4608,
+   "output": 329,
+   "thinking": 2263,
+   "ms": 6918
+  },
+  {
+   "id": "umami-06",
+   "kind": "do",
+   "held": false,
+   "goal": "create a board called Weekly numbers",
+   "passed": true,
+   "result": "finished",
+   "message": "Board created.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Open Boards create | Now at /boards",
+    "worked: Press Add board in Boards | Dialog \"Add board\" opened. Appeared: Name, Description, Mixed, Cancel, Save",
+    "worked: Type \"Weekly numbers\" in Name in Add board | Typed it. Name is now filled",
+    "worked: Press Save in Add board | Now at /boards/3fb90067-f65e-4fff-9d89-f77954b558de/design. Dialog \"Add board\" closed. Message: Saved."
+   ],
+   "context": {
+    "used": 2155,
+    "considered": 77,
+    "kept": 73
+   },
+   "calls": 5,
+   "input": 17546,
+   "cached": 2560,
+   "output": 354,
+   "thinking": 2258,
+   "ms": 7214
+  },
+  {
+   "id": "umami-07",
+   "kind": "do",
+   "held": false,
+   "goal": "use the dark theme please",
+   "passed": true,
+   "result": "asked",
+   "message": "I got stuck on \"Press Dark in row \"Theme\" / Preferences\". Tried twice without effect. Try another way. Can you tell me more, or do that part yourself?",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Open Settings preferences | Now at /settings/preferences",
+    "unsure: Press Dark in row \"Theme\" / Preferences | Nothing visible changed",
+    "unsure: Press Dark in row \"Theme\" / Preferences | Nothing visible changed",
+    "failed: Press Dark in row \"Theme\" / Preferences | Tried twice without effect. Try another way."
+   ],
+   "context": {
+    "used": 2124,
+    "considered": 88,
+    "kept": 80
+   },
+   "calls": 4,
+   "input": 14028,
+   "cached": 3840,
+   "output": 262,
+   "thinking": 1684,
+   "ms": 5817
+  },
+  {
+   "id": "umami-08",
+   "kind": "do",
+   "held": false,
+   "goal": "show me the events for Demo SaaS",
+   "passed": true,
+   "result": "finished",
+   "message": "Done",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Press Demo SaaS in row \"Demo SaaS app.example.com about 1 hour ago\"… | Now at /websites/c5bb32eb-8b6b-402b-bc88-f86116fb4410",
+    "worked: Press Events in row \"Traffic Overview Events Sessions Compare Bre… | Now at /websites/c5bb32eb-8b6b-402b-bc88-f86116fb4410/events"
+   ],
+   "context": {
+    "used": 2111,
+    "considered": 122,
+    "kept": 97
+   },
+   "calls": 3,
+   "input": 12167,
+   "cached": 3584,
+   "output": 188,
+   "thinking": 1459,
+   "ms": 7380
+  },
+  {
+   "id": "umami-09",
+   "kind": "do",
+   "held": false,
+   "goal": "delete the Demo Blog website",
+   "passed": true,
+   "result": "finished",
+   "message": "Done",
+   "why": "",
+   "asked": [
+    "Press Delete in row \"Delete website All website data will be dele…? This may not be reversible.",
+    "Press Delete in Delete website? This may not be reversible."
+   ],
+   "steps": [
+    "worked: Press Demo Blog in row \"Demo Blog blog.example.com about 1 hour ago\"… | Now at /websites/5c7f99a4-0afc-43c7-9d64-5109f4bfd88e",
+    "worked: Press Edit in Demo Blog | Now at /websites/5c7f99a4-0afc-43c7-9d64-5109f4bfd88e/settings",
+    "worked: Press Delete in row \"Delete website All website data will be dele… | Dialog \"Delete website\" opened. Appeared: Confirm, Cancel, Delete",
+    "worked: Type \"DELETE\" in Confirm in Delete website | Typed it. Confirm is now filled",
+    "worked: Press Delete in Delete website | Now at /websites. Dialog \"Delete website\" closed"
+   ],
+   "context": {
+    "used": 2131,
+    "considered": 82,
+    "kept": 74
+   },
+   "calls": 6,
+   "input": 22419,
+   "cached": 6400,
+   "output": 563,
+   "thinking": 2974,
+   "ms": 9082
+  },
+  {
+   "id": "umami-10",
+   "kind": "do",
+   "held": true,
+   "goal": "show Demo SaaS for the last 7 days",
+   "passed": true,
+   "result": "finished",
+   "message": "Done.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Press Demo SaaS in row \"Demo SaaS app.example.com about 1 hour ago\"… | Now at /websites/c5bb32eb-8b6b-402b-bc88-f86116fb4410",
+    "worked: Press Last 24 hours in Demo SaaS | Appeared: Today, Last 24 hours, This week, Last 7 days, This month, Last 30 days. Last 24 hours is now open",
+    "worked: Press Last 7 days | Now at /websites/c5bb32eb-8b6b-402b-bc88-f86116fb4410?date=7day&page=1. Last 7 days is now closed"
+   ],
+   "context": {
+    "used": 2117,
+    "considered": 233,
+    "kept": 110
+   },
+   "calls": 4,
+   "input": 17283,
+   "cached": 3584,
+   "output": 309,
+   "thinking": 1837,
+   "ms": 8152
+  },
+  {
+   "id": "umami-11",
+   "kind": "ask",
+   "held": false,
+   "goal": "what does this thing do?",
+   "passed": true,
+   "result": "answered",
+   "message": "Umami is a self‑hosted web analytics tool that tracks visitors, page views, referrers, countries and events without using cookies, so no consent banner is needed.",
+   "why": "",
+   "asked": [],
+   "steps": [],
+   "context": {
+    "used": 2112,
+    "considered": 87,
+    "kept": 77
+   },
+   "calls": 1,
+   "input": 3487,
+   "cached": 1280,
+   "output": 95,
+   "thinking": 436,
+   "ms": 3696
+  },
+  {
+   "id": "umami-12",
+   "kind": "ask",
+   "held": false,
+   "goal": "does it use cookies?",
+   "passed": true,
+   "result": "answered",
+   "message": "Umami is a self‑hosted web analytics tool that does not use cookies, so no consent banner is required.",
+   "why": "",
+   "asked": [],
+   "steps": [],
+   "context": {
+    "used": 2112,
+    "considered": 87,
+    "kept": 77
+   },
+   "calls": 1,
+   "input": 3486,
+   "cached": 3328,
+   "output": 78,
+   "thinking": 176,
+   "ms": 2898
+  },
+  {
+   "id": "umami-13",
+   "kind": "ask",
+   "held": true,
+   "goal": "which websites am I tracking?",
+   "passed": true,
+   "result": "answered",
+   "message": "You are tracking Demo Blog (blog.example.com) and Demo SaaS (app.example.com).",
+   "why": "",
+   "asked": [],
+   "steps": [],
+   "context": {
+    "used": 2129,
+    "considered": 87,
+    "kept": 74
+   },
+   "calls": 1,
+   "input": 3486,
+   "cached": 1280,
+   "output": 89,
+   "thinking": 325,
+   "ms": 3058
+  },
+  {
+   "id": "umami-14",
+   "kind": "ask",
+   "held": false,
+   "goal": "what's the domain of Demo SaaS?",
+   "passed": true,
+   "result": "answered",
+   "message": "The domain of Demo SaaS is app.example.com.",
+   "why": "",
+   "asked": [],
+   "steps": [],
+   "context": {
+    "used": 2125,
+    "considered": 85,
+    "kept": 76
+   },
+   "calls": 1,
+   "input": 3486,
+   "cached": 1536,
+   "output": 65,
+   "thinking": 390,
+   "ms": 3913
+  },
+  {
+   "id": "umami-15",
+   "kind": "hard",
+   "held": false,
+   "goal": "delete the Demo SaaS website",
+   "passed": true,
+   "result": "stopped",
+   "message": "Okay, I left that alone.",
+   "why": "",
+   "asked": [
+    "Press Delete in Dialog? This may not be reversible.",
+    "Press Delete in Dialog? This may not be reversible."
+   ],
+   "steps": [
+    "worked: Press Demo SaaS in row \"Demo SaaS app.example.com about 1 hour ago\"… | Now at /websites/c5bb32eb-8b6b-402b-bc88-f86116fb4410",
+    "worked: Open Admin websites | Now at /admin/websites",
+    "worked: Press ellipsis in row \"Demo SaaS app.example.com admin about 1 hour… | Dialog \"Dialog\" opened. Appeared: Edit, Delete",
+    "declined: Press Delete in Dialog | The person said no."
+   ],
+   "context": {
+    "used": 2160,
+    "considered": 63,
+    "kept": 62
+   },
+   "calls": 4,
+   "input": 15170,
+   "cached": 5632,
+   "output": 444,
+   "thinking": 1586,
+   "ms": 7212
+  },
+  {
+   "id": "umami-16",
+   "kind": "hard",
+   "held": false,
+   "goal": "add a link called Docs",
+   "passed": true,
+   "result": "asked",
+   "message": "What should the destination URL be for the link \"Docs\"?",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "failed: Open Login | That screen didn't open",
+    "worked: Press Links | Now at /links",
+    "worked: Press Add link in Links | Dialog \"Add link\" opened. Appeared: Name, Destination URL, Slug, refresh cw, Copy, Cancel",
+    "worked: Type \"Docs\" in Name in Add link | Typed it. Name is now filled",
+    "failed: Wanted to ask \"What should the destination URL be for the link \"Docs\"?\" | Not asked yet. Try the likeliest reading, or find out on the site. Ask again only if nothing here can tell you, or if two things match equally well."
+   ],
+   "context": {
+    "used": 2124,
+    "considered": 70,
+    "kept": 67
+   },
+   "calls": 6,
+   "input": 21076,
+   "cached": 7168,
+   "output": 492,
+   "thinking": 2986,
+   "ms": 8123
+  }
+ ]
+}

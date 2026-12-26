@@ -10,10 +10,10 @@
   "scripts": {
     "dev": "npm run build -w usethevoice && npm run dev -w @thevoice/web",
     "build": "npm run build -w usethevoice && npm run build -w @thevoice/web",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "npm run build -w usethevoice && tsc --noEmit",
     "test": "vitest run",
     "test:browser": "playwright test",
-    "check": "npm run typecheck && npm test && npm run build",
+    "check": "npm run typecheck && npm test && npm run build -w @thevoice/web",
     "deploy": "npm run deploy -w @thevoice/web"
   },
   "devDependencies": {
