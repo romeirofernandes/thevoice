@@ -1,0 +1,27 @@
+{
+  "name": "usethevoice",
+  "version": "0.1.0",
+  "description": "Let people ask your site anything and tell it what to do",
+  "type": "module",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/romeirofernandes/thevoice.git", "directory": "packages/usethevoice" },
+  "bin": { "usethevoice": "dist/cli.js" },
+  "files": ["dist", "LICENSE"],
+  "engines": { "node": ">=20" },
+  "sideEffects": ["*.css"],
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+    "./server": { "types": "./dist/server.d.ts", "import": "./dist/server.js" },
+    "./node": { "types": "./dist/node.d.ts", "import": "./dist/node.js" },
+    "./vite": { "types": "./dist/vite.d.ts", "import": "./dist/vite.js" },
+    "./styles.css": "./dist/styles.css"
+  },
+  "scripts": { "build": "tsup && cp src/react/styles.css dist/styles.css && cp ../../LICENSE LICENSE" },
+  "dependencies": {
+    "@hugeicons/core-free-icons": "^3.3.0",
+    "@hugeicons/react": "^1.1.10",
+    "typescript": "^5.9.0",
+    "zod": "^4.1.0"
+  },
+  "peerDependencies": { "react": ">=18", "react-dom": ">=18" }
+}

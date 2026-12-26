@@ -1,0 +1,62 @@
+/* Colours and font are read from the host app. Override any --utv-* variable on [data-usethevoice]. */
+.utv, .utv * { box-sizing: border-box; margin: 0; }
+.utv {
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --line: color-mix(in srgb, var(--utv-ink, #18181b) 14%, transparent);
+  --quiet: color-mix(in srgb, var(--utv-ink, #18181b) 72%, var(--utv-back, #fff));
+  position: fixed; z-index: 2147483000; bottom: max(20px, env(safe-area-inset-bottom)); right: 20px;
+  display: grid; justify-items: end; align-items: end; pointer-events: none;
+  font: 400 15px/1.45 var(--utv-font, system-ui, sans-serif); color: var(--utv-ink, #18181b);
+  letter-spacing: normal; text-align: left;
+}
+.utv-bottom-left { right: auto; left: 20px; justify-items: start; }
+.utv > * { grid-area: 1 / 1; }
+.utv button { font: inherit; border: 0; cursor: pointer; color: inherit; background: none; padding: 0; touch-action: manipulation; }
+.utv button:disabled { cursor: default; opacity: 0.55; }
+.utv button:focus-visible { outline: 2px solid var(--utv-brand, #18181b); outline-offset: 2px; }
+.utv-launch, .utv-round {
+  display: grid; place-items: center; border-radius: 50%; flex: none;
+  background: var(--utv-brand, #18181b) !important; color: var(--utv-on-brand, #fff) !important;
+  transition: transform 160ms var(--ease), opacity 160ms var(--ease);
+}
+.utv-launch { width: 52px; height: 52px; pointer-events: auto; box-shadow: 0 1px 2px rgb(0 0 0 / 0.16), 0 8px 24px rgb(0 0 0 / 0.16); }
+.utv-launch[data-open="true"] { opacity: 0; transform: scale(0.9); pointer-events: none; }
+.utv-round { width: 44px; height: 44px; }
+.utv-launch:active, .utv-round:active, .utv-approve button:active { transform: scale(0.96); }
+.utv-panel {
+  width: min(372px, calc(100vw - 40px)); max-height: min(560px, calc(100dvh - 40px)); overflow: auto; overscroll-behavior: contain;
+  display: grid; gap: 12px; padding: 16px; border-radius: 22px; pointer-events: auto;
+  background: var(--utv-back, #fff); box-shadow: 0 0 0 1px var(--line), 0 2px 6px rgb(0 0 0 / 0.08), 0 18px 48px rgb(0 0 0 / 0.18);
+  transform-origin: bottom right; transition: transform 200ms var(--ease), opacity 160ms var(--ease);
+}
+.utv-bottom-left .utv-panel { transform-origin: bottom left; }
+.utv-panel[data-open="false"] { opacity: 0; transform: scale(0.95) translateY(6px); pointer-events: none; }
+.utv header { display: flex; align-items: flex-start; gap: 8px; }
+.utv header p { flex: 1; font-weight: 600; overflow-wrap: anywhere; text-wrap: pretty; padding-top: 2px; }
+.utv-icon { position: relative; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; color: var(--quiet) !important; }
+.utv-icon::after { content: ""; position: absolute; inset: -8px; }
+.utv-steps { list-style: none; padding: 0; display: grid; gap: 6px; font-size: 14px; color: var(--quiet); }
+.utv-steps li { display: flex; gap: 8px; overflow-wrap: anywhere; min-width: 0; animation: utv-in 200ms var(--ease); }
+.utv-steps svg { flex: none; margin-top: 3px; }
+.utv-steps span { min-width: 0; }
+.utv-steps li[data-status="failed"], .utv-steps li[data-status="unsure"] { color: var(--utv-ink); }
+.utv-message { overflow-wrap: anywhere; text-wrap: pretty; min-height: 1.45em; }
+.utv-message[data-busy="true"] { animation: utv-breathe 1.6s ease-in-out infinite; }
+.utv-sources { font-size: 13px; color: var(--quiet); overflow-wrap: anywhere; }
+.utv-approve { display: flex; gap: 8px; }
+.utv-approve button { min-height: 44px; padding: 0 16px; border-radius: 12px; font-weight: 600; box-shadow: inset 0 0 0 1px var(--line); transition: transform 160ms var(--ease); }
+.utv-approve button:first-child { background: var(--utv-brand, #18181b); color: var(--utv-on-brand, #fff); box-shadow: none; }
+.utv form { display: flex; gap: 8px; align-items: center; }
+.utv form input {
+  flex: 1; min-width: 0; height: 44px; padding: 0 14px; border-radius: 14px; border: 0; outline: 0; font: inherit; font-size: 16px; color: inherit;
+  background: color-mix(in srgb, var(--utv-ink, #18181b) 6%, var(--utv-back, #fff)); box-shadow: inset 0 0 0 1px var(--line);
+}
+.utv form input:focus-visible { box-shadow: inset 0 0 0 2px var(--utv-brand, #18181b); }
+.utv form input::placeholder { color: var(--quiet); opacity: 1; }
+.utv-wave { display: flex; gap: 3px; align-items: center; height: 22px; }
+.utv-wave i { width: 3px; height: 22px; border-radius: 2px; background: currentColor; transform: scaleY(0.2); }
+@keyframes utv-in { from { opacity: 0; transform: translateY(4px); } }
+@keyframes utv-breathe { 50% { opacity: 0.55; } }
+@media (hover: hover) and (pointer: fine) { .utv-launch:hover { transform: scale(1.04); } .utv-launch:active { transform: scale(0.96); } }
+@media (prefers-reduced-motion: reduce) { .utv *, .utv-panel { animation: none !important; transition-duration: 1ms !important; } .utv-panel[data-open="false"], .utv-launch[data-open="true"] { transform: none; } }
+@media print { .utv { display: none; } }
