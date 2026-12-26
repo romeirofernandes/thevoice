@@ -152,6 +152,8 @@ export class VoiceAgent {
     const steps = [...earlier];
     const lookUps: string[] = [];
     const notes: string[] = [];
+    /** Presses it asked for along with some typing. Only typing goes together, so these are still owed. */
+    const owed = new Map<string, string>();
     let nudged = false;
     this.granted = undefined;
     this.update({ status: "thinking", message: "Thinking…", goal, steps, sources: [], result: undefined, trace: undefined, pending: undefined });
@@ -168,10 +170,11 @@ export class VoiceAgent {
       for (let turns = steps.length; turns < limit; turns++) {
         signal.throwIfAborted();
         const screen = host.read();
+        for (const id of owed.keys()) if (!screen.items.some(item => item.id === id)) owed.delete(id);
         const context = pickContext({ goal, screen, map, flows, steps, chat: this.chat.slice(0, -1), lookUps, budget: this.options.budget });
         this.update({ status: "thinking", trace: context.trace, message: steps.length ? "Checking what changed…" : "Thinking…" });
         const decision = await this.plan({
-          now: new Date().toLocaleString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }), goal, context: context.text, notes, chat: this.chat.slice(0, -1).slice(-6),
+          now: new Date().toLocaleString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }), goal, context: context.text, notes: owed.size ? [...notes.slice(-5), clip(`Not pressed yet, only typing can go together: ${[...owed.values()].map(name => `"${clip(name, 40)}"`).join(", ")}. Press them one at a time.`, 200)] : notes, chat: this.chat.slice(0, -1).slice(-6),
           steps: steps.map((step, i) => clip(`${i + 1}. ${step.label}: ${step.status}. ${step.evidence}`, 260)),
         }, signal);
         signal.throwIfAborted();
@@ -217,8 +220,14 @@ export class VoiceAgent {
           if (!await this.perform({ action, goal, screen, context, steps, record, signal })) return;
           if (steps.at(-1)?.status !== "worked") break;
         }
-        const looping = steps.filter(step => step.evidence === already).length >= 2;
+        if (first.operation === "fill") for (const other of decision.also) {
+          const item = context.targets.get(other.target);
+          if (item && "kind" in item && item.kind !== "field" && !item.disabled) owed.set(item.id, item.name);
+        }
+        for (const step of steps) if (step.status === "worked") owed.delete(step.action.target);
+        const looping = steps.filter(step => step.evidence.startsWith(already)).length >= 2;
         if (looping && steps.some(step => step.evidence.endsWith(noMatch))) return this.finish("asked", "I searched for that and couldn't find it. Is the name right?");
+        if (looping && owed.size) return this.finish("stopped", `I got part of the way, but I didn't press "${[...owed.values()][0]}". Can you press it, or ask me again?`);
         if (looping) return this.finish("finished", "Done, as far as I can tell. Have a quick look.");
         if (this.stuck(steps)) return this.giveUp(steps);
       }

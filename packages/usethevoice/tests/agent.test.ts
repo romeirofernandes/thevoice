@@ -71,6 +71,22 @@ describe("agent", () => {
     await pending(agent); agent.decline(); await run;
     expect(acted).toHaveLength(0);
   });
+  it("remembers a press it couldn't do along with the typing", async () => {
+    const plan = [decide({ operation: "fill", target: "f", value: "tuna", also: [{ target: "b", value: "" }, { target: "t", value: "" }] }), click("t"), click("b"), decide({ kind: "finished", say: "Added." })];
+    const { agent, acted, planner } = setup(plan, [{ id: "f", kind: "field", name: "New item" }, button("b", "Add item"), { id: "t", kind: "toggle", name: "Nap" }]);
+    await agent.send("add tuna and tick off the nap");
+    const notes = planner.mock.calls.map(call => (call as unknown as [{ notes: string[] }])[0].notes.join(" "));
+    expect(notes[1]).toContain('"Add item", "Nap"');
+    expect(notes[2]).toContain('"Add item"'); expect(notes[2]).not.toContain("Nap");
+    expect(notes[3]).toBe("");
+    expect(acted.map(item => item.target)).toEqual(["f", "t", "b"]);
+  });
+  it("doesn't call it done while a press is missing", async () => {
+    const { agent } = setup([decide({ operation: "fill", target: "f", value: "tuna", also: [{ target: "b", value: "" }] }), click("t")], [{ id: "f", kind: "field", name: "New item" }, button("b", "Add item"), { id: "t", kind: "toggle", name: "Nap" }]);
+    await agent.send("add tuna and tick off the nap");
+    expect(agent.getState().result).toBe("stopped");
+    expect(agent.getState().message).toContain('"Add item"');
+  });
   it("doesn't repeat what already worked, and ends when the model keeps trying", async () => {
     const { agent, acted } = setup([decide({ operation: "action", target: "a:wake" })], [{ id: "a:wake", kind: "action", name: "Wake the cat up" }]);
     await agent.send("wake the cat up");
