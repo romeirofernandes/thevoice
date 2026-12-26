@@ -29,10 +29,12 @@ const marked = new Marked({ renderer: {
 const sections = [...text.matchAll(/^## (.+)$/gm)].map(found => found[1]);
 const questions = [...text.slice(text.indexOf("## questions people ask")).matchAll(/^### (.+)\n\n([\s\S]*?)(?=\n### |\n## |$(?![\s\S]))/gm)].map(([, name, answer]) => ({ "@type": "Question", name, acceptedAnswer: { "@type": "Answer", text: plain(answer) } }));
 const data = value => `<script type="application/ld+json">${JSON.stringify(value).replace(/</g, "\\u003c")}</script>`;
-export const contents = sections.map(name => ({ id: slug(name), label: plain(name) }));
+// Curly quotes for reading. Code keeps the straight ones, and so do the files agents read.
+const curly = html => html.replace(/(<pre[\s\S]*?<\/pre>|<code[\s\S]*?<\/code>|<[^>]+>)|&#39;|&quot;|['"]/g, (mark, skip, at) => skip ?? (mark === "'" || mark === "&#39;" ? "’" : /[\s(>]/.test(html[at - 1] ?? " ") ? "“" : "”"));
+export const contents = sections.map(name => ({ id: slug(name), label: curly(plain(name)) }));
 /** Fills docs.html with the guide, the same way when developing and when building. */
 export const docs = () => ({ name: "docs", transformIndexHtml: { order: "post", handler(html) {
-  const parts = { data: data({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: questions }), contents: `<script type="application/json" id="contents">${JSON.stringify(contents)}</script>`, guide: marked.parse(text) };
+  const parts = { data: data({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: questions }), contents: `<script type="application/json" id="contents">${JSON.stringify(contents)}</script>`, guide: curly(marked.parse(text)) };
   return html.replace(/<!--(data|contents|guide)-->/g, (_, part) => parts[part]);
 } } });
 export function writeForAgents() {

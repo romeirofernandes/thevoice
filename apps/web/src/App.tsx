@@ -60,16 +60,16 @@ function Page({ awake, rest }: { awake: boolean; rest: () => void }) {
       <nav aria-label="Main"><a className="name" href="#top">the voice</a><span><a className="plain" href="/docs">Docs</a><a className="plain" href={github}>GitHub</a><Mute /></span></nav>
       <div className="pitch" id="top">
         <h1>Clicking is a lot of work.</h1>
-        <p>Add one command to your app. People say what they want, and it gets done.</p>
+        <p><span>Add one command to your app.</span> <span>People say what they want, and it gets done.</span></p>
+        <div className="actions" ref={hero}><Command /><Talk here={!away} note={note} /></div>
       </div>
-      <div className="actions" ref={hero}><Command /><Talk here={!away} note={note} /></div>
     </header>
     <div className="dock" data-shown={docked} inert={!docked}><Talk here={docked} note={note} /></div>
     <main>
       <section className="try" aria-labelledby="try-title">
         <div className="words">
           <h2 id="try-title">Go on, ask it something</h2>
-          <p>This page runs the real thing. It can see the cat's list, tick things off and add to it, and it asks before it removes anything.</p>
+          <p>This page runs the real thing. It can see the cat’s list, tick things off and add to it, and it asks before it removes anything.</p>
           {/* Hidden from the assistant. These are for people, not things on the site. */}
           <SharedLayoutBg as="ul" className="requests" pillClassName="glide" inset={0} data-usethevoice="">{requests.map(text => <li key={text}><button type="button" disabled={busy} onClick={() => voice.send(text)}><span>{text}</span><HugeiconsIcon icon={ArrowRight02Icon} size={24} strokeWidth={2} /></button></li>)}</SharedLayoutBg>
         </div>
@@ -85,15 +85,15 @@ function Page({ awake, rest }: { awake: boolean; rest: () => void }) {
         <dl>
           <div><dt>Your code stays home</dt><dd>A parser on your machine lists your screens and buttons in a file you can read. No AI sees the source.</dd></div>
           <div><dt>Your key, your limits</dt><dd>The key never leaves your server, and there are caps for each visitor and each day.</dd></div>
-          <div><dt>It asks first</dt><dd>Deleting, sending, paying and changing access all wait for a yes. Text on a page can't give it orders.</dd></div>
-          <div><dt>What it can't do</dt><dd>Upload files, drag things around, or press a button that isn't there. It tells you so.</dd></div>
+          <div><dt>It asks first</dt><dd>Deleting, sending, paying and changing access all wait for a yes. Text on a page can’t give it orders.</dd></div>
+          <div><dt>What it can’t do</dt><dd>Upload files, drag things around, or press a button that isn’t there. It tells you so.</dd></div>
         </dl>
       </section>
       <Results />
     </main>
     <footer ref={last}>
       <h2>Put it in, then go lie&nbsp;down.</h2>
-      <p>It's free, it's open source, and it runs on a free Groq key.</p>
+      <p>It’s free, it’s open source, and it runs on a free Groq key.</p>
       <div className="actions"><Command /><a className="talk-button" href="/docs">Read the docs</a></div>
       <p className="agents">Got a coding agent? <Command text={skill} what="skill" plain /> teaches it to set all of this up.</p>
       <div className="lawn"><p className="sunk" aria-hidden="true">the voice</p><Grass /></div>
@@ -114,6 +114,6 @@ export function Command({ text = command, what = "install", plain = false }: { t
   return <button type="button" className={plain ? "command-plain" : "command"} onClick={copy} aria-label={`Copy the ${what} command: ${text}`}>
     <code>{text}</code>
     <span className="swap" data-on={copied === "yes"} aria-hidden="true"><HugeiconsIcon icon={Copy01Icon} size={18} /><HugeiconsIcon icon={Tick02Icon} size={18} /></span>
-    <span className="quiet" role="status">{copied === "yes" ? "Copied" : copied === "no" ? "Couldn't copy. Select the text instead." : ""}</span>
+    <span className="quiet" role="status">{copied === "yes" ? "Copied" : copied === "no" ? "Couldn’t copy. Select the text instead." : ""}</span>
   </button>;
 }

@@ -30,7 +30,7 @@ export function Talk({ here, note: { open, setOpen, text, setText, typing } }: {
   latest.current = close;
   const send = (event: FormEvent) => { event.preventDefault(); if (!text.trim()) return; voice.send(text); setText(""); };
   const steps = state.steps.filter(step => step.action.operation !== "look_up").slice(-4);
-  const message = problem || (listening === "starting" ? "Allow the microphone, or type below." : listening === "on" ? voice.holding ? "I'm all ears. Let go when you're done." : "I'm all ears. Pause when you're done." : listening === "writing" ? "Working out what you said…" : state.message) || "Ask what this is, or tell it what to do.";
+  const message = problem || (listening === "starting" ? "Allow the microphone, or type below." : listening === "on" ? voice.holding ? "I’m all ears. Let go when you’re done." : "I’m all ears. Pause when you’re done." : listening === "writing" ? "Working out what you said…" : state.message) || "Ask what this is, or tell it what to do.";
   const fresh = message === "Ask what this is, or tell it what to do.";
   return <div className="talk" data-usethevoice="">
     <section id={id} className="note" data-open={shown} inert={!shown} aria-label="Assistant">

@@ -13,7 +13,7 @@ export interface Turf { ground: CanvasImageSource; sprites: CanvasImageSource[];
 export interface Size { width: number; height: number; density: number }
 /** Where the cat lies, as parts of the width and height. One spot for wide pictures and one for tall ones. */
 export interface Place { wide: [number, number]; tall: [number, number] }
-const middle: Place = { wide: [0.5, 0.69], tall: [0.5, 0.61] }; // Phones stack the hero's buttons, so there the cat is higher.
+const middle: Place = { wide: [0.5, 0.72], tall: [0.5, 0.76] }; // Below the hero's words and buttons, which take more room on a phone.
 export interface Target { peek: number; awake: number; level: number }
 /** The hero, moving. Knows nothing about the page, so it can run in a worker. */
 export function paintMeadow(canvas: Sheet, onReady: () => void, place?: Place) {

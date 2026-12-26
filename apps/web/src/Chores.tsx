@@ -23,7 +23,7 @@ export function Chores() {
   };
   return <section className="chores" aria-labelledby="chores-title">
     <header>
-      <h3 id="chores-title">The cat's list</h3>
+      <h3 id="chores-title">The cat’s list</h3>
       <p>{chores.filter(chore => !chore.done).length} to do</p>
     </header>
     <ul>

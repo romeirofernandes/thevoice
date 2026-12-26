@@ -40,13 +40,13 @@ export function Results() {
     <Field /><Edge side="top" flip /><Edge side="bottom" />
     <div className="pitch">
       <h2 id="nap-title">{done} of {tasks.length} got to&nbsp;sleep.</h2>
-      <p>Every cat is a task in one of three real apps. If the app's own data shows it got done, the cat gets its nap. The {tasks.length - done} sitting up are the ones it got wrong.</p>
+      <p>Every cat is a task in one of three real apps. If the app’s own data shows it got done, the cat gets its nap. The {tasks.length - done} sitting up are the ones it got wrong.</p>
     </div>
     <div className="cats" data-usethevoice="" role="group" aria-label={`${tasks.length} tasks. Use the arrow keys to look through them.`} ref={grid} onKeyDown={keys}>{tasks.map((item, i) => <Napper key={i} cat={cats[i]} on={i === at} label={`${item.goal}. ${names[item.app]}. ${item.passed ? "Done" : `Not done. ${item.why}`}`} pick={() => setAt(i)} />)}</div>
     <Slip>
       <div className="slip-cat" aria-hidden="true"><Swap id={shown} from={{ scale: 0.8, y: 14 }}><img src={cat.picture} width="400" height="244" alt="" style={{ scale: cat.flipped ? "-1 1" : undefined }} /></Swap></div>
-      <Swap id={shown} className="asked-for">{names[task.app]}<span>{task.goal}</span></Swap>
-      <Swap id={shown} className={task.passed ? "outcome" : "outcome missed"} late={0.04}><HugeiconsIcon icon={task.passed ? Tick02Icon : Alert02Icon} size={19} strokeWidth={2} /><span>{outcome(task)}</span></Swap>
+      <Swap id={shown} className="asked-for">{names[task.app]}<span>{task.goal.replace(/'/g, "’")}</span></Swap>
+      <Swap id={shown} className={task.passed ? "outcome" : "outcome missed"} late={0.04}><HugeiconsIcon icon={task.passed ? Tick02Icon : Alert02Icon} size={19} strokeWidth={2} /><span>{outcome(task)?.replace(/'/g, "’")}</span></Swap>
       <button type="button" onClick={miss}>Show me one it got wrong</button>
     </Slip>
     <p className="aside">{scores}. A usual one takes {calls} steps and {seconds} seconds. Each ran once, on small free models. The version before this one got {before.passed} of {before.total}.</p>

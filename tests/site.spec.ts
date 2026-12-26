@@ -137,15 +137,15 @@ test("the talk key can be tapped or held", async ({ page, browserName }) => {
   await page.route("**/api/voice/transcribe", route => { heard++; return route.fulfill({ json: { text: "what is this" } }); });
   await page.goto("/");
   await expect(page.locator(".meadow canvas[data-ready]")).toHaveCount(1);
-  const listening = note(page).getByText(/I'm all ears/);
+  const listening = note(page).getByText(/I’m all ears/);
   await page.keyboard.press("Alt+KeyV");
-  await expect(listening).toContainText("Pause when you're done");
+  await expect(listening).toContainText("Pause when you’re done");
   await page.waitForTimeout(700);
   await page.keyboard.press("Alt+KeyV");
   await expect(note(page).getByText("Heard you.")).toBeVisible();
   expect(heard).toBe(1);
   await page.keyboard.down("Alt"); await page.keyboard.down("KeyV");
-  await expect(listening).toContainText("Let go when you're done");
+  await expect(listening).toContainText("Let go when you’re done");
   await page.waitForTimeout(700);
   await page.keyboard.up("KeyV"); await page.keyboard.up("Alt");
   await expect(listening).toHaveCount(0);
