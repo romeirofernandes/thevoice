@@ -9,16 +9,8 @@
     "skipLibCheck": true,
     "esModuleInterop": true,
     "resolveJsonModule": true,
-    "allowImportingTsExtensions": true,
-    "noEmit": true,
-    "baseUrl": ".",
-    "paths": {
-      "@thevoice/core": ["packages/core/src/index.ts"],
-      "@thevoice/react": ["packages/react/src/index.tsx"],
-      "@thevoice/server": ["packages/server/src/index.ts"],
-      "@/*": ["apps/web/src/*"]
-    }
+    "noEmit": true
   },
-  "include": ["packages", "apps", "tests", "*.ts", "api"],
-  "exclude": ["**/dist", "node_modules"]
+  "include": ["packages", "apps", "tests", "*.ts"],
+  "exclude": ["**/dist", "node_modules", "evals/baseline"]
 }

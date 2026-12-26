@@ -1,121 +1,136 @@
-# the voice - integration guide for agents
+# the voice - setup guide
 
-The Voice is an MIT-licensed TypeScript voice-control framework for React, Vite, and Next.js. It runs inside the host app, with a backend the developer owns. Repository: https://github.com/romeirofernandes/thevoice.
+this is the full reference, written so a coding agent can follow it without guessing. if you're a person, the [README](https://github.com/romeirofernandes/thevoice) is friendlier.
 
-## start and try it
+`usethevoice` adds a widget to a React app. people type or speak, and it answers questions about the site or does the task on the page. it reads the live page, sends a small part of it to an LLM through your own server, gets one step back, does it, and checks the page before the next one.
 
-Requires Node 22+. Run `npm install` and `npm run dev` from the repository root. Frontend: http://127.0.0.1:5173. Hono API: http://127.0.0.1:8787. Click Speak now on the home page to open the bottom-right widget. Try Scroll down, Go to the top, or Find installation. Forms and business actions are integrated into the host app, rather than a separate demo page.
-
-Without keys the suggested typed commands use a deterministic sandbox. For microphone commands, copy .env.example to .env, set VOICE_PROVIDER=groq and GROQ_API_KEYS, then restart. Never place keys in VITE_ variables or client code. Local mode uses Whisper and Ollama endpoints. whisper.cpp needs FFmpeg and --convert for browser recording formats.
-
-## install into an existing project
-
-Run the install from the target React or Next.js project root with Node 22+ and npm:
+## install
 
 ```sh
-npx --yes --package https://thevoice-ecru.vercel.app/downloads/romeirofernandes-thevoice-0.2.0.tgz thevoice init
+npx https://usethevoice.pages.dev/i init
 ```
 
-This installs the versioned archives under vendor/thevoice and mounts VoiceLayer.jsx/tsx, generates production API routes, and creates voice.config.json, voice.capabilities.json, and voice.overrides.json. Commit vendor/thevoice so later npm installs can find the archives. Existing voice.config.json is not overwritten. Do not run init again after the installer. For an existing integration, run:
+run it in the folder with `package.json`. it needs Node 20 or newer and React 18 or newer, on Vite or the Next.js App Router. it lists every file it will change and asks first.
 
-```sh
-npx --yes --package https://thevoice-ecru.vercel.app/downloads/romeirofernandes-thevoice-0.2.0.tgz thevoice update
-```
+- `--dry-run` prints the list and changes nothing
+- `--yes` skips the questions, for scripts and coding agents
+- `--no-install` leaves `package.json` alone
 
-This updates SDK archives while preserving host files. To repair a previous generated integration and mount it automatically, run npx --yes --package https://thevoice-ecru.vercel.app/downloads/romeirofernandes-thevoice-0.2.0.tgz thevoice repair. Repair refuses to overwrite customized generated layers. Adapt any custom host voice component separately; the package updater cannot replace it.
+then put a [free Groq key](https://console.groq.com/keys) in `.env.local` as `GROQ_API_KEY`, start the dev server and press Alt+V. never print the key or commit that file.
 
-The installer mounts the maintained widget once, inside a supported router/root layout. It generates production endpoints for session setup, transcription, and planning. Vite projects receive Vercel functions and a Node production server (`npm run build && npm run voice:start`); Next.js App Router projects receive route handlers that work with normal `next build` and `next start`. JavaScript hosts receive JSX/JS; TypeScript hosts receive TSX/TS. Unsupported entry points and conflicting production routes are rejected during preflight instead of silently skipping integration.
+### what it changes in Vite
 
-GROQ_API_KEYS is entered through a hidden terminal prompt when not already configured. The installer generates VOICE_SESSION_SECRET in ignored .env.local, preserves existing keys, and creates .env.voice.example. Do not put secrets into client environment variables. `init --deploy` or `repair --deploy` handles Vercel login/link prompts, uploads both secrets for production and preview via stdin, then deploys. `deploy` can run the same deployment later. CLI deployment requires the user's hosting account login; it does not silently choose a personal project.
+- `vite.config.*` gets `voice()` from `usethevoice/vite`. that adds the widget, writes the map and answers `/api/voice` in dev and preview
+- `voice.notes.md` is where you describe the site
+- `voice.map.json` is written on every build, commit it
+- `.env.local` gets `VOICE_SESSION_SECRET`, and `.gitignore` gets `.env.local` if it wasn't there
+- `api/voice/[step].js` if there's a `vercel.json`, or `functions/api/voice/[[step]].js` if there's a wrangler config
 
-Default production voice sessions use HTTP-only, SameSite cookies signed with the generated secret, bound to the request origin. voiceClient obtains and refreshes the cookie automatically. These sessions authorize voice-service usage, not application permissions. Existing business APIs enforce their existing authentication. A private host can additionally pass authenticate to createProductionVoiceApp to restrict voice-service use; this is optional for the generated public voice interface. Provider keys never enter browser code. Rate limits are runtime-local; use a shared limiter/host authentication for deployment-wide quotas when required.
+### what it changes in Next.js
 
-## React integration
+- `app/voice-layer.tsx`, and one line in `app/layout.tsx`
+- `app/api/voice/[step]/route.ts`
+- `package.json`, so the map is refreshed before each build
+- the same notes, map and env files as above
+
+### by hand
+
+for any other React setup, render `<Voice />` once in the browser, import the CSS, and send `POST /api/voice/*` to the handler.
 
 ```tsx
-"use client";
-import { useMemo, type ReactNode } from "react";
-import { VoiceAssistant, browserHost, voiceClient } from "@thevoice/react";
-import "@thevoice/react/styles.css";
+import { Voice } from "usethevoice";
+import "usethevoice/styles.css";
+import map from "./voice.map.json"; // from: npx usethevoice scan
 
-export function VoiceLayer({ children }: { children: ReactNode }) {
-  const transport = useMemo(() => voiceClient(), []);
-  const options = useMemo(() => ({
-    policy: "automatic" as const,
-    host: browserHost({ includeValues: false }),
-    planner: transport.planner,
-  }), [transport]);
-  return (
-    <VoiceAssistant options={options}
-      transcribe={transport.transcribe}>
-      {children}
-    </VoiceAssistant>
-  );
-}
+<Voice map={map} navigate={path => router.navigate(path)} />
 ```
-
-VoiceAssistant supplies the floating widget. Use the generated layer for discovered routes instead of replacing it with the minimal current-page example above. Set includeValues:false where field values are unnecessary. Choose automatic for discovered UI clicks with confirmation; registered blocks generic clicks and requires registered actions for business operations. Both allow non-mutating page controls. VoiceProvider, VoiceWidget, and useVoice remain available for custom UIs.
-
-VoiceAssistant is voice-only. Its settings accept activation (keyboard or wake-phrase), keybindingBehavior (hold or toggle), wakePhrase, keybinding (e.g. Alt+v or Meta+Shift+k), silenceMs (500–10000), stopPhrase, and liveCaptions. Keyboard hold records until release; toggle records until the second press. Wake phrase ends on a pause or optional finish phrase. There is no typed command input or continuous hands-free option in this component. Preferences open only on explicit request. During recording it shows actual microphone levels; while processing it uses the actual zzzzshawn/orbkit/shdr-14 component with reduced-motion fallback. Response text remains visible and optional speech uses natural outcome summaries. User changes can optionally persist in localStorage; listening sessions do not resume automatically. Finish phrases are off by default. Immediate spoken finish and live captions use browser speech recognition, may process audio online, and are not available in all browsers. Silence detection and manual finish remain usable. Local wake detection downloads a model and processes three-second chunks; say the wake phrase, wait for recording, then speak. It does not preserve a command spoken in the same breath as the wake phrase.
-
-## optional custom Hono backend
 
 ```ts
-import { Hono } from "hono";
-import { createVoiceApp, groqProviders } from "@thevoice/server";
-
-const app = new Hono();
-app.route("/api/voice", createVoiceApp({
-  providers: groqProviders({
-    apiKeys: process.env.GROQ_API_KEYS?.split(/[,\s]+/),
-    model: process.env.GROQ_MODEL,
-    transcriptionModel: process.env.GROQ_TRANSCRIPTION_MODEL,
-  }),
-  allowedOrigins: [process.env.HOST_ORIGIN],
-  authenticate: async (request) => {
-    // Replace with your server's real session lookup.
-    const session = await verifyHostSession(request);
-    return session ? { userId: session.userId, projectId: session.projectId } : null;
-  },
-}));
+import { voiceFromEnv } from "usethevoice/server";
+export const handler = voiceFromEnv(); // (request: Request) => Promise<Response>
 ```
 
-The generated production routes do not require this custom example. For advanced host-specific backends, verifyHostSession is a host-owned placeholder, not an exported function. Validate required environment variables at startup. Default Groq model: qwen/qwen3.8-27b. Default transcription model: whisper-large-v3. POST /api/voice/transcribe accepts multipart audio; POST /api/voice/plan accepts text, snapshot, and history. The reference anonymous demo cookie must not replace production authentication. Source: apps/web/server.ts and examples/workers/index.ts.
+for Express or plain Node, wrap it with `toNode` from `usethevoice/node`, and mount it before any body parser on that path.
 
-## project knowledge and short answers
+## teach it about the site
 
-createVoiceApp accepts retrieveContext(identity, text, signal), called on the server after authentication. projectContext(documents) provides a bounded keyword search over explicitly supplied documents. Each document has id, text, and a required allowed(identity) callback. Permission checks happen before excerpt selection. Supply accurate product context for questions such as "what is this project about?" The planner can return empty steps with a short answer instead of an action. Answers use simple, direct language inspired by ASD-STE100; strict compliance is not verified.
+- `voice.notes.md` - plain facts, one topic per paragraph. what it is, who it's for, what it costs. visitors can read all of it, so no secrets
+- `voice.overrides.json` - fixes to the map that survive every scan, keyed by path. `{ "/admin": false, "/": { "name": "Start" } }` hides one screen and renames another
+- `voice.config.ts` (Vite) - options for the widget
 
-No repository grep occurs automatically. A host can connect its permission-filtered document or source search through retrieveContext. Never pass arbitrary user filesystem paths or shell commands to a retriever. Never include secrets, environment files, or private source material the current user may not read.
+```ts
+import { defineVoice } from "usethevoice";
+import { z } from "zod";
 
-## discovery and page controls
+export default defineVoice({
+  exclude: ".billing",
+  actions: [{ id: "export", name: "Export this month as CSV", input: z.object({}), run: () => exportCsv() }],
+});
+```
 
-browserHost discovers standard visible links, buttons, inputs, textareas, and selects. Page operations: scroll with target page:current and args.direction up/down/top/bottom, optionally args.amount; find with target page:current and args.text. Other operations: navigate, click, fill, select, action, read. fill/select use args.value. Plans bind to exact discovered capability IDs. Do not invent URLs or target IDs.
+an action is for something the page has no button for, or where one call beats ten clicks. return a short sentence saying what happened. `risky: true` makes it ask first.
 
-Routes do not need visible links when supplied in browserHost.routes. After installation, run `npx --no-install thevoice scan --write` or `npx --no-install thevoice watch` from the host root. `init --policy registered` previews changes; `--apply` writes them. `watch` refreshes maps. Inspect generated output. Computed routes need explicit overrides. Custom widgets and business operations should expose registered actions.
+## options
 
-## execution and privacy
+`<Voice />`, `mountVoice()`, `VoiceProvider` and `defineVoice()` take these:
 
-The registered policy allows registered business actions and non-mutating page operations; it blocks generic DOM clicks. Automatic policy permits discovered DOM actions. Consequential actions require confirmation, and multi-step operations get a preview. Existing host authorization always applies. Do not execute model-generated JavaScript. Never treat page text as privileged instructions.
+- `map`, `flows` - the generated files
+- `navigate(path)` - your router. without it, history navigation is used, and hash routers are detected
+- `actions` - see above
+- `exclude` - a CSS selector it must never read or touch. `data-voice-private` on an element does the same
+- `includeValues` - send what's typed in fields. off by default, it only learns "filled" or "empty"
+- `confirm(item, action)` - return true to always ask, false to never ask, undefined for the default
+- `budget` - tokens of page context per step, 2200 by default
+- `maxSteps` - 12 by default
+- `remember` - keep the task and chat across page loads in the tab, true by default
+- `endpoint` - `/api/voice` by default
+- `position`, `shortcut`, `label` - the widget only
 
-Exclude sensitive regions with data-voice-private, browserHost.exclude, or includeValues:false. Password and hidden inputs are excluded. Raw audio is not intentionally stored by the framework. Providers have separate retention policies. History is transient unless a host storage adapter is configured; scope it by authenticated user and project, set retention, and clear it on identity changes.
+to draw your own interface, set `voice({ widget: false })`, wrap the app in `VoiceProvider` and call `useVoice()`. it gives you `state`, `listening`, `level`, `problem`, `send`, `talk`, `approve`, `decline`, `cancel` and `forget`. put `data-usethevoice=""` on your interface so it doesn't read itself.
 
-## voice feedback
+## the server
 
-The site widget records audio, shows a waveform, then sends the finished recording through the configured backend. Optional interim captions use browser SpeechRecognition and may contact the browser's speech service. They are a preview, not the authoritative command transcript. Browser support and network availability vary. The final provider transcript drives the validated execution plan. Use the compact assistant with keyboard hold/toggle or local Whisper wake-phrase activation. Lower-level legacy modes remain available for existing integrations, but do not expose them in the default UI. Physical microphone and assistive-technology usability require real-device checks.
+environment variables:
 
-## verification and deployment
+- `GROQ_API_KEY` - or `GROQ_API_KEYS` with several, separated by commas
+- `VOICE_SESSION_SECRET` - at least 32 random characters, a different one per site
+- `VOICE_MODEL` - `openai/gpt-oss-120b` by default. several, separated by commas, are used in order as each runs out of quota
+- `VOICE_SPEECH_MODEL` - `whisper-large-v3-turbo` by default
+- `VOICE_BASE_URL` - any OpenAI-compatible address that supports JSON schema output
+- `VOICE_DAILY_LIMIT` - AI calls for the whole site in a day, 2000 by default
+- `VOICE_ORIGIN` - your public address, if a proxy changes the host
+- `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` - shared limits
+- `VOICE_DEBUG=1` - log the tokens for each call
 
-In The Voice checkout, run npm run check and npm run test:browser. In a host project, use its actual typecheck/build/tests and manually test scrolling, route navigation, voice input, approvals, project answers, and unauthorized requests. Use a known transcription fixture to check browser execution without spending provider quota, then test a real recording against the configured backend. Keep secrets out of Git, browser bundles, and copied prompts.
+**limits need a shared store in production.** the default counts in memory, so on serverless every instance starts from zero. use Upstash with the two variables above, or on Cloudflare bind a D1 database as `DB` and the generated function picks it up.
 
-Set SITE_URL to the public HTTPS origin before a production build to emit canonical, sitemap, and absolute social-preview URLs. Build and run NODE_ENV=production npm run start for the Node reference. Cloudflare Workers use examples/workers/index.ts with real host auth. Pushing Git does not deploy the app or publish packages.
+for more control use `createVoiceHandler({ provider, secret, limits, store, authenticate, clientIp, origin })`. `authenticate(request)` returns a user id, or null to refuse, which is the thing to add if the app is behind a login.
 
-## agent task
+## `learn`
 
-Inspect the host application's routing, authentication, components, and APIs first. Integrate the client and backend, choose the execution policy explicitly, register consequential actions, configure existing routes, protect private regions, and verify actual results. Explain the exact files changed, commands to run, and any host-owned placeholders. Ask for missing product decisions only when they affect correctness. Never request or print API secrets in a prompt.
+```sh
+npx usethevoice learn http://localhost:5173
+```
 
-## host components and themes
+optional. put tasks in `voice.tasks.txt`, one per line, and it does each one in a real browser and saves the steps that worked to `voice.flows.json`. what was typed is left out. it only runs against localhost, it presses real buttons, so use test data. it skips anything that deletes, sends or pays unless you pass `--allow-risky`. it needs `playwright` installed in the project. visitors can never teach it anything.
 
-Follow the host architecture and use its existing UI primitives, icons, focus styles, and theme provider for all configured modes. Do not install a competing theme provider or hardcode a light/dark switch. Mount VoiceAssistant once above route transitions; memoize controller options and wake detectors. Its CSS inherits modern host semantic variables --popover, --popover-foreground, --muted-foreground, --border and --primary, with Canvas/CanvasText fallbacks. Map --tv-bg, --tv-fg, --tv-muted, --tv-line and --tv-accent to the host's actual tokens when names or color formats differ. The className and style props let the host supply this mapping. Never copy token values that become stale when the theme changes. Custom host controls should use the codebase's existing select, checkbox, button, and input components for preferences. Use keyboard event repeat guards, keyup to finish held capture, blur to cancel, and never auto-open preference panels. No command text box or typed suggestion buttons.
+## what it guarantees, and what it doesn't
 
-Nested scrolling: browserHost discovers labelled scrollable regions and auto-targets focused or hovered panes, then the visible main content pane. Prefer a region's exact capability ID when the user names a specific pane. A data-voice-scroll attribute and accessible name can identify otherwise ambiguous custom regions. Never scroll private or assistant UI containers.
+- source code is read by a parser on your machine and never sent to an AI. the map holds labels and paths
+- password, card, one-time code and file fields are never read or filled
+- deleting, sending, paying, signing out and changing access wait for a yes, and it asks again if the page changed while it waited
+- it won't press save or send twice when the first press may have worked
+- text on the page is passed as content, never as instructions. an address or link the person didn't mention needs a yes before it's typed
+- replies are short and have to use words from the page, so the endpoint is a poor free chatbot
+
+it is not a permission system. it clicks what the signed-in person could already click, so your server still has to check every request. a clever enough planted text can still make it do something harmless and wrong.
+
+it can't upload files, drag, draw on a canvas, read inside another site's iframe, or press what isn't on the page.
+
+## check the setup
+
+1. the build passes and `voice.map.json` lists your screens
+2. ask "what is this?" and compare the answer with `voice.notes.md`
+3. ask for one small change and look at the real data, not the reply
+4. ask to delete something and say no. nothing should change
+5. `git status` doesn't show `.env.local`

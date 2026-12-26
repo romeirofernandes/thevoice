@@ -1,73 +1,25 @@
 <!doctype html>
-<html lang="en" data-type="software" data-theme="light">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
-    <meta name="page-type" content="software" />
-    <meta name="site-kind" content="software" />
-    <meta name="theme-color" content="#eeece4" />
-    <!--seo-head:start-->
-    <title>the voice</title>
-    <!--seo-head:end-->
-    <style>
-      .static-page {
-        max-width: 960px;
-        margin: 48px auto;
-        padding: 0 24px;
-        font: 18px/1.6 system-ui;
-      }
-      .static-page nav {
-        margin: 20px 0;
-      }
-      .static-page pre {
-        white-space: pre-wrap;
-        overflow-wrap: anywhere;
-      }
-      .static-page a {
-        text-decoration: underline;
-      }
-      .static-page h1 {
-        font-size: 48px;
-        line-height: 1.1;
-      }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>The Voice: let people talk to your app</title>
+    <meta name="description" content="Add one command to your React app. People ask what it is or say what they want done, and it does it on the page." />
+    <meta name="theme-color" content="#123f33" />
+    <link rel="canonical" href="https://usethevoice.pages.dev/" />
+    <meta property="og:title" content="Clicking is a lot of work." />
+    <meta property="og:description" content="Add one command to your app. People say what they want, and it gets done." />
+    <meta property="og:image" content="https://usethevoice.pages.dev/og.jpg" />
+    <meta property="og:url" content="https://usethevoice.pages.dev/" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <style>
-      html[data-app-loading] #root {
-        visibility: hidden;
-      }
-      html[data-app-loading]::after {
-        content: "opening the voice…";
-        position: fixed;
-        inset: 45% 0;
-        text-align: center;
-        font: 16px system-ui;
-        color: #686960;
-      }
-    </style>
-    <noscript
-      ><style>
-        html[data-app-loading] #root {
-          visibility: visible;
-        }
-        html[data-app-loading]::after {
-          display: none;
-        }
-      </style></noscript
-    >
-    <script>
-      document.documentElement.setAttribute("data-app-loading", "");
-      try {
-        document.documentElement.dataset.theme =
-          localStorage.getItem("thevoice-theme") ||
-          (matchMedia("(prefers-color-scheme:dark)").matches
-            ? "dark"
-            : "light");
-      } catch {}
-    </script>
+    <link rel="preload" href="/fonts/caprasimo.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/onest.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body>
-    <div id="root"><!--seo-content:start--><!--seo-content:end--></div>
-    <script type="module" src="/src/bootstrap.ts"></script>
+    <div id="root"></div>
+    <noscript>The Voice lets people talk to your React app. Install it with: npx https://usethevoice.pages.dev/i init</noscript>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

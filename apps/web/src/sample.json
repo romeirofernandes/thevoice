@@ -1,0 +1,595 @@
+{
+ "label": "Recorded in Atomic CRM, on its contacts page",
+ "goal": "Open Gordon D’Amore’s page",
+ "whole": 42885,
+ "trace": {
+  "budget": 2200,
+  "used": 1992,
+  "considered": 97,
+  "kept": 97,
+  "parts": [
+   {
+    "kind": "screen",
+    "label": "Contacts notes details",
+    "why": "another screen",
+    "tokens": 46
+   },
+   {
+    "kind": "knowledge",
+    "label": "Atomic CRM is an open source customer relationship manager.…",
+    "why": "matches the request",
+    "tokens": 43
+   },
+   {
+    "kind": "screen",
+    "label": "Companies details",
+    "why": "another screen",
+    "tokens": 43
+   },
+   {
+    "kind": "screen",
+    "label": "Companies edit",
+    "why": "another screen",
+    "tokens": 41
+   },
+   {
+    "kind": "screen",
+    "label": "Settings",
+    "why": "another screen",
+    "tokens": 39
+   },
+   {
+    "kind": "screen",
+    "label": "Contacts details",
+    "why": "another screen",
+    "tokens": 39
+   },
+   {
+    "kind": "screen",
+    "label": "Sales edit",
+    "why": "another screen",
+    "tokens": 38
+   },
+   {
+    "kind": "screen",
+    "label": "Contacts edit",
+    "why": "another screen",
+    "tokens": 36
+   },
+   {
+    "kind": "screen",
+    "label": "Companies",
+    "why": "another screen",
+    "tokens": 35
+   },
+   {
+    "kind": "screen",
+    "label": "Sales",
+    "why": "another screen",
+    "tokens": 33
+   },
+   {
+    "kind": "item",
+    "label": "PB Patti Bechtelar User-centric at Carroll, Schmidt and Mante vip last activity today at 12:47 AM Hot",
+    "why": "nearby control",
+    "tokens": 31
+   },
+   {
+    "kind": "item",
+    "label": "MD Michele Dickinson World-class at Murphy - Toy - 1 task last activity today at 12:17 AM Hot",
+    "why": "nearby control",
+    "tokens": 31
+   },
+   {
+    "kind": "item",
+    "label": "Joyce Hodkiewicz Viral at Murphy - Toy last activity today at 12:06 AM Hot",
+    "why": "nearby control",
+    "tokens": 31
+   },
+   {
+    "kind": "item",
+    "label": "Lorraine Wisoky Viral at Hartmann LLC - 2 tasks influencer last activity today at 12:02 AM Hot",
+    "why": "nearby control",
+    "tokens": 31
+   },
+   {
+    "kind": "item",
+    "label": "DG Donna Goodwin Killer at Schinner, Zboncak and Feeney musician last activity today at 12:02 AM Hot",
+    "why": "nearby control",
+    "tokens": 31
+   },
+   {
+    "kind": "item",
+    "label": "KB Kenyatta Bartell Scalable at Murphy - Toy - 1 task influencer manager last activity yesterday at 11:26 PM Cold",
+    "why": "nearby control",
+    "tokens": 31
+   },
+   {
+    "kind": "item",
+    "label": "Matthew Reinger 24/7 at Emmerich LLC last activity yesterday at 10:02 PM Cold",
+    "why": "nearby control",
+    "tokens": 31
+   },
+   {
+    "kind": "item",
+    "label": "DA David Aufderhar Proactive at Hackett - Connelly - 3 tasks holiday-card last activity yesterday at 9:55 PM Cold",
+    "why": "nearby control",
+    "tokens": 31
+   },
+   {
+    "kind": "item",
+    "label": "EB Elmer Bogisich Front-end at Carroll, Schmidt and Mante last activity yesterday at 9:41 PM Hot",
+    "why": "nearby control",
+    "tokens": 31
+   },
+   {
+    "kind": "item",
+    "label": "IW Isom Wehner Impactful at Murphy - Toy - 1 task last activity yesterday at 9:37 PM Warm",
+    "why": "nearby control",
+    "tokens": 31
+   },
+   {
+    "kind": "item",
+    "label": "BM Brenda Morar Holistic at Emmerich LLC last activity yesterday at 9:36 PM Hot",
+    "why": "nearby control",
+    "tokens": 31
+   },
+   {
+    "kind": "item",
+    "label": "LS Lucille Shanahan Sexy at Emmerich LLC last activity yesterday at 9:12 PM In Contract",
+    "why": "nearby control",
+    "tokens": 31
+   },
+   {
+    "kind": "item",
+    "label": "PL Peter Leffler Revolutionary at Schinner, Zboncak and Feeney vip last activity yesterday at 8:34 PM Warm",
+    "why": "nearby control",
+    "tokens": 31
+   },
+   {
+    "kind": "item",
+    "label": "CB Casimer Bartell B2B at Deckow Inc - 1 task football-fan musician last activity yesterday at 8:14 PM Hot",
+    "why": "nearby control",
+    "tokens": 31
+   },
+   {
+    "kind": "item",
+    "label": "Katrina Smith Bleeding-edge at Schinner, Zboncak and Feeney last activity yesterday at 8:11 PM In Contract",
+    "why": "nearby control",
+    "tokens": 31
+   },
+   {
+    "kind": "screen",
+    "label": "New company",
+    "why": "another screen",
+    "tokens": 30
+   },
+   {
+    "kind": "text",
+    "label": "Account manager Me Domenick Armstrong Arden Farrell Dianna…",
+    "why": "top of the page",
+    "tokens": 30
+   },
+   {
+    "kind": "item",
+    "label": "Cesar Rempel Transparent at Reinger - Bins last activity today at 12:36 AM In Contract",
+    "why": "nearby control",
+    "tokens": 30
+   },
+   {
+    "kind": "item",
+    "label": "BS Belinda Schmidt Bricks-and-clicks at Funk Group - 1 task vip last activity yesterday at 11:20 PM Hot",
+    "why": "nearby control",
+    "tokens": 30
+   },
+   {
+    "kind": "item",
+    "label": "GD Gordon D'Amore Visionary at Funk Group - 1 task manager last activity yesterday at 10:57 PM In Contract",
+    "why": "matches the request",
+    "tokens": 30
+   },
+   {
+    "kind": "item",
+    "label": "KP Kathryn Predovic Magnetic at Murphy - Toy last activity yesterday at 10:54 PM In Contract",
+    "why": "nearby control",
+    "tokens": 30
+   },
+   {
+    "kind": "item",
+    "label": "JD Jill Dare Impactful at Price - Prohaska - 1 task last activity yesterday at 10:53 PM Hot",
+    "why": "nearby control",
+    "tokens": 30
+   },
+   {
+    "kind": "item",
+    "label": "WG Warren Goldner Interactive at Carroll, Schmidt and Mante - 1 task last activity yesterday at 10:22 PM In Contract",
+    "why": "nearby control",
+    "tokens": 30
+   },
+   {
+    "kind": "item",
+    "label": "CB Chauncey Bartell Granular at McDermott Group - 3 tasks last activity yesterday at 9:36 PM Hot",
+    "why": "nearby control",
+    "tokens": 30
+   },
+   {
+    "kind": "item",
+    "label": "JW Jay Witting 24/365 at Carroll, Schmidt and Mante last activity yesterday at 9:00 PM Cold",
+    "why": "nearby control",
+    "tokens": 30
+   },
+   {
+    "kind": "item",
+    "label": "KW Kareem Waters Scalable at Murphy - Toy holiday-card last activity yesterday at 8:35 PM Warm",
+    "why": "nearby control",
+    "tokens": 30
+   },
+   {
+    "kind": "item",
+    "label": "WD Wendy Dickinson Wireless at Price - Prohaska manager last activity yesterday at 8:29 PM Hot",
+    "why": "nearby control",
+    "tokens": 30
+   },
+   {
+    "kind": "screen",
+    "label": "Deals",
+    "why": "another screen",
+    "tokens": 28
+   },
+   {
+    "kind": "screen",
+    "label": "Sign up",
+    "why": "another screen",
+    "tokens": 27
+   },
+   {
+    "kind": "screen",
+    "label": "New contact",
+    "why": "another screen",
+    "tokens": 27
+   },
+   {
+    "kind": "screen",
+    "label": "New sale",
+    "why": "another screen",
+    "tokens": 27
+   },
+   {
+    "kind": "text",
+    "label": "Last seen Today This week Before this week Before this mont…",
+    "why": "top of the page",
+    "tokens": 25
+   },
+   {
+    "kind": "screen",
+    "label": "Import",
+    "why": "another screen",
+    "tokens": 25
+   },
+   {
+    "kind": "screen",
+    "label": "Profile",
+    "why": "another screen",
+    "tokens": 23
+   },
+   {
+    "kind": "text",
+    "label": "Sort by last seen descending Import CSV Export Create conta…",
+    "why": "top of the page",
+    "tokens": 20
+   },
+   {
+    "kind": "screen",
+    "label": "Set password",
+    "why": "another screen",
+    "tokens": 20
+   },
+   {
+    "kind": "text",
+    "label": "Tags football-fan holiday-card influencer manager musician…",
+    "why": "top of the page",
+    "tokens": 20
+   },
+   {
+    "kind": "text",
+    "label": "Status Cold Cold Warm Warm Hot Hot In Contract In Contract",
+    "why": "top of the page",
+    "tokens": 19
+   },
+   {
+    "kind": "screen",
+    "label": "Changelog",
+    "why": "another screen",
+    "tokens": 18
+   },
+   {
+    "kind": "knowledge",
+    "label": "It is free under the MIT licence. You host it yourself.",
+    "why": "site notes",
+    "tokens": 18
+   },
+   {
+    "kind": "screen",
+    "label": "Forgot password",
+    "why": "another screen",
+    "tokens": 18
+   },
+   {
+    "kind": "item",
+    "label": "Sort by last seen descending",
+    "why": "nearby control",
+    "tokens": 16
+   },
+   {
+    "kind": "item",
+    "label": "Create contact",
+    "why": "likely next button",
+    "tokens": 15
+   },
+   {
+    "kind": "screen",
+    "label": "Oauth consent",
+    "why": "another screen",
+    "tokens": 15
+   },
+   {
+    "kind": "item",
+    "label": "Search name, company...",
+    "why": "part of a form",
+    "tokens": 14
+   },
+   {
+    "kind": "item",
+    "label": "25",
+    "why": "matches the request",
+    "tokens": 13
+   },
+   {
+    "kind": "screen",
+    "label": "Tasks",
+    "why": "another screen",
+    "tokens": 12
+   },
+   {
+    "kind": "screen",
+    "label": "Sign up confirm",
+    "why": "another screen",
+    "tokens": 12
+   },
+   {
+    "kind": "item",
+    "label": "Contacts",
+    "why": "nearby control",
+    "tokens": 11
+   },
+   {
+    "kind": "item",
+    "label": "Companies",
+    "why": "nearby control",
+    "tokens": 11
+   },
+   {
+    "kind": "item",
+    "label": "Toggle theme",
+    "why": "nearby control",
+    "tokens": 11
+   },
+   {
+    "kind": "item",
+    "label": "With pending tasks",
+    "why": "nearby control",
+    "tokens": 11
+   },
+   {
+    "kind": "item",
+    "label": "Domenick Armstrong",
+    "why": "nearby control",
+    "tokens": 11
+   },
+   {
+    "kind": "item",
+    "label": "Santiago Schneider",
+    "why": "nearby control",
+    "tokens": 11
+   },
+   {
+    "kind": "item",
+    "label": "Go to next page",
+    "why": "matches the request",
+    "tokens": 11
+   },
+   {
+    "kind": "text",
+    "label": "In Contract In Contract",
+    "why": "top of the page",
+    "tokens": 10
+   },
+   {
+    "kind": "item",
+    "label": "Before this week",
+    "why": "nearby control",
+    "tokens": 10
+   },
+   {
+    "kind": "item",
+    "label": "Before this month",
+    "why": "nearby control",
+    "tokens": 10
+   },
+   {
+    "kind": "item",
+    "label": "Before last month",
+    "why": "nearby control",
+    "tokens": 10
+   },
+   {
+    "kind": "text",
+    "label": "Tasks With pending tasks",
+    "why": "top of the page",
+    "tokens": 10
+   },
+   {
+    "kind": "item",
+    "label": "Dianna Kuvalis",
+    "why": "nearby control",
+    "tokens": 10
+   },
+   {
+    "kind": "item",
+    "label": "Dashboard",
+    "why": "nearby control",
+    "tokens": 9
+   },
+   {
+    "kind": "item",
+    "label": "Deals",
+    "why": "nearby control",
+    "tokens": 9
+   },
+   {
+    "kind": "item",
+    "label": "In Contract",
+    "why": "nearby control",
+    "tokens": 9
+   },
+   {
+    "kind": "item",
+    "label": "football-fan",
+    "why": "nearby control",
+    "tokens": 9
+   },
+   {
+    "kind": "item",
+    "label": "holiday-card",
+    "why": "nearby control",
+    "tokens": 9
+   },
+   {
+    "kind": "item",
+    "label": "Arden Farrell",
+    "why": "nearby control",
+    "tokens": 9
+   },
+   {
+    "kind": "item",
+    "label": "Wiley Reilly",
+    "why": "nearby control",
+    "tokens": 9
+   },
+   {
+    "kind": "item",
+    "label": "rotate cw",
+    "why": "nearby control",
+    "tokens": 8
+   },
+   {
+    "kind": "item",
+    "label": "Import CSV",
+    "why": "nearby control",
+    "tokens": 8
+   },
+   {
+    "kind": "item",
+    "label": "This week",
+    "why": "nearby control",
+    "tokens": 8
+   },
+   {
+    "kind": "item",
+    "label": "influencer",
+    "why": "nearby control",
+    "tokens": 8
+   },
+   {
+    "kind": "item",
+    "label": "manager",
+    "why": "nearby control",
+    "tokens": 8
+   },
+   {
+    "kind": "item",
+    "label": "musician",
+    "why": "nearby control",
+    "tokens": 8
+   },
+   {
+    "kind": "item",
+    "label": "Search",
+    "why": "nearby control",
+    "tokens": 7
+   },
+   {
+    "kind": "item",
+    "label": "Export",
+    "why": "nearby control",
+    "tokens": 7
+   },
+   {
+    "kind": "item",
+    "label": "Today",
+    "why": "nearby control",
+    "tokens": 7
+   },
+   {
+    "kind": "item",
+    "label": "Cold",
+    "why": "nearby control",
+    "tokens": 7
+   },
+   {
+    "kind": "item",
+    "label": "Warm",
+    "why": "nearby control",
+    "tokens": 7
+   },
+   {
+    "kind": "text",
+    "label": "Rows per page:",
+    "why": "matches the request",
+    "tokens": 7
+   },
+   {
+    "kind": "text",
+    "label": "Cold Cold",
+    "why": "top of the page",
+    "tokens": 6
+   },
+   {
+    "kind": "text",
+    "label": "Warm Warm",
+    "why": "top of the page",
+    "tokens": 6
+   },
+   {
+    "kind": "item",
+    "label": "Hot",
+    "why": "nearby control",
+    "tokens": 6
+   },
+   {
+    "kind": "item",
+    "label": "vip",
+    "why": "nearby control",
+    "tokens": 6
+   },
+   {
+    "kind": "item",
+    "label": "Me",
+    "why": "nearby control",
+    "tokens": 6
+   },
+   {
+    "kind": "text",
+    "label": "1-25 of 500",
+    "why": "top of the page",
+    "tokens": 6
+   },
+   {
+    "kind": "text",
+    "label": "Hot Hot",
+    "why": "top of the page",
+    "tokens": 5
+   }
+  ]
+ }
+}
