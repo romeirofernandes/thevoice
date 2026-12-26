@@ -100,13 +100,15 @@ export function guard(decision: Decision, body: StepBody): Decision {
   if (decision.kind === "off_topic") return reply("off_topic", offTopic);
   const say = decision.say.replace(/[*_`#]+/g, "").replace(/\s+/g, " ").trim();
   if (/```|<\/?[a-z][^>]*>|\b(function|const|def|import|SELECT)\b.*[({;]/.test(decision.say)) return reply("off_topic", offTopic);
+  const known = contentWords([body.context, body.goal, ...body.notes, ...body.steps, ...body.chat.map(turn => turn.text)].join(" "));
+  /** How much of a text is made of words the person or the page used. Short texts can't be judged. */
+  const grounded = (text: string) => { const used = [...contentWords(text)]; return used.length > 5 ? used.filter(word => known.has(word)).length / used.length : 1; };
+  // A form field is a way out too: "write an essay in the notes box" is still a free essay.
+  if (decision.kind === "act" && [decision, ...decision.also].some(item => grounded(item.value.replace(/"\w+"\s*:/g, "")) < 0.5)) return reply("off_topic", "I only type what you tell me to. Say the words you want in there.");
   if (decision.kind === "act") return { ...decision, say: say.slice(0, 160), value: decision.value.slice(0, 2000), also: decision.operation === "fill" ? decision.also.slice(0, 8).map(item => ({ ...item, value: item.value.slice(0, 2000) })) : [], note: decision.note.slice(0, 200), sources: [] };
   const sources = decision.sources.filter(id => body.context.includes(`[${id}]`));
-  if (decision.kind === "answer") {
-    const known = contentWords([body.context, body.goal, ...body.notes, ...body.steps, ...body.chat.map(turn => turn.text)].join(" "));
-    const used = [...contentWords(say)];
-    const grounded = used.filter(word => known.has(word)).length / Math.max(1, used.length);
-    if (used.length > 5 && grounded < 0.4) return reply("answer", "This site doesn't say.");
-  }
+  if (decision.kind === "answer" && grounded(say) < 0.4) return reply("answer", "This site doesn't say.");
+  if (decision.kind === "finished" && grounded(say) < 0.3) return reply("finished", "Done.");
+  if (decision.kind === "ask_user" && grounded(say) < 0.3) return reply("ask_user", "I'm not sure what you mean. Can you say it another way?");
   return { kind: decision.kind, say: say.slice(0, 520), operation: "none", target: "", value: "", also: [], sources, note: "" };
 }

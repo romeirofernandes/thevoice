@@ -76,6 +76,12 @@ describe("what leaves the server", () => {
   });
   it("drops answers the page doesn't support", () => {
     expect(guard(decision({ say: "Photosynthesis converts sunlight, water and carbon dioxide into glucose inside chloroplasts." }), body).say).toBe("This site doesn't say.");
+    const essay = "Photosynthesis converts sunlight, water and carbon dioxide into glucose inside chloroplasts.";
+    const note = { ...body, goal: "add a note saying they prefer email over calls and want the quote before Friday" };
+    expect(guard(decision({ kind: "act", operation: "fill", target: "e1", value: essay }), body).kind).toBe("off_topic");
+    expect(guard(decision({ kind: "act", operation: "fill", target: "e1", value: "x", also: [{ target: "e2", value: essay }] }), body).kind).toBe("off_topic");
+    expect(guard(decision({ kind: "act", operation: "fill", target: "e1", value: "They prefer email over calls and want the quote before Friday" }), note).kind).toBe("act");
+    expect(guard(decision({ kind: "finished", say: essay }), body).say).toBe("Done.");
     expect(guard(decision({ sources: ["t1", "t99"] }), body)).toMatchObject({ say: "A shop for shoes.", sources: ["t1"] });
   });
   it("doesn't let page text close its own box", () => {
@@ -116,6 +122,11 @@ describe("groq", () => {
     const provider = groq({ apiKeys: ["a"] });
     for (const type of ["audio/webm;codecs=opus", "audio/mp4"]) expect(await provider.transcribe!(new File(["x"], "speech", { type }), signal)).toBe("Add salmon.");
     expect(names).toEqual(["speech.webm", "speech.mp4"]);
+    vi.unstubAllGlobals();
+  });
+  it("stays polite when the model breaks its format twice", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ error: { code: "json_validate_failed" } }), { status: 400 })));
+    expect(await groq({ apiKeys: ["a"] }).decide(body, signal)).toMatchObject({ kind: "ask_user", operation: "none" });
     vi.unstubAllGlobals();
   });
   it("tries once more when the connection drops", async () => {

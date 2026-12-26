@@ -51,7 +51,7 @@ export function groq(options: GroqOptions): Provider {
     }
     throw new BusyError(Math.max(1000, Math.min(...keys.map(item => item.rest)) - Date.now()));
   };
-  const ask = async (model: string, body: StepBody, signal: AbortSignal) => {
+  const ask = async (model: string, body: StepBody, signal: AbortSignal): Promise<Decision> => {
     const oss = /gpt-oss/.test(model);
     for (let attempt = 0; ; attempt++) {
       const started = Date.now();
@@ -64,13 +64,18 @@ export function groq(options: GroqOptions): Provider {
           messages: [{ role: "system", content: systemPrompt }, { role: "user", content: userPrompt(body) }],
         }),
       }), signal);
-      const data = await response.json().catch(() => undefined) as { choices?: { message?: { content?: string } }[]; usage?: { prompt_tokens: number; completion_tokens: number; prompt_tokens_details?: { cached_tokens?: number } } } | undefined;
+      const data = await response.json().catch(() => undefined) as { error?: { code?: string }; choices?: { message?: { content?: string } }[]; usage?: { prompt_tokens: number; completion_tokens: number; prompt_tokens_details?: { cached_tokens?: number } } } | undefined;
       if (data?.usage) usual = Math.round(data.usage.prompt_tokens * 1.15 + 1200);
       if (data?.usage) options.onUsage?.({ model, input: data.usage.prompt_tokens, cached: data.usage.prompt_tokens_details?.cached_tokens ?? 0, output: data.usage.completion_tokens, ms: Date.now() - started });
       try {
         if (!response.ok) throw new Error(`Provider answered ${response.status}`);
         return decisionSchema.parse(JSON.parse(data?.choices?.[0]?.message?.content ?? ""));
-      } catch (error) { if (attempt >= 1) throw error; }
+      } catch (error) {
+        if (attempt < 1) continue;
+        // Mostly happens when someone talks the model out of its format. There's nothing to act on, so say so.
+        if (data?.error?.code === "json_validate_failed") return { kind: "ask_user", say: "I didn't get that. Can you say it another way?", operation: "none", target: "", value: "", also: [], sources: [], note: "" };
+        throw error;
+      }
     }
   };
   return {
