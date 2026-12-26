@@ -5,5 +5,5 @@
   "buildCommand": "npm run build && npm run release:artifact",
   "outputDirectory": "apps/web/dist",
   "functions": { "api/**/*.ts": { "maxDuration": 60 } },
-  "redirects": [{ "source": "/playground", "destination": "/", "permanent": true }]
+  "redirects": [{ "source": "/playground", "destination": "/", "permanent": true }, { "source": "/docs", "destination": "/", "permanent": false }, { "source": "/dashboard", "destination": "/", "permanent": false }]
 }

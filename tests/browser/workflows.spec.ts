@@ -28,31 +28,13 @@ test("landing themes, links, and responsive layout remain usable", async ({
     page.getByRole("navigation", { name: "Main navigation" }),
   ).toBeVisible();
 });
-test("documentation keyboard navigation and code controls work", async ({
-  page,
-  browserName,
-}) => {
-  await page.goto("/docs");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "built in your app",
-  );
-  await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
-  await expect(
-    page.getByRole("link", { name: "Skip to content" }),
-  ).toBeFocused();
-  await page
-    .getByRole("link", { name: "privacy & persistence", exact: true })
-    .click();
-  await expect(page.locator("#privacy")).toBeInViewport();
-  await expect(page.locator("#privacy")).toContainText("data-voice-private");
-});
 test("all public pages fit narrow, tablet, and desktop viewports", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const width of [320, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of ["/", "/docs"]) {
+    for (const path of ["/"]) {
       await page.goto(path);
       await page.getByRole("heading", { level: 1 }).waitFor();
       await expect
@@ -90,15 +72,9 @@ test("keyboard focus reveals below-fold interactive content immediately", async 
     ),
   ).toBe("1");
 });
-test("code highlighting and attribution are usable", async ({
+test("attribution is usable", async ({
   page,
 }) => {
-  await page.goto("/docs");
-  await expect(page.locator(".docs-code .token").first()).toBeVisible();
-  await expect(page.locator("#credits")).toHaveCount(0);
-  await expect(page.getByText("credits & limits", { exact: true })).toHaveCount(
-    0,
-  );
   await page.goto("/");
   await expect(
     page.getByRole("link", { name: "romeiro’s", exact: true }),
@@ -142,19 +118,6 @@ test("revised landing and voice input keep their intended layout and keyboard co
   ).toHaveCount(0);
 });
 
-test("scrolling over code continues down the docs page", async ({ page }) => {
-  await page.goto("/docs");
-  const block = page.locator("#backend .docs-code pre").first();
-  await block.scrollIntoViewIfNeeded();
-  const rect = await block.boundingBox();
-  await page.mouse.move(rect!.x + rect!.width / 2, rect!.y + rect!.height / 2);
-  const before = await page.evaluate(() => window.scrollY);
-  await page.mouse.wheel(0, 400);
-  await expect
-    .poll(() => page.evaluate(() => window.scrollY))
-    .toBeGreaterThan(before + 100);
-});
-
 test("speak now opens an on-page widget and suggestions operate the page", async ({
   page,
 }) => {
@@ -183,41 +146,6 @@ test("speak now opens an on-page widget and suggestions operate the page", async
   await page.keyboard.press("Escape");
   await expect(widget).toHaveCount(0);
   await expect(page.locator(".hero .button-accent")).toBeFocused();
-});
-
-test("AI copy retains code and the Markdown reference is available", async ({
-  page,
-}) => {
-  await page.addInitScript(() =>
-    Object.defineProperty(navigator, "clipboard", {
-      value: {
-        writeText: async (text: string) => {
-          (window as Window & { copiedPage?: string }).copiedPage = text;
-        },
-      },
-    }),
-  );
-  await page.goto("/docs");
-  await page
-    .getByRole("button", { name: "Copy page for AI", exact: true })
-    .click();
-  await expect(
-    page.getByRole("button", { name: "Copied for your agent" }),
-  ).toBeVisible();
-  const copied = await page.evaluate(
-    () => (window as Window & { copiedPage?: string }).copiedPage,
-  );
-  expect(copied).toContain("Help me integrate The Voice");
-  expect(copied).toContain("```");
-  expect(copied).toContain("VoiceAssistant");
-  expect(copied).toContain("romeirofernandes-thevoice-0.2.0.tgz thevoice init");
-  expect(copied).toContain("keep the signed voice-session handshake via voiceClient");
-  expect(copied).toContain("projectContext");
-  expect(copied).toContain("mcpServers");
-  const response = await page.request.get("/llms-full.txt");
-  expect(response.status()).toBe(200);
-  expect(await response.text()).toContain("integration guide for agents");
-  expect(await page.title()).toBe("the voice");
 });
 
 test("site widget shows optional interim captions and executes the final recording", async ({
@@ -467,8 +395,10 @@ test("caption controls stay compact and stable when toggled in a small popup", a
 });
 
 test("navbar has no bottom edge, link focus uses an underline, and the playground is removed", async ({ page }) => {
-  await page.goto("/playground");
-  await expect(page).toHaveURL(/\/$/);
+  for (const path of ["/playground", "/docs", "/dashboard"]) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/:\d+\/$/);
+  }
   await expect(page.locator('a[href*="playground"]')).toHaveCount(0);
   const github = page.getByRole("navigation").getByRole("link", { name: "github", exact: true });
   await expect(github).toHaveText("github");
@@ -481,50 +411,3 @@ test("navbar has no bottom edge, link focus uses an underline, and the playgroun
   await expect(page.getByRole("dialog")).toBeVisible();
 });
 
-test("docs highlights glide, copy feedback swaps, and code blocks show all lines", async ({ page }) => {
-  await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", {
-    value: { writeText: async (text: string) => Object.assign(window, { copiedCode: text }) },
-  }));
-  await page.goto("/docs");
-  const nav = page.getByRole("navigation", { name: "Documentation sections" });
-  await nav.getByRole("link", { name: "registered actions", exact: true }).hover();
-  await expect(nav.locator(".docs-nav-highlight")).toHaveCount(1);
-  await nav.getByRole("link", { name: "registered actions", exact: true }).click();
-  await expect(page.locator("#actions")).toBeInViewport();
-  for (const block of await page.locator(".docs-code pre").all()) {
-    expect(await block.evaluate(el => el.scrollHeight <= el.clientHeight + 1)).toBe(true);
-  }
-  const copy = page.locator("#actions .copy-code");
-  await copy.click();
-  await expect(copy).toHaveAccessibleName("Copied command");
-  await expect(copy.locator(".copy-feedback")).toContainText("Copied");
-  expect(await page.evaluate(() => (window as Window & { copiedCode?: string }).copiedCode)).toContain("create-project");
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  const tools = page.locator(".agent-page-tools");
-  const button = tools.getByRole("button", { name: "Copy page for AI" });
-  const toolsBox = await tools.boundingBox();
-  const buttonBox = await button.boundingBox();
-  expect(Math.abs(buttonBox!.x + buttonBox!.width - toolsBox!.x - toolsBox!.width)).toBeLessThan(2);
-});
-
-test("docs sidebar returns to the visible section after hover and keeps its marker in sync", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/docs");
-  const nav = page.getByRole("navigation", { name: "Documentation sections" });
-  await page.locator(".docs-intro h1").waitFor();
-  const heading = await page.locator(".docs-intro h1").boundingBox();
-  const start = await nav.getByRole("link", { name: "start here", exact: true }).boundingBox();
-  expect(Math.abs(heading!.y - start!.y)).toBeLessThan(2);
-  expect(await page.locator(".site-header").evaluate(el => getComputedStyle(el, "::before").boxShadow)).toBe("none");
-  await nav.getByRole("link", { name: "AI agents & MCP", exact: true }).click();
-  await page.locator("#backend").evaluate(el => window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 130, behavior: "instant" }));
-  await page.mouse.move(1000, 200);
-  const backend = nav.getByRole("link", { name: "backend & testing", exact: true });
-  await expect(backend).toHaveAttribute("aria-current", "location");
-  await expect(backend.locator(".docs-nav-highlight")).toHaveCount(1);
-  await nav.getByRole("link", { name: "voice modes", exact: true }).hover();
-  await page.mouse.move(1000, 200);
-  await expect(backend.locator(".docs-nav-highlight")).toHaveCount(1);
-  await page.locator("#actions").evaluate(el => window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 130, behavior: "instant" }));
-  await expect(nav.getByRole("link", { name: "registered actions", exact: true })).toHaveAttribute("aria-current", "location");
-});

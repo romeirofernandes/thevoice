@@ -362,10 +362,7 @@ function SiteVoiceRuntime({ children }: { children: ReactNode }) {
                   {[
                     "Scroll down",
                     "Go to the top",
-                    location.pathname.startsWith("/docs")
-                      ? "Find privacy"
-                      : "Find installation",
-                    "Open the docs",
+                    "Find installation",
                   ].map((text) => (
                     <button
                       key={text}
@@ -399,8 +396,6 @@ export function SiteVoice({ children }: { children: ReactNode }) {
         includeValues: false,
         routes: [
           { id: "route:home", name: "Home", path: "/" },
-          { id: "route:docs", name: "Documentation", path: "/docs" },
-
         ],
       }),
     }),

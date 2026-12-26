@@ -11,7 +11,7 @@ function first<T extends ts.Node>(source: ts.Node, predicate: (node: ts.Node) =>
   let found: T | undefined;
   ts.forEachChild(source, node => { if (!found) found = first(node, predicate); }); return found;
 }
-export async function setupPlan(root: string, policy: string, repair: boolean, hosted?: string) {
+export async function setupPlan(root: string, policy: string, repair: boolean) {
   const pkg = JSON.parse((await read(root, "package.json"))!);
   const next = Boolean(pkg.dependencies?.next || pkg.devDependencies?.next);
   const sourceDirectory = await fs.stat(path.join(root, "src")).then(s => s.isDirectory()).catch(() => false);
@@ -24,15 +24,7 @@ export async function setupPlan(root: string, policy: string, repair: boolean, h
   const remove: string[] = [];
   const existingConfig = await read(root, "voice.config.json");
   if (existingConfig && !repair) throw new Error("Voice is already configured. Run thevoice repair to complete or repair its integration.");
-  if (hosted) {
-    const url = new URL(hosted);
-    if (!/^\/hosted\/[a-f0-9-]{36}$/.test(url.pathname) || url.search || url.hash || url.username || url.password ||
-      (url.protocol !== "https:" && !(url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname)))) {
-      throw new Error("Use the hosted install command from your project dashboard.");
-    }
-    if (existingConfig && !JSON.parse(existingConfig).hosted) throw new Error("This project already has a self-hosted installation.");
-  }
-  hosted ??= existingConfig ? JSON.parse(existingConfig).hosted : undefined;
+  if (existingConfig && JSON.parse(existingConfig).hosted) throw new Error("This app uses the retired hosted service. Remove voice.config.json and the generated voice folder, then run init to use your own API routes.");
   let routerMounted = false;
   let mount: { file: string; text: string; node: ts.JsxElement | ts.JsxSelfClosingElement; router: boolean } | undefined;
   const entryExtensions = js ? ["jsx", "js"] : ["tsx"];
@@ -58,26 +50,24 @@ export async function setupPlan(root: string, policy: string, repair: boolean, h
   const marker = "// @thevoice/generated: client layer";
   const client = `${next ? '"use client";\n' : ''}${marker}
 import { useMemo${js ? "" : ", type ReactNode"} } from "react";
-${navigate === "next" ? 'import { useRouter } from "next/navigation";\n' : navigate === "react-router" ? 'import { useNavigate } from "react-router-dom";\n' : ''}import { VoiceAssistant, browserHost, voiceClient${hosted ? ", indexedVoicePlanner" : ""} } from "@thevoice/react";
+${navigate === "next" ? 'import { useRouter } from "next/navigation";\n' : navigate === "react-router" ? 'import { useNavigate } from "react-router-dom";\n' : ''}import { VoiceAssistant, browserHost, voiceClient } from "@thevoice/react";
 import "@thevoice/react/styles.css";
 import rawMap from "${mapImport}voice.capabilities.json";
 import config from "${mapImport}voice.config.json";
 const capabilities = rawMap.capabilities${js ? "" : " as Array<{ id: string; name: string; kind: string; path?: string; description?: string }>"};
 export function VoiceLayer({ children }${js ? "" : ": { children: ReactNode }"}) {
   ${navigate === "next" ? "const router = useRouter();" : navigate === "react-router" ? "const navigate = useNavigate();" : ""}
-  const transport = useMemo(() => voiceClient(config.endpoint${hosted ? ', { release: rawMap.release, async token(signal) { if (!config.tokenEndpoint) return ""; if (!config.tokenEndpoint.startsWith("/") || config.tokenEndpoint.startsWith("//") || config.tokenEndpoint.includes(String.fromCharCode(92))) throw new Error("Use a same-origin token endpoint."); const response = await fetch(config.tokenEndpoint, { method: "POST", signal }); if (!response.ok) throw new Error("Sign in to the app before using voice."); return (await response.json()).token; } }' : ""}), []);
-  ${hosted ? 'const indexedPlanner = useMemo(() => indexedVoicePlanner(transport.planner, capabilities, rawMap.knowledge), [transport]);' : ""}
+  const transport = useMemo(() => voiceClient(config.endpoint), []);
   const options = useMemo(() => ({
     policy: config.policy${js ? "" : ' as "automatic" | "registered"'},
-    planner: ${hosted ? "indexedPlanner" : "transport.planner"},
-    ${hosted ? "incremental: true," : ""}
+    planner: transport.planner,
     host: browserHost({
       includeValues: false,
       routes: capabilities.filter(c => c.kind === "route" && c.path?.startsWith("/") && !c.path.startsWith("//")).map(c => ({ id: c.id, name: c.name, path: c.path${js ? "" : "!"} })),
       ${navigate === "next" ? "navigate: path => router.push(path)," : navigate === "react-router" ? "navigate: path => navigate(path)," : ""}
       actions: [],
     }),
-  }), [transport${hosted ? ", indexedPlanner" : ""}${navigate === "next" ? ", router" : navigate === "react-router" ? ", navigate" : ""}]);
+  }), [transport${navigate === "next" ? ", router" : navigate === "react-router" ? ", navigate" : ""}]);
   return <VoiceAssistant options={options} transcribe={transport.transcribe}>{children}</VoiceAssistant>;
 }
 `;
@@ -118,7 +108,7 @@ export function VoiceLayer({ children }${js ? "" : ": { children: ReactNode }"})
   }
   let vite = false;
   let outputDirectory = "dist";
-  if (!next && !hosted) for (const file of ["vite.config.ts", "vite.config.js", "vite.config.mts", "vite.config.mjs"]) {
+  if (!next) for (const file of ["vite.config.ts", "vite.config.js", "vite.config.mts", "vite.config.mjs"]) {
     const text = await read(root, file); if (!text) continue;
     vite = true;
     const source = parse(file, text);
@@ -132,28 +122,13 @@ export function VoiceLayer({ children }${js ? "" : ": { children: ReactNode }"})
     const content = 'import { voiceDevServer } from "@thevoice/server/vite";\n' + text.slice(0, position) + "voiceDevServer(), " + text.slice(position);
     changes.push({ file, content, previous: text }); break;
   }
-  if (!next && !vite && !hosted) throw new Error("Automatic setup supports Vite and Next.js App Router. No supported Vite configuration was found; no files were written.");
-  if (hosted) {
-    const file = "package.json";
-    const previous = (await read(root, file))!;
-    const manifest = JSON.parse(previous);
-    if (!manifest.scripts?.build) throw new Error("Define a build script before installing hosted voice.");
-    const scan = "node node_modules/@thevoice/cli/dist/index.js scan --write --quiet";
-    const prebuild = manifest.scripts.prebuild;
-    if (!prebuild?.endsWith(scan)) manifest.scripts.prebuild = prebuild ? prebuild + " && " + scan : scan;
-    changes.push({ file, previous, content: JSON.stringify(manifest, null, 2) + "\n" });
-    if (!existingConfig || JSON.parse(existingConfig).endpoint !== hosted) changes.push({
-      file: "voice.config.json", previous: existingConfig,
-      content: JSON.stringify({ policy, hosted, endpoint: hosted, tokenEndpoint: "" }, null, 2) + "\n",
-    });
-  } else {
-    changes.push(...await productionSetup(root, next, js, base, repair, outputDirectory));
-  }
-  if (!hosted && !existingConfig) changes.push({ file: "voice.config.json", content: JSON.stringify({ policy, endpoint: "/api/voice", framework: next ? "next" : "react", persistence: false }, null, 2) + "\n" });
+  if (!next && !vite) throw new Error("Automatic setup supports Vite and Next.js App Router. No supported Vite configuration was found; no files were written.");
+  changes.push(...await productionSetup(root, next, js, base, repair, outputDirectory));
+  if (!existingConfig) changes.push({ file: "voice.config.json", content: JSON.stringify({ policy, endpoint: "/api/voice", framework: next ? "next" : "react", persistence: false }, null, 2) + "\n" });
   if (!await read(root, "voice.overrides.json")) changes.push({ file: "voice.overrides.json", content: "{}\n" });
-  if (!hosted && !await read(root, ".env.voice.example")) changes.push({ file: ".env.voice.example", content: "# Copy these server-only settings into .env.local, then restart the dev server.\n# Never prefix a provider key with VITE_ or NEXT_PUBLIC_.\nGROQ_API_KEYS=\n# Optional single-key alternative:\n# GROQ_API_KEY=\n# Vite: /api/voice runs locally via voiceDevServer during npm run dev.\n# Production API routes are generated for Vercel/Next.js.\n# For a Vite Node deployment: npm run build && npm run voice:start.\n# Upload GROQ_API_KEYS and VOICE_SESSION_SECRET to your deployment environment.\n" });
+  if (!await read(root, ".env.voice.example")) changes.push({ file: ".env.voice.example", content: "# Copy these server-only settings into .env.local, then restart the dev server.\n# Never prefix a provider key with VITE_ or NEXT_PUBLIC_.\nGROQ_API_KEYS=\n# Optional single-key alternative:\n# GROQ_API_KEY=\n# Vite: /api/voice runs locally via voiceDevServer during npm run dev.\n# Production API routes are generated for Vercel/Next.js.\n# For a Vite Node deployment: npm run build && npm run voice:start.\n# Upload GROQ_API_KEYS and VOICE_SESSION_SECRET to your deployment environment.\n" });
   const previousIgnore = await read(root, ".gitignore");
   const ignore = previousIgnore ?? "";
-  if (!hosted && !ignore.split(/\r?\n/).includes(".env.local")) changes.push({ file: ".gitignore", content: ignore + "\n# Local voice provider credentials\n.env.local\n", previous: previousIgnore });
-  return { framework: next ? "next" : "react", changes, remove, mounted: Boolean(mount) || Boolean(await Promise.all(candidates.map(f => read(root, f))).then(files => files.some(text => text?.includes("<VoiceLayer")))), localApi: vite || next, productionApi: !hosted };
+  if (!ignore.split(/\r?\n/).includes(".env.local")) changes.push({ file: ".gitignore", content: ignore + "\n# Local voice provider credentials\n.env.local\n", previous: previousIgnore });
+  return { framework: next ? "next" : "react", changes, remove, mounted: Boolean(mount) || Boolean(await Promise.all(candidates.map(f => read(root, f))).then(files => files.some(text => text?.includes("<VoiceLayer")))), localApi: vite || next, productionApi: true };
 }

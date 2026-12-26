@@ -1,16 +1,16 @@
 # the voice - integration guide for agents
 
-The Voice is an MIT-licensed TypeScript voice-control framework for React, Vite, and Next.js. The Voice offers hosted projects and a self-hosted integration. Repository: https://github.com/romeirofernandes/thevoice.
+The Voice is an MIT-licensed TypeScript voice-control framework for React, Vite, and Next.js. It runs inside the host app, with a backend the developer owns. Repository: https://github.com/romeirofernandes/thevoice.
 
 ## start and try it
 
-Requires Node 22+. Run `npm install` and `npm run dev` from the repository root. Frontend: http://127.0.0.1:5173. Hono API: http://127.0.0.1:8787. Click Speak now on the home page to open the bottom-right widget. Try Scroll down, Go to the top, Find installation, or Open the docs. Forms and business actions are integrated into the host app, rather than a separate demo page.
+Requires Node 22+. Run `npm install` and `npm run dev` from the repository root. Frontend: http://127.0.0.1:5173. Hono API: http://127.0.0.1:8787. Click Speak now on the home page to open the bottom-right widget. Try Scroll down, Go to the top, or Find installation. Forms and business actions are integrated into the host app, rather than a separate demo page.
 
 Without keys the suggested typed commands use a deterministic sandbox. For microphone commands, copy .env.example to .env, set VOICE_PROVIDER=groq and GROQ_API_KEYS, then restart. Never place keys in VITE_ variables or client code. Local mode uses Whisper and Ollama endpoints. whisper.cpp needs FFmpeg and --convert for browser recording formats.
 
 ## install into an existing project
 
-For hosted voice, create a project at https://thevoice-ecru.vercel.app/dashboard and use its generated command. Run the install from the target React or Next.js project root with Node 22+ and npm. The hosted install updates its index on npm run build. For self-hosting:
+Run the install from the target React or Next.js project root with Node 22+ and npm:
 
 ```sh
 npx --yes --package https://thevoice-ecru.vercel.app/downloads/romeirofernandes-thevoice-0.2.0.tgz thevoice init
@@ -106,7 +106,7 @@ The site widget records audio, shows a waveform, then sends the finished recordi
 
 ## verification and deployment
 
-In The Voice checkout, run npm run check and npm run test:browser. In a host project, use its actual typecheck/build/tests and manually test scrolling, route navigation, voice input, approvals, project answers, and unauthorized requests. Use a known transcription fixture to check browser execution without spending provider quota, then test a real recording against the configured backend. Keep secrets out of Git, browser bundles, copied prompts, and MCP responses.
+In The Voice checkout, run npm run check and npm run test:browser. In a host project, use its actual typecheck/build/tests and manually test scrolling, route navigation, voice input, approvals, project answers, and unauthorized requests. Use a known transcription fixture to check browser execution without spending provider quota, then test a real recording against the configured backend. Keep secrets out of Git, browser bundles, and copied prompts.
 
 Set SITE_URL to the public HTTPS origin before a production build to emit canonical, sitemap, and absolute social-preview URLs. Build and run NODE_ENV=production npm run start for the Node reference. Cloudflare Workers use examples/workers/index.ts with real host auth. Pushing Git does not deploy the app or publish packages.
 

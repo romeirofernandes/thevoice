@@ -49,13 +49,6 @@ export function sandboxPlan(request: PlanRequest) {
       steps,
     });
   }
-  if (
-    /^(open|go to|show).*(docs|documentation)$/.test(text) &&
-    find("route:docs")
-  ) {
-    add("navigate", "route:docs");
-    return planSchema.parse({ message: "Open the documentation.", steps });
-  }
   if (/\b(create|make|new)\b.*\bproject\b/.test(text)) {
     const name = request.text
       .match(

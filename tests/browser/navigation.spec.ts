@@ -1,10 +1,10 @@
 import { test, expect } from "@playwright/test";
 
-test("framework links reach the section smoothly from the landing page and docs", async ({ page }) => {
+test("framework links reach the section smoothly from the landing page", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   // Control animation time rather than requiring a frame rate from CI's software GPU.
   await page.clock.install();
-  for (const path of ["/", "/docs"]) {
+  for (const path of ["/"]) {
     await page.goto(path);
     await page.getByRole("heading", { level: 1 }).waitFor();
     await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));

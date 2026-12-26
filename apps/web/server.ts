@@ -101,22 +101,17 @@ app.route(
     },
   }),
 );
-app.get("/playground", (c) => c.redirect("/", 302));
-app.get("/playground/", (c) => c.redirect("/", 302));
+for (const path of ["/playground", "/docs", "/dashboard"]) {
+  app.get(path, (c) => c.redirect("/", 302));
+  app.get(`${path}/`, (c) => c.redirect("/", 302));
+}
 if (production) {
   const template = readFileSync("./apps/web/dist/index.html", "utf8");
-  for (const path of ["/", "/docs"])
-    app.get(path, (c) =>
-      c.html(
-        renderSeoHtml(
-          template,
-          c.req.path,
-          canonicalOrigin ?? new URL(c.req.url).origin,
-        ),
-      ),
-    );
-  for (const path of ["/docs/"])
-    app.get(path, (c) => c.redirect(c.req.path.slice(0, -1), 308));
+  app.get("/", (c) =>
+    c.html(
+      renderSeoHtml(template, canonicalOrigin ?? new URL(c.req.url).origin),
+    ),
+  );
   app.use("*", serveStatic({ root: "./apps/web/dist" }));
   app.notFound((c) =>
     c.html(

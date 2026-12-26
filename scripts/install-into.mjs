@@ -15,25 +15,21 @@ const packed = existsSync(bundle);
 const target = path.resolve(process.argv[2] ?? '.');
 const pkg = JSON.parse(readFileSync(path.join(target, 'package.json'), 'utf8'));
 if (!pkg.dependencies?.react && !pkg.devDependencies?.react) throw new Error('Choose an existing React or Next project.');
-const hostedFlag = process.argv.indexOf('--hosted');
-const hosted = hostedFlag < 0 ? undefined : process.argv[hostedFlag + 1];
-if (hostedFlag >= 0 && !hosted) throw new Error('Missing hosted project URL.');
 const repairing = process.argv.includes('--repair');
 const updating = process.argv.includes('--update') || repairing;
 const configFile = path.join(target, 'voice.config.json');
 const existing = existsSync(configFile) ? JSON.parse(readFileSync(configFile, 'utf8')) : undefined;
 const deployment = process.argv.includes('--deploy');
-if ((hosted || existing?.hosted) && deployment) throw new Error('Hosted installations ship with your normal app build.');
 if (!updating && existing) throw new Error('Voice is already configured. Use repair to complete installation.');
 const run = (args, cwd) => execFileSync('npm', args, { cwd, stdio: 'inherit' });
 const cliPath = 'node_modules/@thevoice/cli/dist/index.js';
-const flags = [...(repairing ? ['--repair'] : []), ...(hosted ? ['--hosted', hosted] : [])];
+const flags = [...(repairing ? ['--repair'] : [])];
 const temporary = mkdtempSync(path.join(tmpdir(), 'thevoice-install-'));
 try {
   if (!packed) {
     if (!updating || repairing) {
       const moduleUrl = pathToFileURL(path.join(root, 'packages/cli/src/index.ts')).href;
-      const preflight = `const { initialize } = await import(${JSON.stringify(moduleUrl)}); await initialize(process.argv[1], { policy: "automatic", apply: false, repair: ${repairing}, hosted: ${JSON.stringify(hosted)} });`;
+      const preflight = `const { initialize } = await import(${JSON.stringify(moduleUrl)}); await initialize(process.argv[1], { policy: "automatic", apply: false, repair: ${repairing} });`;
       execFileSync(process.execPath, ['--import', 'tsx', '--input-type=module', '-e', preflight, target], { cwd: root, stdio: 'inherit' });
     }
     run(['run', 'build', '--workspace', '@thevoice/core', '--workspace', '@thevoice/react', '--workspace', '@thevoice/server', '--workspace', '@thevoice/cli'], root);
@@ -55,17 +51,13 @@ try {
     copyFileSync(source, destination);
     return destination;
   });
-  run(['install', ...archives, ...(!hosted && !existing?.hosted ? ['hono'] : [])], target);
+  run(['install', ...archives, 'hono'], target);
   if (updating && !repairing) {
     console.log('Packages updated. Existing host files were preserved.');
   } else {
     execFileSync(process.execPath, [path.join(target, cliPath), 'init', '--policy', 'automatic', '--apply', ...flags], { cwd: target, stdio: 'inherit' });
-    if (hosted || existing?.hosted) {
-      console.log('Hosted voice installed. Start your app normally and use your existing deployment workflow.');
-    } else {
-      await configureCredentials(target);
-      console.log('Installed: widget, signed-session API, and production routes. Run npm run dev.');
-      if (deployment) await deployProject(target);
-    }
+    await configureCredentials(target);
+    console.log('Installed: widget, signed-session API, and production routes. Run npm run dev.');
+    if (deployment) await deployProject(target);
   }
 } finally { rmSync(temporary, { recursive: true, force: true }); }

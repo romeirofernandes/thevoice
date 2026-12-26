@@ -1,7 +1,12 @@
 import { Hono } from "hono";
 import { getCookie, setCookie } from "hono/cookie";
 import { createVoiceApp, groqProviders, type Identity } from "../../packages/server/src/index";
-import { platformApp, type PlatformEnv as Bindings } from "./platform";
+interface Bindings {
+  GROQ_API_KEY?: string;
+  GROQ_API_KEYS?: string;
+  SESSION_SECRET: string;
+  HOST_ORIGIN: string;
+}
 const encoder = new TextEncoder();
 async function signature(value: string, secret: string) {
   const key = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
@@ -20,7 +25,6 @@ async function identity(token: string | undefined, secret: string): Promise<Iden
 export function workerApp() {
   const app = new Hono<{ Bindings: Bindings }>();
   const servers = new WeakMap<object, ReturnType<typeof createVoiceApp>>();
-  app.route("/", platformApp());
   app.get("/health", c => c.json({ ok: true }));
   app.use("/api/*", async (c, next) => {
     if (!(c.env.GROQ_API_KEY || c.env.GROQ_API_KEYS?.trim()) || !c.env.SESSION_SECRET || c.env.SESSION_SECRET.length < 32 || !c.env.HOST_ORIGIN) return c.json({ error: "Voice backend is not configured." }, 503);

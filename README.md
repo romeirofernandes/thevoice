@@ -30,7 +30,7 @@ npm run dev
 open **http://127.0.0.1:5173**. this starts the frontend on **5173** and the Hono backend on **8787**. you do not need to start another server.
 
 1. click **Speak now** on the home page or at the bottom-right as you browse. the widget opens in the bottom-right corner.
-2. choose **Scroll down**, **Go to the top**, **Find installation**, or **Open the docs**. the suggestions change the actual page, and work without API keys.
+2. choose **Scroll down**, **Go to the top**, or **Find installation**. the suggestions change the actual page, and work without API keys.
 3. to use your microphone, configure a provider below. click the mic, say what you want, then click it again to finish. with a configured provider, Speak now also starts recording when it is ready.
 
 ![the on-page voice widget with command suggestions](docs/images/speak-now.png)
@@ -75,16 +75,6 @@ standard controls are discovered from the live page. routes can come from source
 
 ## put it in your app
 
-the hosted setup starts in the [dashboard](https://thevoice-ecru.vercel.app/dashboard). create an account with a passkey, add your app’s origin, and copy the install command. it installs a versioned SDK, adds the widget, and refreshes the app’s capability index before each `npm run build`. then deploy your app as usual.
-
-the index picks up static Next.js App Router pages, literal React routes, and labels it can read from Next.js page source. add an optional `voice.context.md` at the app root for product information you want the assistant to reference. treat that file as frontend content. its relevant sections may be sent to the hosted voice service with a request.
-
-use the app dashboard to see the last index version that made a request, requests this month, and failures. hosted voice sends audio and selected context to The Voice for transcription and interpretation. existing app permissions still apply to every operation.
-
-for a private app, turn on **require an app user session** and set `tokenEndpoint` in `voice.config.json`. your same-origin POST endpoint checks the current app session, then POSTs `{"userId":"<app user ID>"}` to the project’s hosted `/token` endpoint. send the server key as a Bearer token from server code and return the token response to the widget. this keeps the app’s account system in charge of who can use its quota.
-
-### self-hosting
-
 from the React/Vite or Next.js App Router project you want to install it in:
 
 ```sh
@@ -105,32 +95,11 @@ locally, run your usual `npm run dev`. to check a Vite production build, run `np
 
 voice sessions authorize the assistant service. your app's APIs still enforce their existing permissions. custom business actions can be registered when the UI alone cannot represent an operation. API keys stay on the server, and no provider key or signing key is included in the browser bundle.
 
-Node 22+, Git and npm are required. the SDK is currently installed from source archives; the hosted installer is distributed as a versioned archive served by the dashboard site.
+Node 22+, Git and npm are required. the SDK is currently installed from source archives, and the installer is a versioned archive served by the site.
 
 ## give it to your coding agent
 
-on `/docs`, **Copy page for AI** copies an integration prompt with the page's code examples. **Open Markdown** gives you the plain-text reference. `/llms.txt` points to the docs and `/llms-full.txt` contains the full agent guide.
-
-there's also a local read-only MCP server:
-
-```sh
-npm run build --workspace @thevoice/mcp
-```
-
-add this to your MCP client, replacing the path with your checkout:
-
-```json
-{
-  "mcpServers": {
-    "the-voice": {
-      "command": "node",
-      "args": ["/absolute/path/to/thevoice/packages/mcp/dist/stdio.js"]
-    }
-  }
-}
-```
-
-restart the client and ask your agent to use `get_integration_guide` or `search_docs`. it can also read `thevoice://docs/integration` or use the `integrate_the_voice` prompt. the MCP bundles knowledge for integration, and doesn't need your Groq keys or read your source files. [MCP details](packages/mcp/README.md).
+point it at [docs/agent-guide.md](docs/agent-guide.md), or `/llms-full.txt` on the site. `/llms.txt` is the short version.
 
 ## what's in the repo
 
@@ -140,8 +109,7 @@ restart the client and ask your agent to use `get_integration_guide` or `search_
 | `@thevoice/react` | DOM discovery, registered actions, hooks, widget, voice modes |
 | `@thevoice/server` | Hono endpoints, authentication hooks, Groq and local adapters |
 | `@thevoice/cli` | local source discovery and integration scaffolding |
-| `@thevoice/mcp` | docs, search, resources, and prompts for coding agents |
-| `apps/web` | the site, on-page voice demo, and docs |
+| `apps/web` | the site and on-page voice demo |
 
 ## privacy and the practical bits
 

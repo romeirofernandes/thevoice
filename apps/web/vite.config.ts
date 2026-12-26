@@ -15,22 +15,10 @@ function seoPlugin(configured?: string): Plugin {
   return {
     name: "the-voice-seo",
     enforce: "post",
-    transformIndexHtml(html, context) {
-      return renderSeoHtml(
-        html,
-        ["/docs"].includes(context.path) ? context.path : "/",
-        origin,
-      );
+    transformIndexHtml(html) {
+      return renderSeoHtml(html, origin);
     },
-    generateBundle(_, bundle) {
-      const index = bundle["index.html"];
-      if (index?.type !== "asset") return;
-      for (const path of ["/docs", "/dashboard"])
-        this.emitFile({
-          type: "asset",
-          fileName: `${path.slice(1)}/index.html`,
-          source: renderSeoHtml(String(index.source), path, origin),
-        });
+    generateBundle() {
       this.emitFile({
         type: "asset",
         fileName: "robots.txt",
@@ -56,7 +44,7 @@ function seoPlugin(configured?: string): Plugin {
     configureServer(server) {
       server.middlewares.use((request, response, next) => {
         const path = request.url?.split("?")[0];
-        if (path === "/playground" || path === "/playground/") {
+        if (/^\/(playground|docs|dashboard)\/?$/.test(path ?? "")) {
           response.writeHead(302, { Location: "/" });
           response.end();
           return;

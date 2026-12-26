@@ -175,9 +175,9 @@ export async function generate(root: string, write = false) {
     );
   return output;
 }
-export async function initialize(root: string, options: { policy?: string; apply?: boolean; repair?: boolean; hosted?: string }) {
+export async function initialize(root: string, options: { policy?: string; apply?: boolean; repair?: boolean }) {
   if (!["automatic", "registered"].includes(options.policy ?? "")) throw new Error("Choose --policy automatic or --policy registered explicitly.");
-  const plan = await setupPlan(root, options.policy!, options.repair ?? false, options.hosted);
+  const plan = await setupPlan(root, options.policy!, options.repair ?? false);
   if (options.apply) {
     for (const change of plan.changes) {
       const current = await fs.readFile(path.join(root, change.file), "utf8").catch(error => { if (error.code === "ENOENT") return undefined; throw error; });
@@ -202,12 +202,11 @@ async function main() {
       policy: flag >= 0 ? args[flag + 1] : undefined,
       apply: args.includes("--apply"),
       repair: args.includes("--repair"),
-      hosted: args.includes("--hosted") ? args[args.indexOf("--hosted") + 1] : undefined,
     });
     console.log(JSON.stringify({ ...result, changes: result.changes.map(c => c.file) }, null, 2));
     console.log(
       result.applied
-        ? result.productionApi ? "Widget and production API installed. Set GROQ_API_KEYS in the server environment; VOICE_SESSION_SECRET was generated in .env.local. Vite: npm run build && npm run voice:start. Next.js: use your normal build/start." : "Hosted widget and build index installed."
+        ? "Widget and production API installed. Set GROQ_API_KEYS in the server environment; VOICE_SESSION_SECRET was generated in .env.local. Vite: npm run build && npm run voice:start. Next.js: use your normal build/start."
         : "Preview only. Add --apply to write these new files.",
     );
   } else if (command === "scan") {

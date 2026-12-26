@@ -33,7 +33,6 @@ import { SmoothScroll } from "./components/SmoothScroll";
 import { ThemeToggle } from "./components/ThemeToggle";
 import { ActionSwapBlurIcon, ActionSwapBlurText } from "./components/motion/action-swap-blur";
 import { MagneticButton } from "./components/motion/button/magnetic";
-const Docs = lazy(() => import("./Docs"));
 const Dissolve = lazy(() =>
   import("./components/ui/scroll-dissolve-reveal").then((m) => ({
     default: m.ScrollDissolveReveal,
@@ -60,6 +59,7 @@ class ArtBoundary extends Component<
   }
 }
 const repo = "https://github.com/romeirofernandes/thevoice";
+const guide = `${repo}/blob/main/docs/agent-guide.md`;
 export function Icon({
   name = "arrow",
   size = 18,
@@ -115,8 +115,7 @@ function Header() {
         <a href="/#how-it-works" onClick={() => setOpen(false)}>
           the framework
         </a>
-        <a href="/dashboard">dashboard</a>
-        <a href="/docs">
+        <a href={guide}>
           documentation <span></span>
         </a>
         <a href={repo} target="_blank" rel="noreferrer">
@@ -275,7 +274,7 @@ function Hero() {
           >
             Speak now
           </MagneticButton>
-          <a className="text-link" href="/docs">
+          <a className="text-link" href={guide}>
             or, read the docs <Icon name="right" size={15} />
           </a>
         </div>
@@ -618,7 +617,7 @@ function Install() {
             <br />
             with the headless API.
           </p>
-          <a className="button button-ink" href="/docs">
+          <a className="button button-ink" href={guide}>
             read the integration guide
           </a>
         </div>
@@ -661,7 +660,7 @@ function Install() {
           </pre>
           <div className="code-install">
             <span className="mono">$</span>
-            <a className="mono" href="/dashboard">
+            <a className="mono" href={guide}>
               get your install command <span aria-hidden="true">↵</span>
             </a>
           </div>
@@ -769,7 +768,7 @@ function Footer() {
       </button>
       <div className="footer-bottom">
         <span>the voice © {new Date().getFullYear()}</span>
-        <a href="/docs#privacy">Privacy</a>
+        <a href={`${repo}#privacy-and-the-practical-bits`}>Privacy</a>
         <span className="crafted-by">
           crafted by{" "}
           <a href="https://romeiro.dev" target="_blank" rel="noreferrer">
@@ -811,7 +810,6 @@ export default function App() {
       document.removeEventListener("pointerdown", pointer);
     };
   }, []);
-  const route = location.pathname;
   return (
     <SiteVoice>
       <a className="skip-link" href="#main">
@@ -820,19 +818,7 @@ export default function App() {
       <SmoothScroll />
       <Header />
       <main id="main" tabIndex={-1}>
-        <Suspense
-          fallback={
-            <div className="page-loading" role="status">
-              opening the voice…
-            </div>
-          }
-        >
-          {route.startsWith("/docs") ? (
-            <Docs />
-          ) : (
-            <Landing />
-          )}
-        </Suspense>
+        <Landing />
       </main>
     </SiteVoice>
   );

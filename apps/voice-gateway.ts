@@ -3,18 +3,11 @@ export async function voiceGateway(request: Request) {
   const backend = process.env.VOICE_BACKEND_URL;
   if (!backend) return new Response("Voice backend is not configured.", { status: 503 });
   const incoming = new URL(request.url);
-  if (!incoming.pathname.startsWith("/api/platform/") && incoming.pathname !== "/api/config" &&
+  if (incoming.pathname !== "/api/config" &&
     !["/api/voice/plan", "/api/voice/transcribe"].includes(incoming.pathname)) {
     return new Response(null, { status: 404 });
   }
   const upstream = new URL(incoming.pathname + incoming.search, backend);
-  const project = incoming.searchParams.get("id");
-  if (incoming.pathname === "/api/platform/projects" && project) {
-    if (!/^[a-f0-9-]{36}$/.test(project)) return new Response("Invalid project ID.", { status: 400 });
-    upstream.pathname += "/" + project;
-    if (incoming.searchParams.get("operation") === "rotate") upstream.pathname += "/rotate";
-    upstream.search = "";
-  }
   const headers = new Headers();
   for (const name of ["content-type", "cookie", "origin"]) {
     const value = request.headers.get(name);

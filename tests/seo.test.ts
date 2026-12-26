@@ -1,21 +1,18 @@
 import { it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { renderSeoHtml, sitemap, siteOrigin } from "../apps/web/seo";
-it("renders crawler-readable pages, absolute sharing metadata and per-route index controls", () => {
+it("renders crawler-readable pages, absolute sharing metadata and one indexed page", () => {
   const template = readFileSync("apps/web/index.html", "utf8");
-  const home = renderSeoHtml(template, "/", "https://voice.test");
-  const docs = renderSeoHtml(template, "/docs", "https://voice.test");
+  const home = renderSeoHtml(template, "https://voice.test");
   expect(home).toContain("<title>the voice</title>");
   expect(home).toContain("https://voice.test/og.png");
   expect(home).toContain('href="https://voice.test/"');
   expect(home).toContain(
     "git clone https://github.com/romeirofernandes/thevoice.git",
   );
-  expect(docs).toContain('href="https://voice.test/docs"');
-  expect(docs).toContain("verifyHostSession");
   expect(home).not.toContain('href="/playground"');
-  expect(docs).not.toContain('href="/playground"');
-  expect(sitemap("https://voice.test")).not.toContain("playground");
+  expect(home).not.toContain("/docs");
+  expect(sitemap("https://voice.test").match(/<loc>/g)).toHaveLength(1);
   const json = home.match(
     /<script type="application\/ld\+json">([^<]+)<\/script>/,
   )![1];

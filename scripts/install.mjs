@@ -18,5 +18,5 @@ const temporary = mkdtempSync(path.join(tmpdir(), 'thevoice-'));
 try {
   execFileSync('git', ['clone', '--depth', '1', 'https://github.com/romeirofernandes/thevoice.git', temporary], { stdio: 'inherit' });
   execFileSync('npm', ['ci', '--include=dev'], { cwd: temporary, stdio: 'inherit' });
-  execFileSync(process.execPath, [path.join(temporary, 'scripts/install-into.mjs'), target, ...(process.argv.includes('--hosted') ? ['--hosted', process.argv[process.argv.indexOf('--hosted') + 1]] : []), ...(repairing ? ['--repair'] : updating ? ['--update'] : []), ...(process.argv.includes('--deploy') ? ['--deploy'] : [])], { stdio: 'inherit' });
+  execFileSync(process.execPath, [path.join(temporary, 'scripts/install-into.mjs'), target, ...(repairing ? ['--repair'] : updating ? ['--update'] : []), ...(process.argv.includes('--deploy') ? ['--deploy'] : [])], { stdio: 'inherit' });
 } finally { rmSync(temporary, { recursive: true, force: true }); }

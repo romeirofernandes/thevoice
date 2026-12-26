@@ -136,3 +136,15 @@ it("supports Next layout.js beside an unrelated src folder and preserves an empt
     expect(await readFile(path.join(root, ".gitignore"), "utf8")).toContain(".env.local");
   } finally { await rm(root, { recursive: true, force: true }); }
 });
+it("refuses to repair an app that used the retired hosted service", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "voice-retired-"));
+  try {
+    const config = JSON.stringify({ hosted: "https://voice.example/hosted/x" });
+    await writeFile(path.join(root, "package.json"), "{}");
+    await writeFile(path.join(root, "voice.config.json"), config);
+    await expect(initialize(root, { policy: "automatic", apply: true, repair: true })).rejects.toThrow("retired hosted service");
+    expect(await readFile(path.join(root, "voice.config.json"), "utf8")).toBe(config);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});

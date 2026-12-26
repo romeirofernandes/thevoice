@@ -22,12 +22,10 @@
   "devDependencies": {
     "@playwright/test": "^1.56.1",
     "@types/node": "^24.0.0",
-    "@types/prismjs": "^1.26.6",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^5.0.0",
     "jsdom": "^27.0.0",
-    "marked": "^18.2.0",
     "tsup": "^8.5.0",
     "tsx": "^4.20.0",
     "typescript": "^5.9.0",
@@ -52,8 +50,5 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/romeirofernandes/thevoice.git"
-  },
-  "dependencies": {
-    "@simplewebauthn/server": "^13.3.3"
   }
 }
