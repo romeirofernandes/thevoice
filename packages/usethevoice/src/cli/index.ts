@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { createInterface } from "node:readline/promises";
 import { fileURLToPath } from "node:url";
-import { apply, plan, saveKey, SetupError } from "./init.js";
+import { apply, findApps, plan, saveKey, SetupError, type Kind } from "./init.js";
 import { writeMap } from "./scan.js";
 import { learn } from "./learn.js";
 
@@ -39,14 +39,43 @@ function hidden(question: string) {
     input.setRawMode(true); input.resume(); input.on("data", read);
   });
 }
-async function init(root: string, args: string[]) {
+const names: Record<Kind, string> = { vite: "Vite", next: "Next.js", sveltekit: "SvelteKit", nuxt: "Nuxt" };
+/** People run this at the top of a repo. The app is often a folder or two down. */
+async function choose(start: string, args: string[]) {
+  const named = args.find(arg => !arg.startsWith("-"));
+  if (named) { const folder = path.resolve(start, named); if (!existsSync(folder)) throw new SetupError(`There's no folder called ${named} here.`); return folder; }
+  const apps = await findApps(start);
+  if (!apps.length || !apps[0].folder) return start;
+  if (apps.length === 1) { console.log(`\nYour app is in ${bold(apps[0].folder)}, so I'll set it up there.`); return path.join(start, apps[0].folder); }
+  const list = apps.map((app, i) => `  ${i + 1}  ${app.folder} ${dim(names[app.kind])}`).join("\n");
+  if (!process.stdin.isTTY || args.includes("--yes")) throw new SetupError(`There's more than one app here:\n${list}\n\nSay which one, like this: init ${apps[0].folder}`);
+  const prompt = createInterface({ input: process.stdin, output: process.stdout });
+  const answer = await prompt.question(`\nThere's more than one app here:\n${list}\n\nWhich one? (1-${apps.length}) `);
+  prompt.close();
+  const picked = apps[Number(answer.trim()) - 1];
+  if (!picked) throw new SetupError("That isn't one of them. Nothing changed.");
+  return path.join(start, picked.folder);
+}
+/** Teaches a coding agent how to set this up and extend it. */
+function skill(root: string) {
+  const text = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "../SKILL.md"), "utf8");
+  for (const home of [".agents", ...(existsSync(path.join(root, ".claude")) || existsSync(path.join(root, "CLAUDE.md")) ? [".claude"] : [])]) {
+    const file = path.join(home, "skills/usethevoice/SKILL.md");
+    mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+    writeFileSync(path.join(root, file), text);
+    console.log(`Wrote ${bold(file)}`);
+  }
+  console.log("Now ask your coding agent to add The Voice to this app.");
+}
+async function init(start: string, args: string[]) {
+  const root = await choose(start, args);
   const steps = await plan(root);
   const tool = manager(root);
   const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8")) as { dependencies?: Record<string, string> };
   const where = args.find(arg => arg.startsWith("--from="))?.slice(7) ?? process.env.USETHEVOICE_SPEC ?? packageSpec;
   const install = !pkg.dependencies?.usethevoice && !args.includes("--no-install");
-  console.log(`\n${bold("The Voice")} will ${steps.changes.length || install ? "change" : "leave"} this ${steps.kind === "next" ? "Next.js" : "Vite"} project${steps.changes.length || install ? "" : " as it is, it's already set up"}:`);
-  if (install) console.log(`  package.json ${dim("adds usethevoice")}`);
+  console.log(`\n${bold("The Voice")} will ${steps.changes.length || install ? "change" : "leave"} this ${names[steps.kind]} project${steps.changes.length || install ? "" : " as it is, it's already set up"}:`);
+  if (install) console.log(`  package.json ${dim(`adds usethevoice${steps.extra.length ? ", and React for its widget" : ""}`)}`);
   for (const change of steps.changes) console.log(`  ${change.file} ${dim(change.note)}`);
   console.log(`  voice.map.json ${dim("your screens and buttons, read on this machine")}`);
   if (args.includes("--dry-run")) return;
@@ -61,7 +90,7 @@ async function init(root: string, args: string[]) {
     const workspace = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8")) as { workspaces?: unknown };
     const rootFlag = tool === "pnpm" && existsSync(path.join(root, "pnpm-workspace.yaml")) ? ["-w"] : tool === "yarn" && workspace.workspaces && !existsSync(path.join(root, ".yarnrc.yml")) ? ["-W"] : [];
     console.log(dim(`\nInstalling with ${tool}…`));
-    const result = spawnSync(tool, [tool === "npm" ? "install" : "add", ...rootFlag, where], { cwd: root, stdio: ["ignore", "ignore", "inherit"], shell: process.platform === "win32" });
+    const result = spawnSync(tool, [tool === "npm" ? "install" : "add", ...rootFlag, where, ...steps.extra], { cwd: root, stdio: ["ignore", "ignore", "inherit"], shell: process.platform === "win32" });
     if (result.status !== 0) throw new SetupError(`${tool} couldn't install the package. Nothing else was changed.`);
     // The install rewrote package.json, so work the edits out again from what's there now.
     steps.changes = (await plan(root)).changes;
@@ -72,27 +101,30 @@ async function init(root: string, args: string[]) {
   let missing = steps.needsKey;
   if (missing && process.stdin.isTTY && !args.includes("--yes")) {
     console.log(`\nIt needs a Groq key. They're free at ${bold("https://console.groq.com/keys")}`);
-    const key = (await hidden("Paste it here (hidden, saved to .env.local): ")).replace(/^GROQ_API_KEYS?=/, "");
-    if (key) { await saveKey(root, key); missing = false; }
+    const key = (await hidden(`Paste it here (hidden, saved to ${steps.envFile}): `)).replace(/^GROQ_API_KEYS?=/, "");
+    if (key) { await saveKey(root, key, steps.envFile); missing = false; }
   }
-  const run = `${tool}${tool === "npm" ? " run" : ""} dev`;
-  console.log(`\n${bold("Done.")} ${missing ? `Add GROQ_API_KEY to .env.local, then run ${bold(run)}.` : `Run ${bold(run)}, then press Alt+V and speak.`}`);
+  const folder = path.relative(start, root);
+  const run = `${folder ? `cd ${folder} && ` : ""}${tool}${tool === "npm" ? " run" : ""} dev`;
+  console.log(`\n${bold("Done.")} ${missing ? `Add GROQ_API_KEY to ${steps.envFile}, then run ${bold(run)}.` : `Run ${bold(run)}, then press Alt+V and speak.`}`);
   console.log(`Write what your site is in ${bold("voice.notes.md")} so it can answer questions about it.`);
-  console.log(dim(`When you deploy, set GROQ_API_KEY and VOICE_SESSION_SECRET on your host${steps.host || steps.kind === "next" ? "" : ", and add the one API route it needs: https://usethevoice.pages.dev/llms-full.txt"}.`));
+  console.log(dim(`When you deploy, set GROQ_API_KEY and VOICE_SESSION_SECRET on your host${steps.host || steps.kind !== "vite" ? "" : ", and add the one API route it needs: https://usethevoice.pages.dev/docs#the-server"}.`));
 }
 async function main() {
   const [command = "help", ...args] = process.argv.slice(2);
   const root = process.cwd();
   if (command === "init") return init(root, args);
   if (command === "scan") { const map = await writeMap(root); if (!args.includes("--quiet")) console.log(`voice.map.json has ${map.screens.length} screens.`); return; }
+  if (command === "skill") return skill(root);
   if (command === "learn") return learn(root, args);
   if (command === "--version" || command === "-v") return console.log(own.version);
   console.log(`${bold("usethevoice")} ${own.version}
 
-  init           add it to this project
+  init [folder]  add it to this project, or to the app in that folder
     --yes        don't ask questions
     --dry-run    only show what would change
   scan           read your screens again into voice.map.json
+  skill          teach your coding agent to set it up and extend it
   learn <url>    try tasks in your local app and keep the steps that work`);
   if (!["help", "--help", "-h"].includes(command)) process.exitCode = 1;
 }

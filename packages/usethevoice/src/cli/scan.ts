@@ -5,7 +5,8 @@ import type { MapScreen, SiteMap } from "../core/types.js";
 import { risk } from "../core/safety.js";
 
 const skip = /^(node_modules|dist|build|out|coverage|vendor|public|__tests__|tests?|e2e|cypress|__mocks__|storybook-static)$/;
-const extensions = [".tsx", ".ts", ".jsx", ".js"];
+const extensions = [".tsx", ".ts", ".jsx", ".js", ".vue", ".svelte"];
+const template = /\.(vue|svelte)$/;
 export const readText = (file: string) => fs.readFile(file, "utf8").catch((error: NodeJS.ErrnoException) => { if (error.code === "ENOENT" || error.code === "EISDIR") return undefined; throw error; });
 
 async function files(root: string, folder = root): Promise<string[]> {
@@ -14,7 +15,7 @@ async function files(root: string, folder = root): Promise<string[]> {
     if (entry.name.startsWith(".") || entry.isSymbolicLink()) continue;
     const target = path.join(folder, entry.name);
     if (entry.isDirectory()) { if (!skip.test(entry.name)) found.push(...await files(root, target)); }
-    else if (/\.[jt]sx?$/.test(entry.name) && !/\.(test|spec|stories|d)\.[jt]sx?$/.test(entry.name)) found.push(target);
+    else if (/\.([jt]sx?|vue|svelte)$/.test(entry.name) && !/\.(test|spec|stories|d)\.[jt]sx?$/.test(entry.name)) found.push(target);
   }
   return found;
 }
@@ -31,7 +32,7 @@ const nameFor = (route: string) => {
 };
 const clean = (route: string) => ("/" + route.replace(/\/\*$/, "").replace(/\$(\w+)/g, ":$1").replace(/\[{1,2}\.{0,3}(\w+)\]{1,2}/g, ":$1")).replace(/\/+/g, "/").replace(/(.)\/$/, "$1");
 
-interface Module { file: string; source: ts.SourceFile; imports: Map<string, string> }
+interface Module { file: string; source: ts.SourceFile; imports: Map<string, string>; markup?: string }
 class Project {
   private modules = new Map<string, Module | undefined>();
   private words?: Record<string, string>;
@@ -44,22 +45,25 @@ class Project {
       const options = ts.parseConfigFileTextToJson(name, text).config?.compilerOptions;
       for (const [alias, [target]] of Object.entries((options?.paths ?? {}) as Record<string, string[]>)) if (target) this.aliases.push([alias.replace(/\*$/, ""), path.join(this.root, options.baseUrl ?? ".", target.replace(/\*$/, ""))]);
     }
-    if (!this.aliases.some(([alias]) => alias === "@/")) this.aliases.push(["@/", path.join(this.root, "src")]);
+    const source = await fs.stat(path.join(this.root, "src")).then(() => "src", () => "app");
+    for (const alias of ["@/", "~/", "$lib/"]) if (!this.aliases.some(([known]) => known === alias)) this.aliases.push([alias, path.join(this.root, source, alias === "$lib/" ? "lib" : "")]);
   }
   private async resolve(from: string, specifier: string) {
     const alias = this.aliases.find(([name]) => name && specifier.startsWith(name));
     if (!specifier.startsWith(".") && !alias) return undefined;
     const base = (alias ? path.join(alias[1], specifier.slice(alias[0].length)) : path.resolve(path.dirname(from), specifier)).replace(/\.js$/, "");
     for (const candidate of [base, ...extensions.map(ext => base + ext), ...extensions.map(ext => path.join(base, "index" + ext))]) {
-      if (/\.[jt]sx?$/.test(candidate) && await fs.stat(candidate).then(stat => stat.isFile(), () => false)) return candidate;
+      if (/\.([jt]sx?|vue|svelte)$/.test(candidate) && await fs.stat(candidate).then(stat => stat.isFile(), () => false)) return candidate;
     }
   }
   async load(file: string): Promise<Module | undefined> {
     if (this.modules.has(file)) return this.modules.get(file);
-    const text = await readText(file);
-    if (text === undefined || text.length > 400_000) { this.modules.set(file, undefined); return undefined; }
+    const whole = await readText(file);
+    if (whole === undefined || whole.length > 400_000) { this.modules.set(file, undefined); return undefined; }
+    // Vue and Svelte files hold their code in <script>. The markup is read on its own.
+    const text = template.test(file) ? [...whole.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map(found => found[1]).join("\n") : whole;
     const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, /x$/.test(file) ? ts.ScriptKind.TSX : /\.js$/.test(file) ? ts.ScriptKind.JSX : ts.ScriptKind.TS);
-    const module: Module = { file, source, imports: new Map() };
+    const module: Module = { file, source, imports: new Map(), ...(template.test(file) ? { markup: whole.replace(/<(script|style)\b[\s\S]*?<\/\1>|<!--[\s\S]*?-->/g, "") } : {}) };
     this.modules.set(file, module);
     const link = async (specifier: string, names: string[]) => { const target = await this.resolve(file, specifier); if (target) for (const name of names) module.imports.set(name, target); };
     const waiting: Promise<void>[] = [];
@@ -72,6 +76,8 @@ class Project {
         waiting.push(link(node.moduleSpecifier.text, names));
       }
       if (ts.isExportDeclaration(node) && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) waiting.push(link(node.moduleSpecifier.text, node.exportClause && ts.isNamedExports(node.exportClause) ? node.exportClause.elements.map(item => item.name.text) : [`* ${node.moduleSpecifier.text}`]));
+      // { path: "/people", component: () => import("./People.vue") }
+      if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword && node.arguments[0] && ts.isStringLiteral(node.arguments[0])) waiting.push(link(node.arguments[0].text, [`import ${node.arguments[0].text}`]));
       // const Page = lazy(() => import("./Page"))
       if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer) {
         const name = node.name.text;
@@ -120,14 +126,21 @@ export async function scan(root: string): Promise<SiteMap> {
     if (!known || !known.file && detail.file) routes.set(target, { path: target, ...known, ...detail });
   };
 
+  const isNuxt = /"nuxt"\s*:/.test(await readText(path.join(root, "package.json")) ?? "");
   for (const file of all) {
     const relative = path.relative(root, file).replaceAll(path.sep, "/");
     const app = relative.match(/^(?:.*\/)?app\/(?:(.*)\/)?page\.[jt]sx?$/);
     if (app) { const parts = (app[1] ?? "").split("/").filter(part => part && !/^\(.*\)$/.test(part) && !part.startsWith("@")); if (!parts.some(part => part.startsWith("_") || part.startsWith("(.)"))) add(parts.join("/"), { file }); }
     const pages = relative.match(/^(?:src\/)?pages\/(.+)\.[jt]sx?$/);
     if (pages && !/^(_app|_document|_error|api\/|404|500)/.test(pages[1]) && await readText(path.join(root, "package.json")).then(text => /"next"\s*:/.test(text ?? ""))) add(pages[1].replace(/(^|\/)index$/, ""), { file });
+    // SvelteKit and Nuxt keep one file per screen.
+    const kit = relative.match(/^src\/routes\/(?:(.*)\/)?\+page\.svelte$/);
+    if (kit) add((kit[1] ?? "").split("/").filter(part => part && !/^\(.*\)$/.test(part)).join("/").replace(/\[(\w+)=\w+\]/g, "[$1]"), { file });
+    const nuxt = relative.match(/^(?:app\/|src\/)?pages\/(.+)\.vue$/);
+    if (nuxt && isNuxt) add(nuxt[1].split("/").filter(part => !/^\(.*\)$/.test(part)).join("/").replace(/(^|\/)index$/, ""), { file });
+    if (template.test(file)) continue;
     const text = await readText(file);
-    if (!text || !/<Route\b|<Resource\b|createBrowserRouter|createHashRouter|useRoutes|RouteObject|createFileRoute|createRoute\b/.test(text)) continue;
+    if (!text || !/<Route\b|<Resource\b|createBrowserRouter|createHashRouter|useRoutes|createRouter|RouteRecordRaw|RouteObject|createFileRoute|createRoute\b/.test(text)) continue;
     const module = await project.load(file);
     if (!module) continue;
     const { source } = module;
@@ -135,7 +148,7 @@ export async function scan(root: string): Promise<SiteMap> {
       // The page is usually the innermost component: <RequireAuth><Contacts /></RequireAuth>
       let name: string | undefined;
       const walk = (node: ts.Node) => { if ((ts.isJsxSelfClosingElement(node) || ts.isJsxOpeningElement(node)) && /^[A-Z]/.test(node.tagName.getText(source)) && !/^(Suspense|Navigate|Outlet)$/.test(node.tagName.getText(source))) name = node.tagName.getText(source).split(".")[0]; ts.forEachChild(node, walk); };
-      if (expression) { walk(expression); name ??= expression.getText(source).match(/^\{?\s*([A-Z]\w*)/)?.[1]; }
+      if (expression) { walk(expression); const lazy = expression.getText(source).match(/^(?:async\s*)?\(\)\s*=>\s*import\(\s*["']([^"']+)["']/)?.[1]; name ??= lazy ? `import ${lazy}` : expression.getText(source).match(/^\{?\s*([A-Z]\w*)/)?.[1]; }
       return name;
     };
     const redirects = (expression: ts.Node | undefined) => /<Navigate\b/.test(expression?.getText(source) ?? "");
@@ -228,6 +241,18 @@ export async function scan(root: string): Promise<SiteMap> {
       if (!module) return;
       const used = new Set<string>();
       const { source } = module;
+      const keep = (value: string) => value.length > 1 && value.length <= 80 && /\p{L}/u.test(value) && !/[`{}<>;]|=>|\w\.\w+\.\w/.test(value);
+      const control = (kind: string, name: string) => { if (keep(name) && !controls.has(name)) controls.set(name, { kind, name, ...(kind === "button" && risk({ kind: "button", name }) ? { risky: true } : {}) }); };
+      if (module.markup) {
+        const plain = (raw: string) => text(raw.replace(/\{\{[\s\S]*?\}\}|\{[^{}]*\}/g, " ").replace(/<[^>]*>/g, " "));
+        const attribute = (tag: string, ...names: string[]) => { for (const name of names) { const value = tag.match(new RegExp(`\\s${name}=["']([^"'{}]+)["']`))?.[1]; if (value) return text(value); } return ""; };
+        for (const [, , inner] of module.markup.matchAll(/<(h1|h2|h3|legend)\b[^>]*>([\s\S]*?)<\/\1>/g)) if (keep(plain(inner))) headings.add(plain(inner));
+        for (const [tag, , inner] of module.markup.matchAll(/<(button|summary|\w*Button)\b(?:=>|[^>])*>([\s\S]*?)<\/\1>/g)) control("button", plain(inner) || attribute(tag, "aria-label", "title", "label"));
+        for (const [, inner] of module.markup.matchAll(/<label\b[^>]*>([\s\S]*?)<\/label>/g)) control("field", plain(inner));
+        for (const [tag] of module.markup.matchAll(/<(?:input|textarea|select|\w*Input)\b(?:=>|[^>])*>/g)) control("field", attribute(tag, "aria-label", "label", "placeholder"));
+        for (const [, href] of module.markup.matchAll(/\s(?:href|to)=["'](\/(?!\/)[^"'{}]*)["']/g)) links.add(clean(href.split(/[?#]/)[0]));
+        for (const [, name] of module.markup.matchAll(/<([A-Z]\w*)/g)) used.add(name);
+      }
       const walk = (node: ts.Node) => {
         // Columns, tabs and menus are often lists of { label: "To do" }.
         if (ts.isPropertyAssignment(node) && /^["']?(label|title|heading)["']?$/.test(node.name.getText(source)) && ts.isStringLiteralLike(node.initializer) && node.initializer.text.length < 40 && /\p{L}{2}/u.test(node.initializer.text) && !controls.has(node.initializer.text)) controls.set(node.initializer.text, { kind: "label", name: node.initializer.text });
@@ -237,14 +262,13 @@ export async function scan(root: string): Promise<SiteMap> {
           used.add(tag.split(".")[0]);
           const attribute = (...names: string[]) => { for (const item of opening.attributes.properties) if (ts.isJsxAttribute(item) && names.includes(item.name.getText(source))) { const value = say(item.initializer, source); if (value) return value; } return ""; };
           const inner = ts.isJsxElement(node) ? text(node.children.map(child => say(child, source)).filter(Boolean).join(" ")) : "";
-          const keep = (value: string) => value.length > 1 && value.length <= 80 && /\p{L}/u.test(value) && !/[`{}<>;]|=>|\w\.\w+\.\w/.test(value);
           if (/^(h1|h2|h3|legend|CardTitle|DialogTitle|SheetTitle|PageHeader|Title|Heading)$/.test(tag)) { const value = inner || attribute("title", "children"); if (keep(value)) headings.add(value); }
           const href = attribute("href", "to");
           if (/^\/(?!\/)/.test(href)) links.add(clean(href.split(/[?#]/)[0]));
           const kind = /(Button|^button|MenuItem|DropdownMenuItem|TabsTrigger|^summary)$/.test(tag) ? "button" : /^(input|textarea|select)$|(Input|Textarea|Field|Select|Picker|Combobox)$/.test(tag) ? "field" : /(Switch|Checkbox|Toggle|Radio)$/.test(tag) ? "toggle" : /^(label|Label|FormLabel|FieldLabel)$/.test(tag) ? "field" : "";
           if (kind) {
             const value = kind === "button" ? inner || attribute("aria-label", "label", "title") : attribute("aria-label", "label") || inner || attribute("placeholder") || (/Input|Field/.test(tag) ? human(attribute("source")) : "");
-            if (keep(value) && !controls.has(value)) controls.set(value, { kind, name: value, ...(kind === "button" && risk({ kind: "button", name: value }) ? { risky: true } : {}) });
+            control(kind, value);
           }
         }
         ts.forEachChild(node, walk);

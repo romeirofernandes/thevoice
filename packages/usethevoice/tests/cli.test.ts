@@ -2,7 +2,7 @@ import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { apply, plan } from "../src/cli/init.js";
+import { apply, findApps, plan } from "../src/cli/init.js";
 import { toFlow, learn } from "../src/cli/learn.js";
 import { buildMap } from "../src/cli/scan.js";
 import type { AgentState } from "../src/core/types.js";
@@ -48,6 +48,44 @@ test("refuses projects it can't handle", async () => {
   await expect(plan(root)).rejects.toThrow("package.json");
   await project({ "package.json": '{"dependencies":{"react":"17.0.2"}}' });
   await expect(plan(root)).rejects.toThrow("React 18");
+});
+test("sets up SvelteKit and Nuxt with React next to them", async () => {
+  await project({ "package.json": '{"devDependencies":{"@sveltejs/kit":"3","svelte":"5","vite":"8"}}', "tsconfig.json": "{}", "vite.config.ts": 'import { sveltekit } from "@sveltejs/kit/vite";\nexport default { plugins: [sveltekit()] };\n', "src/hooks.client.ts": "console.log(1);\n" });
+  const kit = await plan(root);
+  expect([kit.kind, ...kit.extra]).toEqual(["sveltekit", "react@19", "react-dom@19"]);
+  await apply(root, kit.changes);
+  expect(await read("src/hooks.client.ts")).toMatch(/mountVoice\(\{ map: map as [\s\S]*console\.log\(1\);/);
+  expect(await read("vite.config.ts")).toContain("plugins: [voice({ widget: false }), sveltekit()]");
+  expect(await read("src/routes/api/voice/[step]/+server.ts")).toContain("export const POST");
+  expect((await plan(root)).changes).toEqual([]);
+  await project({ "package.json": '{"scripts":{"build":"nuxt build"},"dependencies":{"nuxt":"4","vue":"3"}}', "app/app.vue": "<template><NuxtPage /></template>" });
+  await expect(read(".env")).rejects.toThrow();
+  const nuxt = await plan(root);
+  expect(nuxt.changes.map(change => change.file)).toEqual(expect.arrayContaining(["app/plugins/voice.client.ts", "server/api/voice/[step].post.ts", ".env"]));
+});
+test("adds only what's missing to a Vue or Svelte app on Vite", async () => {
+  await project({ ...vite, "package.json": '{"dependencies":{"vue":"3"}}', "vite.config.ts": 'import vue from "@vitejs/plugin-vue";\nexport default { plugins: [vue()] };\n' });
+  expect((await plan(root)).extra).toEqual(["react@19", "react-dom@19"]);
+  await expect(plan(path.join(root, "nowhere"))).rejects.toThrow("package.json");
+});
+test("finds the app from the top of a repo", async () => {
+  await project({ "package.json": '{"workspaces":["apps/*"]}', "server/package.json": '{"dependencies":{"express":"5"}}', ...Object.fromEntries(Object.entries(vite).map(([name, text]) => [`apps/web/${name}`, text])) });
+  expect(await findApps(root)).toEqual([{ folder: "apps/web", kind: "vite" }]);
+  await project(Object.fromEntries(Object.entries(next).map(([name, text]) => [`apps/docs/${name}`, text])));
+  expect((await findApps(root)).map(app => app.folder)).toEqual(["apps/docs", "apps/web"]);
+  expect(await findApps(path.join(root, "apps/web"))).toEqual([{ folder: "", kind: "vite" }]);
+});
+test("maps Vue, SvelteKit and Nuxt screens", async () => {
+  const people = '<script setup>\nimport Row from "./Row.vue";\nconst secret = "not a label";\n</script>\n<template><h1>People</h1><Row /><label>Name <input v-model="name"></label><button @click="() => add()">Add person</button></template>';
+  const row = "<template><button aria-label=\"Delete person\"><i /></button></template>";
+  await project({ ...vite, "package.json": '{"dependencies":{"vue":"3"}}', "src/router.ts": 'import { createRouter } from "vue-router";\nexport default createRouter({ routes: [{ path: "/people/:id", component: () => import("./pages/People.vue") }] });', "src/pages/People.vue": people, "src/pages/Row.vue": row });
+  const vue = await buildMap(root);
+  expect(vue.screens.map(screen => screen.path)).toEqual(["/people/:id"]);
+  expect(vue.screens[0].headings).toEqual(["People"]);
+  expect(vue.screens[0].controls).toEqual([{ kind: "button", name: "Add person" }, { kind: "field", name: "Name" }, { kind: "button", name: "Delete person", risky: true }]);
+  expect(JSON.stringify(vue)).not.toContain("secret");
+  await project({ "package.json": '{"dependencies":{"nuxt":"4"}}', "src/router.ts": "", "app/pages/index.vue": people, "app/pages/people/[id].vue": people, "src/routes/(app)/teams/[slug]/+page.svelte": "<h2>Team {name}</h2>" });
+  expect((await buildMap(root)).screens.map(screen => screen.path).sort()).toEqual(["/", "/People", "/Row", "/people/:id", "/teams/:slug"].sort());
 });
 test("maps React Router and Next.js screens", async () => {
   await project({ ...vite, "src/App.tsx": 'import { Routes, Route } from "react-router-dom";\nimport { People } from "./People";\nexport const App = () => <Routes><Route path="/people" element={<People />} /></Routes>;', "src/People.tsx": "export const People = () => <main><h1>People</h1><button>Add person</button></main>;" });

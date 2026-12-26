@@ -28,7 +28,9 @@ export function browserHost(options: BrowserHostOptions = {}): Host {
     if (!id) ids.set(element, id = `${prefix}${++serial}`);
     return id;
   };
-  const privately = (element: Element) => !!element.closest(`[data-voice-private],[data-usethevoice]${options.exclude ? "," + options.exclude : ""}`);
+  // Routers read page titles out to screen readers. That's noise here.
+  const announcers = "#svelte-announcer,next-route-announcer,.nuxt-route-announcer";
+  const privately = (element: Element) => !!element.closest(`[data-voice-private],[data-usethevoice],${announcers}${options.exclude ? "," + options.exclude : ""}`);
   const visible = (element: Element) => {
     if (element.closest('[hidden],[inert],[aria-hidden="true"]')) return false;
     if (!element.getClientRects().length) return false;
@@ -40,7 +42,7 @@ export function browserHost(options: BrowserHostOptions = {}): Host {
     const parts: string[] = [];
     const walk = (node: Node) => {
       if (node.nodeType === Node.TEXT_NODE) { parts.push(node.textContent ?? ""); return; }
-      if (!(node instanceof Element) || node.matches(`script,style,noscript,svg,textarea,select,[data-voice-private],[data-usethevoice]${options.exclude ? "," + options.exclude : ""}`)) return;
+      if (!(node instanceof Element) || node.matches(`script,style,noscript,svg,textarea,select,[data-voice-private],[data-usethevoice],${announcers}${options.exclude ? "," + options.exclude : ""}`)) return;
       if (node.getAttribute("aria-hidden") === "true" && node !== element) return;
       node.childNodes.forEach(walk);
       parts.push(" ");
