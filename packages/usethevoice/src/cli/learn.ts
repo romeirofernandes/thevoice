@@ -62,7 +62,7 @@ export async function learn(root: string, args: string[]) {
       const state = await page.evaluate(async ({ goal, allow }) => {
         const agent = (window as unknown as { __usethevoice: { forget(): void; send(goal: string): Promise<void>; getState(): AgentState; approve(): void; decline(): void; subscribe(listener: () => void): () => void } }).__usethevoice;
         agent.forget();
-        const stop = agent.subscribe(() => { if (agent.getState().status === "approval") setTimeout(() => allow ? agent.approve() : agent.decline()); });
+        const stop = agent.subscribe(() => { if (agent.getState().status === "approval") setTimeout(() => allow || agent.getState().pending?.unsure ? agent.approve() : agent.decline()); });
         await agent.send(goal);
         stop();
         return agent.getState();

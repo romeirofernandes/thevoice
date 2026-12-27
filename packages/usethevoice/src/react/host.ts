@@ -143,7 +143,11 @@ export function browserHost(options: BrowserHostOptions = {}): Host {
       if (!name || secretName.test(name) || /^skip to\b/i.test(name)) continue;
       const role = element.getAttribute("role") ?? "";
       const disabled = (element as HTMLButtonElement).disabled || element.getAttribute("aria-disabled") === "true" || undefined;
-      const base = { id: identify(element), name, where: place(element, name), disabled };
+      const base = {
+        id: identify(element), name, where: place(element, name), disabled,
+        ...(role === "tab" || role === "combobox" || element.closest("[role=gridcell]") ? { view: true } : {}),
+        ...(role === "option" || element.matches("summary,[aria-expanded],[aria-haspopup]:not([aria-haspopup=false])") || element.closest("nav,[role=navigation],th,[role=columnheader]") ? { opens: true } : {}),
+      };
       let item: ScreenItem;
       if (boxed || ["checkbox", "switch", "radio", "menuitemcheckbox", "menuitemradio"].includes(role)) {
         const on = input ? input.checked : element.getAttribute("aria-checked") === "true" || element.dataset.state === "checked";
@@ -153,9 +157,11 @@ export function browserHost(options: BrowserHostOptions = {}): Host {
       } else if (input && !["submit", "button", "reset", "image"].includes(input.type) || element instanceof HTMLTextAreaElement || element.isContentEditable || role === "textbox") {
         if (input?.readOnly || (element as HTMLTextAreaElement).readOnly) continue;
         const current = input?.value ?? (element as HTMLTextAreaElement).value ?? plain(element);
-        item = { ...base, kind: "field", ...(options.includeValues ? { value: current } : { state: current ? "filled" : "empty" }), description: input && !["text", "search"].includes(input.type) ? input.type : undefined };
+        const sends = (element as HTMLInputElement).form?.querySelector<HTMLElement>("button:not([type=button]):not([type=reset]),input[type=submit]");
+        item = { ...base, kind: "field", ...(sends && !privately(sends) ? { submits: label(sends) } : {}), ...(options.includeValues ? { value: current } : { state: current ? "filled" : "empty" }), description: input && !["text", "search"].includes(input.type) ? input.type : undefined };
       } else if (role === "option" || role === "menuitem") item = { ...base, kind: "option" };
-      else if (element instanceof HTMLAnchorElement) {
+      // A link to nowhere is a button in disguise.
+      else if (element instanceof HTMLAnchorElement && element.getAttribute("href") !== "#") {
         const url = new URL(element.href, location.href);
         if (!["http:", "https:"].includes(url.protocol)) continue;
         item = { ...base, kind: "link", path: url.origin === location.origin ? pathOf(url) : url.href, description: url.origin === location.origin ? undefined : "leaves this site" };
@@ -214,7 +220,9 @@ export function browserHost(options: BrowserHostOptions = {}): Host {
       if (heading) title = clip(text, 90);
       if (text.length < 2 || said.has(text)) continue;
       said.add(text);
-      texts.push({ id: identify(element, "t"), text, heading: title && title !== text ? title : undefined });
+      const id = identify(element, "t");
+      nodes.set(id, element as HTMLElement);
+      texts.push({ id, text, heading: title && title !== text ? title : undefined, ...(heading ? { title: true } : {}) });
       size += text.length;
     }
     return texts;
@@ -340,12 +348,22 @@ export function browserHost(options: BrowserHostOptions = {}): Host {
       const result = await registered.run(input, signal);
       return { ok: true, changed: true, evidence: result || "Done" };
     }
+    const calm = matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (action.operation === "scroll" && !["", "page"].includes(action.target)) {
+      const place = nodes.get(action.target);
+      if (!place?.isConnected) throw new Error("That part of the page is no longer there.");
+      place.scrollIntoView({ block: "start", behavior: calm ? "instant" : "smooth" });
+      // Smooth scrolling takes longer the further it goes.
+      for (let last = NaN, now = place.getBoundingClientRect().top, waited = 0; now !== last && waited < 2500; waited += 120) { last = now; await pause(120); signal.throwIfAborted(); now = place.getBoundingClientRect().top; }
+      const { top, bottom } = place.getBoundingClientRect(), seen = bottom > 0 && top < innerHeight;
+      return { ok: seen, changed: seen, evidence: seen ? "It's on screen now" : "It didn't come into view" };
+    }
     if (action.operation === "scroll") {
       const area = scroller(), start = area.scrollTop, end = area.scrollHeight - area.clientHeight;
       const by = { up: start - area.clientHeight * 0.8, top: 0, bottom: end }[action.value as "up"] ?? start + area.clientHeight * 0.8;
       const top = Math.max(0, Math.min(end, by));
       if (Math.abs(top - start) < 2) return { ok: true, changed: true, evidence: "Already there" };
-      area.scrollTo({ top, behavior: matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+      area.scrollTo({ top, behavior: calm ? "instant" : "smooth" });
       await pause(450);
       return { ok: true, changed: true, evidence: `Scrolled ${action.value || "down"}` };
     }

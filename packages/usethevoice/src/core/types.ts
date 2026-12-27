@@ -13,8 +13,14 @@ export interface ScreenItem {
   risky?: boolean;
   disabled?: boolean;
   description?: string;
+  /** It only changes what's shown, whatever it's called: a tab, a day in a calendar. */
+  view?: boolean;
+  /** It opens a menu, a panel or a screen. */
+  opens?: boolean;
+  /** For a field: the button Enter would press. */
+  submits?: string;
 }
-export interface ScreenText { id: string; text: string; heading?: string }
+export interface ScreenText { id: string; text: string; heading?: string; /** It is a heading itself. */ title?: boolean }
 export interface Screen {
   route: string;
   title: string;
@@ -62,6 +68,8 @@ export interface Decision {
   sources: string[];
   /** Something on this screen that a later step will need. The next request won't show this screen again. */
   note: string;
+  /** The model thinks this is hard to undo. It can add a question, never remove one. */
+  risky?: boolean;
 }
 
 export interface Outcome { ok: boolean; changed: boolean; evidence: string; alerts?: string[] }
@@ -97,5 +105,16 @@ export interface AgentState {
   steps: Step[];
   sources: { id: string; label: string; path?: string }[];
   trace?: Trace;
-  pending?: { label: string; reason: string };
+  pending?: { label: string; reason: string; /** We don't know that it's risky, we just can't tell. */ unsure?: boolean };
+}
+
+/** One finished request, for the site's owner. Contact details are already hidden. */
+export interface Activity {
+  goal: string;
+  route: string;
+  result: NonNullable<AgentState["result"]> | "error";
+  steps: { label: string; status: StepStatus }[];
+  /** What it asked first, and what the person said. */
+  asked: { label: string; agreed: boolean }[];
+  ms: number;
 }

@@ -8,6 +8,7 @@ async function answer(page: Page, decide: Decide) {
   const sent: string[] = [];
   await page.route("**/api/voice/**", async route => {
     if (route.request().url().endsWith("/session")) return route.fulfill({ json: { ok: true } });
+    if (route.request().url().endsWith("/activity")) return route.fulfill({ status: 204 });
     const body = route.request().postDataJSON() as { context: string; steps: string[] };
     sent.push(body.context);
     await route.fulfill({ json: { ...none, ...decide(body.context, body.steps) } });
@@ -198,4 +199,26 @@ test("the two buttons under the title are the same size", async ({ page }) => {
     expect(Math.abs(one!.width - two!.width)).toBeLessThan(1);
     expect(Math.abs(one!.height - two!.height)).toBeLessThan(1);
   }
+});
+
+test("scrolls to a section by name, without asking the AI", async ({ page }) => {
+  const sent = await answer(page, () => ({ kind: "answer", say: "No." }));
+  await page.goto("/");
+  await page.getByRole("button", { name: "What is this, no fluff?" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(note(page).getByText("No.")).toBeVisible();
+  const asked = sent.length;
+  await note(page).getByRole("textbox").fill("scroll to the attacks section");
+  await note(page).getByRole("textbox").press("Enter");
+  await expect(note(page).getByText(/^Here's 20 attacks/)).toBeVisible();
+  await expect(page.locator("#safe-title")).toBeInViewport();
+  expect(sent).toHaveLength(asked);
+});
+test("tells the server what it pressed", async ({ page }) => {
+  await answer(page, (context, steps) => steps.length === 0 ? { kind: "act", operation: "click", target: find(context, /Remove Bath/) } : { kind: "finished", say: "Removed the bath." });
+  await page.goto("/");
+  const record = page.waitForRequest("**/api/voice/activity");
+  await page.getByRole("button", { name: "Remove the bath" }).click();
+  await note(page).getByRole("button", { name: "Yes, do it" }).click();
+  expect((await record).postDataJSON()).toMatchObject({ goal: "Remove the bath", result: "finished", asked: [{ agreed: true }], steps: [{ status: "worked" }] });
 });

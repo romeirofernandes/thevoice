@@ -85,7 +85,7 @@ function Page({ awake, rest }: { awake: boolean; rest: () => void }) {
         <dl>
           <div><dt>Your code stays home</dt><dd>A parser on your machine lists your screens and buttons in a file you can read. No AI sees the source.</dd></div>
           <div><dt>Your key, your limits</dt><dd>The key never leaves your server, and there are caps for each visitor and each day.</dd></div>
-          <div><dt>It asks first</dt><dd>Deleting, sending, paying and changing access all wait for a yes. Text on a page can’t give it orders.</dd></div>
+          <div><dt>It asks first</dt><dd>Deleting, sending and paying wait for a yes. So does any button it doesn’t recognise. Text on a page can’t give it orders.</dd></div>
           <div><dt>What it can’t do</dt><dd>Upload files, drag things around, or press a button that isn’t there. It tells you so.</dd></div>
         </dl>
       </section>

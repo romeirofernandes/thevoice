@@ -1,6 +1,7 @@
-import type { Action, AgentState, Decision, Flow, Host, MapScreen, Outcome, Planner, Screen, ScreenItem, SiteMap, Step, Turn } from "./types.js";
+import type { Action, Activity, AgentState, Decision, Flow, Host, MapScreen, Outcome, Planner, Screen, ScreenItem, ScreenText, SiteMap, Step, Turn } from "./types.js";
 import { looksLikeQuestion, pickContext, type Context } from "./context.js";
 import { clip, noMatch, queryTerms, tidy, words } from "./text.js";
+import { Veil } from "./privacy.js";
 import { commits, concern, risk } from "./safety.js";
 
 export interface AgentOptions {
@@ -12,6 +13,10 @@ export interface AgentOptions {
   maxSteps?: number;
   /** Decide on your own for named controls. true always asks, false never does. */
   confirm?: (item: ScreenItem, action: Action) => boolean | undefined;
+  /** Hide emails, phone numbers, card numbers and keys from the AI. On by default. */
+  hideContacts?: boolean;
+  /** Told about each request once it's over. */
+  onActivity?: (activity: Activity) => void;
   /** Where the task and conversation survive a page reload. Defaults to nothing. */
   storage?: Pick<Storage, "getItem" | "setItem" | "removeItem">;
 }
@@ -32,20 +37,40 @@ const wait = (ms: number, signal: AbortSignal) => new Promise<void>((resolve, re
   signal.addEventListener("abort", abort, { once: true });
 });
 
+/** The one heading they can mean, or none when it isn't clear. */
+function headingFor(wanted: string, titles: ScreenText[]) {
+  const exact = titles.filter(item => tidy(item.text).toLowerCase().replace(/[.!?:]+$/, "") === wanted);
+  if (exact.length) return exact.length === 1 ? exact[0] : undefined;
+  const terms = words(wanted), close = titles.filter(item => { const has = new Set(words(item.text)); return terms.length > 0 && terms.every(term => has.has(term)); });
+  return close.length === 1 ? close[0] : undefined;
+}
 /** Requests that never need a model. */
-export function instant(goal: string, items: ScreenItem[], map?: SiteMap): { action: Action; say: string } | undefined {
+export function instant(goal: string, items: ScreenItem[], map?: SiteMap, texts: ScreenText[] = []): { action: Action; say: string } | undefined {
   const text = goal.trim().toLowerCase().replace(/[.!?]+$/, "").replace(/^(please|can you|could you)\s+/, "");
   const scroll = text.match(/^(?:scroll|go|move|page)\s+(?:to\s+(?:the\s+)?)?(up|down|top|bottom)(?:\s+(?:a bit|more|again|please|of the page))?$/);
   if (scroll) return { action: { operation: "scroll", target: "page", value: scroll[1] }, say: scroll[1] === "up" || scroll[1] === "down" ? `Scrolled ${scroll[1]}.` : `You're at the ${scroll[1]}.` };
   if (/^(go\s+)?back$/.test(text)) return { action: { operation: "press", target: "page", value: "Back" }, say: "Went back." };
+  const section = text.match(/^(?:scroll|go|jump|move|take me|bring me)(?: (?:down|up|back))? to (?:the )?(.+?)(?: (?:section|part|bit))?$/)?.[1];
+  const titles = texts.filter(item => item.title);
+  // "Scroll to" means this page, even when there's a link with the same name.
+  if (section && /^(scroll|jump)\b|\b(section|part|bit)$/.test(text)) {
+    const found = headingFor(section, titles);
+    if (found) return { action: { operation: "scroll", target: found.id, value: "" }, say: `Here's ${clip(found.text, 60)}.` };
+  }
   const open = text.match(/^(?:open|go to|show me|show|take me to)\s+(?:the\s+)?(.+?)(?:\s+(?:page|screen|section|tab))?$/)?.[1];
   if (!open) return undefined;
   const same = (name: string) => tidy(name).toLowerCase() === open;
   const links = items.filter(item => item.kind === "link" && !item.disabled && same(item.name));
+  // "Open log out" is quick to understand and still needs a yes.
+  if (links.some(link => risk(link))) return undefined;
   const paths = new Set(links.map(link => link.path));
   if (links.length && paths.size === 1) return { action: { operation: "click", target: links[0].id, value: "" }, say: `You're on ${links[0].name}.` };
   const screens = (map?.screens ?? []).filter(screen => !screen.path.includes(":") && same(screen.name));
-  return screens.length === 1 && !links.length ? { action: { operation: "open", target: screens[0].path, value: "" }, say: `You're on ${screens[0].name}.` } : undefined;
+  if (!screens.length && !links.length && section) {
+    const found = titles.filter(item => same(item.text));
+    if (found.length === 1) return { action: { operation: "scroll", target: found[0].id, value: "" }, say: `Here's ${clip(found[0].text, 60)}.` };
+  }
+  return screens.length === 1 && !links.length && !risk({ kind: "link", name: screens[0].name, path: screens[0].path }) ? { action: { operation: "open", target: screens[0].path, value: "" }, say: `You're on ${screens[0].name}.` } : undefined;
 }
 
 /** Whether a search would show anything new. Data on other screens can't be seen from here. */
@@ -63,6 +88,9 @@ export class VoiceAgent {
   private answer?: (approved: boolean) => void;
   /** A verb the person already said yes to, valid only for the dialog that click opens. */
   private granted?: string;
+  private veil = new Veil();
+  private asked: Activity["asked"] = [];
+  private started = { at: 0, route: "" };
 
   constructor(private options: AgentOptions) {}
   getState = () => this.state;
@@ -92,7 +120,7 @@ export class VoiceAgent {
   }
   forget() {
     this.cancel();
-    this.chat = [];
+    this.chat = []; this.veil = new Veil();
     this.state = { status: "idle", message: "", goal: "", steps: [], sources: [] };
     this.options.storage?.removeItem(key);
     for (const listener of this.listeners) listener();
@@ -126,9 +154,25 @@ export class VoiceAgent {
     const did = this.state.steps.filter(step => step.status === "worked" && step.action.operation !== "look_up").map(step => step.label);
     this.remember("assistant", did.length ? `${message} (did: ${did.slice(-5).join("; ")})` : message);
     this.update({ status: "done", result, message, pending: undefined, ...extra });
+    this.report(result);
+  }
+  private report(result: Activity["result"]) {
+    const { goal, steps } = this.state;
+    // Even what they typed is hidden here: a log outlives the request.
+    const hide = (text: string) => clip(new Veil().hide(text), 300);
+    try {
+      this.options.onActivity?.({ goal: hide(goal), route: hide(this.started.route.split(/[?#]/)[0]), result, steps: steps.filter(step => step.action.operation !== "look_up").map(step => ({ label: hide(step.label), status: step.status })), asked: this.asked.map(item => ({ ...item, label: hide(item.label) })), ms: Date.now() - this.started.at });
+    } catch { /* A broken log must not break the task. */ }
   }
 
   private async plan(input: Parameters<Planner>[0], signal: AbortSignal): Promise<Decision> {
+    if (this.options.hideContacts === false) return this.call(input, signal);
+    const said = [input.goal, ...input.chat.filter(turn => turn.role === "user").map(turn => turn.text)].join(" ");
+    const hide = (text: string) => this.veil.hide(text, said), show = (text: string) => this.veil.show(text);
+    const decision = await this.call({ ...input, context: hide(input.context), steps: input.steps.map(hide), notes: input.notes.map(hide), chat: input.chat.map(turn => turn.role === "user" ? turn : { ...turn, text: hide(turn.text) }) }, signal);
+    return { ...decision, say: show(decision.say), value: show(decision.value), also: decision.also.map(other => ({ ...other, value: show(other.value) })), note: show(decision.note) };
+  }
+  private async call(input: Parameters<Planner>[0], signal: AbortSignal): Promise<Decision> {
     let waited = 0;
     for (let attempt = 0; ; attempt++) {
       try { return await this.options.planner(input, signal); }
@@ -155,11 +199,12 @@ export class VoiceAgent {
     /** Presses it asked for along with some typing. Only typing goes together, so these are still owed. */
     const owed = new Map<string, string>();
     let nudged = false;
-    this.granted = undefined;
+    this.granted = undefined; this.asked = [];
+    this.started = { at: Date.now(), route: host.read().route };
     this.update({ status: "thinking", message: "Thinking…", goal, steps, sources: [], result: undefined, trace: undefined, pending: undefined });
     const record = (step: Step) => { steps.push(step); this.update({ steps: [...steps] }); };
     try {
-      const quick = earlier.length ? undefined : instant(goal, host.read().items, map);
+      const quick = earlier.length ? undefined : ((screen: Screen) => instant(goal, screen.items, map, screen.texts))(host.read());
       if (quick) {
         const outcome = await host.act(quick.action, signal);
         signal.throwIfAborted();
@@ -217,7 +262,7 @@ export class VoiceAgent {
           if (!repeated) lookUps.push(query);
           record({ action: first, label: `Looked for "${query}"`, route: screen.route, status: repeated ? "failed" : "worked", evidence: repeated ? "Already searched. Open the screen it belongs to and use the search box there." : lookedUp(query, screen, map) ? "Closest matches are now listed." : "Not on this screen. look_up only sees this screen and the list of screens. Open the screen that would list it, then type the name in its search box." });
         } else for (const action of [first, ...also]) {
-          if (!await this.perform({ action, goal, screen, context, steps, record, signal })) return;
+          if (!await this.perform({ action, flagged: decision.risky === true, goal, screen, context, steps, record, signal })) return;
           if (steps.at(-1)?.status !== "worked") break;
         }
         if (first.operation === "fill") for (const other of decision.also) {
@@ -235,21 +280,25 @@ export class VoiceAgent {
     } catch (error) {
       if (signal.aborted) return;
       this.update({ status: "error", result: "stopped", pending: undefined, message: error instanceof PlannerError ? error.message : "Something went wrong. Try again." });
+      this.report("error");
     }
   }
   /** Checks one action, asks if it's risky, does it and records what the page showed. False when the person said no. */
-  private async perform({ action, goal, screen, context, steps, record, signal }: { action: Action; goal: string; screen: Screen; context: Context; steps: Step[]; record: (step: Step) => void; signal: AbortSignal }) {
+  private async perform({ action, flagged, goal, screen, context, steps, record, signal }: { action: Action; flagged: boolean; goal: string; screen: Screen; context: Context; steps: Step[]; record: (step: Step) => void; signal: AbortSignal }) {
     const { host } = this.options;
     const target = context.targets.get(action.target);
     // A screen from the map opens by its path. A link on the page is pressed like a person would.
     if (target && !("kind" in target)) { action.operation = "open"; action.target = target.path; }
     else if (target && action.operation === "open") action.operation = "click";
     const item = target && "kind" in target ? target : undefined;
-    const known = item ? context.ids.has(item.id) : target || ["page", ""].includes(action.target) && ["scroll", "press"].includes(action.operation);
+    const section = action.operation === "scroll" ? screen.texts.find(text => text.id === action.target) : undefined;
+    const known = section ? context.ids.has(section.id) : item ? context.ids.has(item.id) : target || ["page", ""].includes(action.target) && ["scroll", "press"].includes(action.operation);
     const place = item?.where ? ` in ${clip(item.where, 50)}` : "";
-    const label = this.describe(action, target?.name ?? (action.target === "page" ? "page" : "something that isn't here")) + place;
+    const label = this.describe(action, target?.name ?? section?.text ?? (action.target === "page" ? "page" : "something that isn't here")) + place;
     const refuse = (evidence: string) => record({ action, label, status: "failed", evidence, route: screen.route });
-    if (!known) { refuse("That control isn't on this screen. Pick an id from the list."); }
+    if (!known) { refuse(context.ids.has(action.target) ? "That screen belongs to one item, so it can't be opened from here. Open the list it's in, press the item, and go on from there." : "That control isn't on this screen. Pick an id from the list."); }
+    // Enter with no field named goes to whatever has the focus, which could be anything.
+    else if (action.operation === "press" && !(action.value === "Enter" ? item : ["Escape", "Back"].includes(action.value))) { refuse("Only Enter in a field, Escape and Back can be pressed."); }
     // Saying "wake up" twice does nothing, and pressing a switch twice undoes it.
     else if (this.repeats(action, item, label, screen, steps)) { record({ action: { operation: "look_up", target: "", value: "" }, label, status: "failed", evidence: already, route: screen.route }); }
     else if (item?.disabled) { refuse("It is disabled. Something else may need filling in first."); }
@@ -258,10 +307,11 @@ export class VoiceAgent {
     else {
       const said = [goal, ...this.chat.filter(turn => turn.role === "user").map(turn => turn.text)].join(" ");
       const forced = item && this.options.confirm?.(item, action);
-      const worry = forced === false ? undefined : concern(action, item, said) ?? (forced ? { verb: "run", reason: "This app asks before doing this." } : undefined);
+      const worry = forced === false ? undefined : concern(action, item, said, flagged) ?? (forced ? { verb: "run", reason: "This app asks before doing this." } : undefined);
       const covered = worry && this.granted === worry.verb && item?.where && screen.dialog && item.where.includes(screen.dialog);
       if (worry && !covered) {
-        const agreed = await this.ask(label, worry.reason, signal);
+        const agreed = await this.ask(label, worry.reason, signal, worry.unsure);
+        this.asked.push({ label, agreed });
         if (!agreed) {
           record({ action, label, status: "declined", evidence: "The person said no.", route: screen.route });
           this.finish("stopped", "Okay, I left that alone.");
@@ -269,7 +319,7 @@ export class VoiceAgent {
         }
         // The page may have moved on while we waited. Only act on the same thing they agreed to.
         const fresh = host.read().items.find(other => other.id === action.target);
-        if (!item || !fresh || fresh.name !== item.name || fresh.where !== item.where) { refuse("The page changed after they agreed. Look again and ask again."); return true; }
+        if (item && (!fresh || fresh.name !== item.name || fresh.where !== item.where)) { refuse("The page changed after they agreed. Look again and ask again."); return true; }
       }
       this.granted = worry?.verb;
       this.update({ status: "acting", message: `${label}…`, pending: undefined });
@@ -298,17 +348,17 @@ export class VoiceAgent {
       case "fill": return `Type "${value}" in ${name}`;
       case "choose": return `Choose "${value}" in ${name}`;
       case "open": return `Open ${name}`;
-      case "scroll": return `Scroll ${value || "down"}`;
+      case "scroll": return name && name !== "page" ? `Scroll to ${clip(name, 60)}` : `Scroll ${value || "down"}`;
       case "press": return `Press ${value}${name && name !== "page" ? ` in ${name}` : ""}`;
       case "action": return name;
       default: return `Press ${name}`;
     }
   }
-  private ask(label: string, reason: string, signal: AbortSignal) {
+  private ask(label: string, reason: string, signal: AbortSignal, unsure?: boolean) {
     return new Promise<boolean>((resolve, reject) => {
       signal.addEventListener("abort", () => reject(signal.reason), { once: true });
       this.answer = resolve;
-      this.update({ status: "approval", message: `${label}? ${reason}`, pending: { label, reason } });
+      this.update({ status: "approval", message: `${label}? ${reason}`, pending: { label, reason, ...(unsure ? { unsure } : {}) } });
     });
   }
 }

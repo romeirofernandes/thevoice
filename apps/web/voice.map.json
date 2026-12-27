@@ -28,11 +28,11 @@
     },
     {
       "id": "k7",
-      "text": "Privacy: your source code never goes to an AI. A parser on your own machine reads it and writes a plain file listing your screens and buttons. At run time, only the few parts of the page that matter for a request are sent. Passwords, card fields and anything you mark private are never read."
+      "text": "Privacy: your source code never goes to an AI. A parser on your own machine reads it and writes a plain file listing your screens and buttons. At run time, only the few parts of the page that matter for a request are sent. Emails, phone numbers and card numbers are swapped for stand-ins first. Names are still sent, because it needs them to find the right row. Passwords, card fields and anything you mark private are never read."
     },
     {
       "id": "k8",
-      "text": "Safety: it asks before it deletes, sends, pays or changes who has access. Text on a page can't give it orders. The key stays on your server, and there are limits for each visitor and for each day."
+      "text": "Safety: it asks before it deletes, sends, pays or changes who has access. It also asks before pressing a button it doesn't recognise, unless you named it. Text on a page can't give it orders. The key stays on your server, and there are limits for each visitor and for each day."
     },
     {
       "id": "k9",
@@ -40,7 +40,7 @@
     },
     {
       "id": "k10",
-      "text": "It can't upload files, drag things around, draw on a canvas, or press a button that isn't on the page."
+      "text": "It can't upload files, drag things around, draw on a canvas, or press a button that isn't on the page. It can open pages, press buttons, fill in forms and scroll to a section by name."
     },
     {
       "id": "k11",

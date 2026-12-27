@@ -171,13 +171,13 @@ export function VoiceLayer() {
         if (rules && JSON.stringify(rules) !== JSON.stringify(config.rewrites)) changes.push({ file: "vercel.json", content: JSON.stringify({ ...config, rewrites: rules }, null, 2) + "\n", previous: old, note: "lets /api through your catch-all" });
       }
     }
-    if (host === "cloudflare" && !await read("functions/api/voice/[[step]].js")) changes.push({ file: "functions/api/voice/[[step]].js", content: `import { d1Store, voiceFromEnv } from "usethevoice/server";
+    if (host === "cloudflare" && !await read("functions/api/voice/[[step]].js")) changes.push({ file: "functions/api/voice/[[step]].js", content: `import { d1Activity, d1Store, voiceFromEnv } from "usethevoice/server";
 
 let handler;
 export const onRequestPost = ({ request, env }) => {
   handler ??= voiceFromEnv(env, {
     clientIp: request => request.headers.get("cf-connecting-ip"),
-    ...(env.DB ? { store: d1Store(env.DB) } : {}),
+    ...(env.DB ? { store: d1Store(env.DB), onActivity: d1Activity(env.DB) } : {}),
   });
   return handler(request);
 };

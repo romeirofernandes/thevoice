@@ -9,7 +9,7 @@ const extensions = [".tsx", ".ts", ".jsx", ".js", ".vue", ".svelte"];
 const template = /\.(vue|svelte)$/;
 export const readText = (file: string) => fs.readFile(file, "utf8").catch((error: NodeJS.ErrnoException) => { if (error.code === "ENOENT" || error.code === "EISDIR") return undefined; throw error; });
 
-async function files(root: string, folder = root): Promise<string[]> {
+export async function files(root: string, folder = root): Promise<string[]> {
   const found: string[] = [];
   for (const entry of await fs.readdir(folder, { withFileTypes: true })) {
     if (entry.name.startsWith(".") || entry.isSymbolicLink()) continue;
@@ -19,7 +19,7 @@ async function files(root: string, folder = root): Promise<string[]> {
   }
   return found;
 }
-const human = (text: string) => {
+export const human = (text: string) => {
   const words = text.replace(/([a-z\d])([A-Z])/g, "$1 $2").replace(/[-_.]+/g, " ").replace(/\s+/g, " ").trim();
   return words ? words[0].toUpperCase() + words.slice(1).toLowerCase() : "";
 };

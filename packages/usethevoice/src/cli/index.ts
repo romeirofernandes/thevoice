@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { apply, findApps, plan, saveKey, SetupError, type Kind } from "./init.js";
 import { writeMap } from "./scan.js";
 import { learn } from "./learn.js";
+import { draft, suggest } from "./suggest.js";
 
 const own = JSON.parse(readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "../package.json"), "utf8")) as { version: string };
 /** The version that ran is the version that gets installed. */
@@ -67,6 +68,20 @@ function skill(root: string) {
   }
   console.log("Now ask your coding agent to add The Voice to this app.");
 }
+/** Drafts actions from functions the app already has, for a person to go through. */
+async function actions(root: string, args: string[]) {
+  const items = await suggest(root);
+  if (!items.length) return console.log(`No functions here that would make a good action. That's fine, it uses the page itself.\n${dim("Write your own: https://usethevoice.pages.dev/docs#teach-it-about-the-site")}`);
+  console.log(`\n${items.length === 1 ? "This could be an action" : "These could be actions"}, so one call replaces a lot of clicking:`);
+  for (const item of items) console.log(`  ${item.name} ${dim(`${item.file}${item.risky ? ", asks first" : ""}`)}`);
+  if (args.includes("--dry-run")) return;
+  const typed = existsSync(path.join(root, "tsconfig.json")), file = `voice.actions.${typed ? "ts" : "js"}`;
+  if (existsSync(path.join(root, file))) return console.log(`\n${bold(file)} is already there, so I left it alone. Delete it to start again.`);
+  writeFileSync(path.join(root, file), draft(items, typed));
+  const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8")) as { dependencies?: Record<string, string> };
+  console.log(`\nWrote drafts to ${bold(file)}. Nothing uses them yet.${pkg.dependencies?.zod ? "" : ` They need zod: ${bold(`${manager(root)} ${manager(root) === "npm" ? "install" : "add"} zod`)}`}`);
+  console.log("Delete the ones nobody would ask for, then pass the list as `actions` in voice.config.ts, <Voice /> or mountVoice().");
+}
 async function init(start: string, args: string[]) {
   const root = await choose(start, args);
   const steps = await plan(root);
@@ -108,6 +123,8 @@ async function init(start: string, args: string[]) {
   const run = `${folder ? `cd ${folder} && ` : ""}${tool}${tool === "npm" ? " run" : ""} dev`;
   console.log(`\n${bold("Done.")} ${missing ? `Add GROQ_API_KEY to ${steps.envFile}, then run ${bold(run)}.` : `Run ${bold(run)}, then press Alt+V and speak.`}`);
   console.log(`Write what your site is in ${bold("voice.notes.md")} so it can answer questions about it.`);
+  const ready = await suggest(root).catch(() => []);
+  if (ready.length) console.log(`${ready.length === 1 ? "One function" : `${ready.length} functions`} in your code could be ${ready.length === 1 ? "an action" : "actions"}, which are quicker and safer than clicking. See them with ${bold("npx usethevoice actions")}.`);
   console.log(dim(`When you deploy, set GROQ_API_KEY and VOICE_SESSION_SECRET on your host${steps.host || steps.kind !== "vite" ? "" : ", and add the one API route it needs: https://usethevoice.pages.dev/docs#the-server"}.`));
 }
 async function main() {
@@ -115,6 +132,7 @@ async function main() {
   const root = process.cwd();
   if (command === "init") return init(root, args);
   if (command === "scan") { const map = await writeMap(root); if (!args.includes("--quiet")) console.log(`voice.map.json has ${map.screens.length} screens.`); return; }
+  if (command === "actions") return actions(root, args);
   if (command === "skill") return skill(root);
   if (command === "learn") return learn(root, args);
   if (command === "--version" || command === "-v") return console.log(own.version);
@@ -124,6 +142,7 @@ async function main() {
     --yes        don't ask questions
     --dry-run    only show what would change
   scan           read your screens again into voice.map.json
+  actions        draft actions from functions you already have
   skill          teach your coding agent to set it up and extend it
   learn <url>    try tasks in your local app and keep the steps that work`);
   if (!["help", "--help", "-h"].includes(command)) process.exitCode = 1;

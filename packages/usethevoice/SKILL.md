@@ -34,12 +34,15 @@ Start the app and try these. Don't say it works until you've seen them work.
 ## Extend it
 
 - **Something the page has no button for:** add an action. In Vite apps, put it in `voice.config.ts`. Elsewhere, pass `actions` to `<Voice />` or `mountVoice()`. Return a short sentence that says what happened. Add `risky: true` if it can't be undone.
+- **Actions from code that's already there:** `npx usethevoice actions` drafts them into `voice.actions.ts`. Show the person the list and keep only what they'd ask for. Import what's left and pass it as `actions`.
 - **Something it must never see:** put `data-voice-private` on the element, or pass `exclude` with a CSS selector.
 - **Your own design:** `voice({ widget: false })`, wrap the app in `VoiceProvider`, and use `useVoice()`. Add `useTalkKey(voice)` for the Alt+V key. React only.
 
 ## Deploy it
 
 Set `GROQ_API_KEY` and `VOICE_SESSION_SECRET` (32 or more random characters) on the host. On serverless, add a shared store or the daily limit won't hold: Upstash with `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`, or a D1 database bound as `DB` on Cloudflare.
+
+Each request leaves a record on the server: what was asked and what was pressed. Tell the person, since it can hold names. `VOICE_ACTIVITY=off` stops it.
 
 It isn't a permission system. It can press whatever the signed-in person can press, so the app's server still has to check every request.
 

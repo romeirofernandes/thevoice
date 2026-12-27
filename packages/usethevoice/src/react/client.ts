@@ -1,9 +1,11 @@
-import type { Decision, StepRequest } from "../core/types.js";
+import type { Activity, Decision, StepRequest } from "../core/types.js";
 import { PlannerError } from "../core/agent.js";
 
 export interface VoiceClient {
   planner(request: StepRequest, signal: AbortSignal): Promise<Decision>;
   transcribe(audio: Blob, signal: AbortSignal): Promise<string>;
+  /** Tells the server how a request went. Nobody waits for it, and nothing breaks without it. */
+  report(activity: Activity): void;
 }
 export function voiceClient(endpoint = "/api/voice"): VoiceClient {
   let opened = false;
@@ -25,6 +27,11 @@ export function voiceClient(endpoint = "/api/voice"): VoiceClient {
     }
   };
   return {
+    report: activity => {
+      // Nothing reached the server, so there's no visit to add this to.
+      if (!opened) return;
+      void fetch(`${endpoint}/activity`, { method: "POST", credentials: "same-origin", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify(activity) }).catch(() => {});
+    },
     planner: (request, signal) => post("step", () => ({ headers: { "Content-Type": "application/json" }, body: JSON.stringify(request) }), signal),
     transcribe: async (audio, signal) => (await post<{ text: string }>("transcribe", () => { const form = new FormData(); form.append("audio", audio, "speech"); return { body: form }; }, signal)).text,
   };

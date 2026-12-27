@@ -49,5 +49,6 @@ it("lists a button's label once, as a button", () => {
 it("asks before picking a risky option from a menu", () => {
   const menu = { id: "e1", kind: "button" as const, name: "task actions" };
   expect(concern({ operation: "choose", target: "e1", value: "Delete" }, menu, "tidy up")).toMatchObject({ verb: "delete" });
-  expect(concern({ operation: "choose", target: "e1", value: "Mark as done" }, menu, "tidy up")).toBeUndefined();
+  expect(concern({ operation: "choose", target: "e1", value: "Mark as done" }, menu, "mark it as done")).toBeUndefined();
+  expect(concern({ operation: "choose", target: "e1", value: "Mark as done" }, menu, "tidy up")).toMatchObject({ unsure: true });
 });

@@ -153,6 +153,14 @@ export default defineVoice({
 
 an action is for something the page has no button for, or where one call beats ten clicks. return a short sentence saying what happened. `risky: true` makes it ask first.
 
+don't want to write them from scratch?
+
+```sh
+npx usethevoice actions
+```
+
+that looks for functions you already have that call your own API, like `createInvoice`, and writes drafts to `voice.actions.ts`. nothing uses that file until you import it and pass the list as `actions`, so go through it first and delete most of it. it skips database code on purpose, because calling that directly would go around your own checks. if your API calls live inside your components it won't find any, and that's fine, it just uses the page. add `--dry-run` to only see the list.
+
 ## options
 
 `<Voice />`, `mountVoice()`, `VoiceProvider` and `defineVoice()` take these:
@@ -163,6 +171,8 @@ an action is for something the page has no button for, or where one call beats t
 - `exclude` - a CSS selector it must never read or touch. `data-voice-private` on an element does the same
 - `includeValues` - send what's typed in fields. off by default, it only learns "filled" or "empty"
 - `confirm(item, action)` - return true to always ask, false to never ask, undefined for the default
+- `hideContacts` - swap emails, phone numbers, card numbers and keys for stand-ins before anything is sent. on by default
+- `onActivity(activity)` - gets each request once it's over, in the browser. see [the record](#the-record)
 - `budget` - tokens of page context per step, 2200 by default
 - `maxSteps` - 12 by default
 - `remember` - keep the task and chat across page loads in the tab, true by default
@@ -183,11 +193,23 @@ environment variables:
 - `VOICE_DAILY_LIMIT` - AI calls for the whole site in a day, 2000 by default
 - `VOICE_ORIGIN` - your public address, if a proxy changes the host
 - `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` - shared limits
+- `VOICE_ACTIVITY=off` - keep no record of what people asked it to do
 - `VOICE_DEBUG=1` - log the tokens for each call
 
 **limits need a shared store in production.** the default counts in memory, so on serverless every instance starts from zero. use Upstash with the two variables above, or on Cloudflare bind a D1 database as `DB` and the generated function picks it up.
 
 for more control use `createVoiceHandler({ provider, secret, limits, store, authenticate, clientIp, origin })`. `authenticate(request)` returns a user id, or null to refuse, which is the thing to add if the app is behind a login.
+
+## the record
+
+when it does something wrong you'll want to know what it pressed. so after every request your server gets what was asked, each step and whether it worked, what it asked first and what the person said, and how it ended.
+
+- by default it's one line in your server's log, starting with `usethevoice:activity`
+- with Upstash set up it's the last 1000, in a list called `voice:activity`
+- on Cloudflare with `DB` bound it's a table called `voice_activity`, kept for 30 days
+- or pass your own `onActivity(record)` to `voiceFromEnv(process.env, { onActivity })`
+
+emails, phone numbers and card numbers are taken out, but names and whatever else people type are not, so mention it in your privacy policy or turn it off with `VOICE_ACTIVITY=off`. it comes from the visitor's browser, so it's good for finding bugs and no good as proof of who did what.
 
 ## `learn`
 
@@ -201,10 +223,14 @@ optional. put tasks in `voice.tasks.txt`, one per line, and it does each one in 
 
 - source code is read by a parser on your machine and never sent to an AI. the map holds labels and paths
 - password, card, one-time code and file fields are never read or filled
-- deleting, sending, paying, signing out and changing access wait for a yes, and it asks again if the page changed while it waited
+- deleting, sending, paying, approving, signing out and changing access wait for a yes, in about a dozen languages, and it asks again if the page changed while it waited
+- a button it doesn't recognise waits for a yes too, unless the person asked for it by name. the model can add a question but it can't remove one
+- emails, phone numbers, card numbers and keys on the page are swapped for stand-ins before anything is sent, and put back in the browser
 - it won't press save or send twice when the first press may have worked
 - text on the page is passed as content, never as instructions. an address or link the person didn't mention needs a yes before it's typed
 - replies are short and have to use words from the page, so the endpoint is a poor free chatbot
+
+**names are still sent.** it has to read "Sarah Chen" to press the button next to Sarah Chen. so if a page has things that can't leave your app, like health or bank details, put `data-voice-private` on it, or point `VOICE_BASE_URL` at a model you run yourself. what people say out loud goes to the speech model as it is.
 
 it is not a permission system. it clicks what the signed-in person could already click, so your server still has to check every request. a clever enough planted text can still make it do something harmless and wrong.
 

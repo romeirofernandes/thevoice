@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { instant, PlannerError, VoiceAgent } from "../src/core/agent.js";
-import type { Action, Decision, Host, Outcome, Screen, ScreenItem } from "../src/core/types.js";
+import type { Action, Activity, Decision, Host, Outcome, Screen, ScreenItem } from "../src/core/types.js";
 
 const decide = (patch: Partial<Decision>): Decision => ({ kind: "act", say: "", operation: "none", target: "", value: "", also: [], sources: [], note: "", ...patch });
 const click = (target: string) => decide({ operation: "click", target });
@@ -148,7 +148,67 @@ describe("agent", () => {
     expect(agent.getState()).toMatchObject({ status: "error", message: "The AI has reached its limit for now." });
   });
 });
+describe("privacy and records", () => {
+  const texts = [{ id: "t1", text: "Sam Lee sam@site.test" }];
+  it("never shows the AI an address, and still puts the real one in", async () => {
+    const { agent, acted, planner, live } = setup([decide({ operation: "fill", target: "f", value: "hidden-email-1" }), decide({ kind: "finished", say: "Added hidden-email-1." })], [{ id: "f", kind: "field", name: "Email" }]);
+    live.screen = { ...live.screen, texts };
+    const run = agent.send("put Sam's address in the form");
+    await pending(agent);
+    expect(agent.getState().message).toContain("sam@site.test");
+    agent.approve(); await run;
+    expect(acted[0].value).toBe("sam@site.test");
+    expect(agent.getState().message).toBe("Added sam@site.test.");
+    await agent.send("what did you do?");
+    expect(JSON.stringify(planner.mock.calls)).not.toContain("sam@site.test");
+  });
+  it("can be told not to hide", async () => {
+    const { agent, planner, live } = setup([decide({ kind: "answer", say: "Hi." })], []);
+    live.screen = { ...live.screen, texts }; agent.configure({ hideContacts: false });
+    await agent.send("what is this?");
+    expect(JSON.stringify(planner.mock.calls)).toContain("sam@site.test");
+  });
+  it("records what was pressed, what was asked and how it ended", async () => {
+    const { agent } = setup([click("a"), click("b")], [button("a", "Next"), button("b", "Delete", 'row "bo@site.test"')]);
+    const records: Activity[] = [];
+    agent.configure({ onActivity: record => { records.push(record); throw new Error("full"); } });
+    const run = agent.send("next, then delete bo@site.test");
+    await pending(agent); agent.decline(); await run;
+    expect(records).toHaveLength(1);
+    expect(records[0]).toMatchObject({ goal: "next, then delete hidden-email-1", route: "/", result: "stopped", steps: [{ label: "Press Next", status: "worked" }, { status: "declined" }], asked: [{ agreed: false }] });
+    expect(JSON.stringify(records)).not.toContain("bo@site.test");
+    await agent.send("stop");
+    expect(records).toHaveLength(1);
+  });
+});
+describe("screens that belong to an item", () => {
+  it("says how to get there instead of asking for another id", async () => {
+    const { agent } = setup([decide({ operation: "open", target: "s1" }), decide({ kind: "answer", say: "Ok." })], [button("a", "Shop")]);
+    agent.configure({ map: { version: 1, screens: [{ id: "s1", path: "/shops/:id/events", name: "Events" }] } });
+    await agent.send("show the events for Shop");
+    expect(agent.getState().steps[0].evidence).toContain("press the item");
+  });
+});
+describe("keys", () => {
+  it("won't press Enter on nothing in particular, or any other key", async () => {
+    const { agent, acted } = setup([decide({ operation: "press", target: "page", value: "Enter" }), decide({ operation: "press", target: "a", value: "Delete" }), decide({ kind: "ask_user", say: "?" })], [button("a", "Row")]);
+    await agent.send("sort it out");
+    expect(acted).toHaveLength(0);
+  });
+});
 describe("instant requests", () => {
+  it("find a section by its heading", () => {
+    const texts = [{ id: "t1", text: "How it works", title: true }, { id: "t2", text: "Plans and pricing", title: true }, { id: "t3", text: "pricing is fair" }];
+    const go = (goal: string) => instant(goal, items, undefined, texts)?.action;
+    expect(go("scroll to pricing")).toEqual({ operation: "scroll", target: "t2", value: "" });
+    expect(go("Take me to the how it works section.")).toMatchObject({ target: "t1" });
+    expect(go("go to how it works")).toMatchObject({ operation: "scroll", target: "t1" });
+    expect(go("scroll to the bottom")).toMatchObject({ target: "page", value: "bottom" });
+    expect(go("scroll to the reviews")).toBeUndefined();
+  });
+  it("don't skip the question before signing out", () => {
+    expect(instant("open log out", [{ id: "a", kind: "link", name: "Log out", path: "/logout" }])).toBeUndefined();
+  });
   const items: ScreenItem[] = [{ id: "a", kind: "link", name: "Settings", path: "/settings" }];
   it("need no model", () => {
     expect(instant("Open settings.", items)?.action).toMatchObject({ operation: "click", target: "a" });

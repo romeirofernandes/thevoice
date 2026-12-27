@@ -1,8 +1,10 @@
 import { groq, BusyError, type Provider, type Usage } from "./provider.js";
 import { guard, stepRequest } from "./prompt.js";
 import { memoryStore, redisStore, type LimitStore } from "./limits.js";
+import { activityBody, consoleActivity, redisActivity, type ActivityLog } from "./activity.js";
 export { groq, BusyError, type Provider, type GroqOptions, type Usage } from "./provider.js";
 export { memoryStore, d1Store, redisStore, type LimitStore } from "./limits.js";
+export { consoleActivity, d1Activity, redisActivity, type ActivityLog, type ActivityRecord } from "./activity.js";
 export { systemPrompt } from "./prompt.js";
 
 export interface Limits {
@@ -21,6 +23,8 @@ export interface VoiceHandlerOptions {
   origin?: string;
   store?: LimitStore;
   limits?: Limits;
+  /** Gets a record of each request: what was asked, what was pressed and how it ended. */
+  onActivity?: ActivityLog;
   /** Return a user id to require sign-in, or null to refuse. */
   authenticate?: (request: Request) => Promise<string | null> | string | null;
   /** The visitor's address from a header your host sets itself. Never trust one visitors can send. */
@@ -35,7 +39,7 @@ async function mac(payload: string, secret: string) {
 }
 class Refusal extends Error { constructor(public status: number, message: string, public retryAfter?: number) { super(message); } }
 
-/** Handles POST /api/voice/session, /step and /transcribe. Takes a Request, returns a Response, runs anywhere. */
+/** Handles POST /api/voice/session, /step, /transcribe and /activity. Takes a Request, returns a Response, runs anywhere. */
 export function createVoiceHandler(options: VoiceHandlerOptions) {
   const store = options.store ?? memoryStore();
   const limits = { perMinute: 24, perDay: 200, sitePerDay: 2000, speechPerDay: 60, ...options.limits };
@@ -100,6 +104,19 @@ export function createVoiceHandler(options: VoiceHandlerOptions) {
         await spend(request, visitor);
         return reply(guard(await options.provider.decide(parsed.data, signal), parsed.data));
       }
+      if (path === "activity") {
+        if (!options.onActivity) return new Response(null, { status: 204 });
+        let input: unknown;
+        try { input = JSON.parse(await text(request, 20_000)); } catch (error) { if (error instanceof Refusal) throw error; throw new Refusal(400, "That request isn't valid."); }
+        const parsed = activityBody.safeParse(input);
+        if (!parsed.success) throw new Refusal(400, "That request isn't valid.");
+        // Its own count, so keeping a record never uses up anyone's AI calls.
+        await limit(`l:${visitor}:m`, 60, limits.perMinute, "Too many records.");
+        await limit("site:l", day, limits.sitePerDay, "Too many records.");
+        try { await options.onActivity({ at: new Date().toISOString(), visitor, ...parsed.data }); }
+        catch (error) { console.error("usethevoice: the activity log failed.", error instanceof Error ? error.message : error); }
+        return new Response(null, { status: 204 });
+      }
       if (path === "transcribe") {
         if (!options.provider.transcribe) throw new Refusal(501, "Voice isn't set up here. Type instead.");
         if (Number(request.headers.get("content-length") ?? 0) > 6_000_000) throw new Refusal(413, "That recording is too long.");
@@ -126,14 +143,16 @@ export function voiceFromEnv(env: Env = process.env, overrides: Partial<VoiceHan
     const apiKeys = (env.GROQ_API_KEYS ?? env.GROQ_API_KEY ?? "").split(/[,\s]+/).filter(Boolean);
     const missing = !apiKeys.length && !overrides.provider ? "GROQ_API_KEY" : !env.VOICE_SESSION_SECRET && !overrides.secret ? "VOICE_SESSION_SECRET" : "";
     if (missing) return new Response(JSON.stringify({ error: `${missing} isn't set on the server.` }), { status: 503, headers: { "Content-Type": "application/json" } });
+    const redis = env.UPSTASH_REDIS_REST_URL && env.UPSTASH_REDIS_REST_TOKEN ? [env.UPSTASH_REDIS_REST_URL, env.UPSTASH_REDIS_REST_TOKEN] as const : undefined;
     handler ??= createVoiceHandler({
       provider: groq({ apiKeys, model: env.VOICE_MODEL, speechModel: env.VOICE_SPEECH_MODEL, baseUrl: env.VOICE_BASE_URL, onUsage: overrides.onUsage ?? (env.VOICE_DEBUG ? usage => console.log("usethevoice", JSON.stringify(usage)) : undefined) }),
       secret: env.VOICE_SESSION_SECRET!, origin: env.VOICE_ORIGIN || undefined,
-      store: env.UPSTASH_REDIS_REST_URL && env.UPSTASH_REDIS_REST_TOKEN ? redisStore(env.UPSTASH_REDIS_REST_URL, env.UPSTASH_REDIS_REST_TOKEN) : undefined,
+      store: redis && redisStore(...redis),
       // Vercel sets this header itself and drops any copy a visitor sends.
       clientIp: env.VERCEL ? request => request.headers.get("x-real-ip") : undefined,
       limits: env.VOICE_DAILY_LIMIT ? { sitePerDay: Number(env.VOICE_DAILY_LIMIT) } : undefined,
       ...overrides,
+      onActivity: env.VOICE_ACTIVITY === "off" ? undefined : overrides.onActivity ?? (redis ? redisActivity(...redis) : consoleActivity()),
     });
     return handler(request);
   };

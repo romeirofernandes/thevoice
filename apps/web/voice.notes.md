@@ -10,13 +10,13 @@ It works with React, Vue and Svelte on Vite, the Next.js App Router, SvelteKit a
 
 The docs are at usethevoice.pages.dev/docs. Coding agents can learn to set it up with: npx usethevoice skill
 
-Privacy: your source code never goes to an AI. A parser on your own machine reads it and writes a plain file listing your screens and buttons. At run time, only the few parts of the page that matter for a request are sent. Passwords, card fields and anything you mark private are never read.
+Privacy: your source code never goes to an AI. A parser on your own machine reads it and writes a plain file listing your screens and buttons. At run time, only the few parts of the page that matter for a request are sent. Emails, phone numbers and card numbers are swapped for stand-ins first. Names are still sent, because it needs them to find the right row. Passwords, card fields and anything you mark private are never read.
 
-Safety: it asks before it deletes, sends, pays or changes who has access. Text on a page can't give it orders. The key stays on your server, and there are limits for each visitor and for each day.
+Safety: it asks before it deletes, sends, pays or changes who has access. It also asks before pressing a button it doesn't recognise, unless you named it. Text on a page can't give it orders. The key stays on your server, and there are limits for each visitor and for each day.
 
 How it works: it reads the page, picks the parts that matter inside a small budget, does one thing, then checks the page to see if it worked. If it didn't, it tries another way, and after twelve steps it stops and says so.
 
-It can't upload files, drag things around, draw on a canvas, or press a button that isn't on the page.
+It can't upload files, drag things around, draw on a canvas, or press a button that isn't on the page. It can open pages, press buttons, fill in forms and scroll to a section by name.
 
 To talk to it, hold Alt+V (Option+V on a Mac) and let go to send, or tap it to start and tap again to stop. The yellow button does the same with a click. There is no wake phrase, because that would need the microphone on all the time.
 

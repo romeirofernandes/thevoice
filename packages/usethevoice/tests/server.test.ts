@@ -60,6 +60,18 @@ describe("server", () => {
     expect(await (await send("audio/webm")).json()).toEqual({ text: "open settings" });
     expect((await send("text/html")).status).toBe(400);
   });
+  it("keeps a record without spending anyone's AI calls", async () => {
+    const onActivity = vi.fn(async () => { throw new Error("full"); }), quiet = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { handler, cookie, step } = await open({ onActivity, limits: { perDay: 1 } });
+    const record = { goal: "add tuna", route: "/", result: "finished", steps: [{ label: "Press Add", status: "worked" }], asked: [], ms: 900 };
+    const send = (body: unknown, headers: Record<string, string> = { cookie }) => handler(ask("activity", { headers, body: JSON.stringify(body) }));
+    expect((await send(record)).status).toBe(204); expect((await send(record)).status).toBe(204);
+    expect(onActivity).toHaveBeenCalledWith(expect.objectContaining({ ...record, visitor: expect.any(String), at: expect.any(String) }));
+    expect((await send({ ...record, extra: 1 })).status).toBe(400);
+    expect((await send(record, {})).status).toBe(401);
+    expect((await step()).status).toBe(200);
+    quiet.mockRestore();
+  });
   it("explains what's missing without a key", async () => {
     expect(await (await voiceFromEnv({})(ask("session"))).json()).toMatchObject({ error: expect.stringContaining("GROQ_API_KEY") });
   });

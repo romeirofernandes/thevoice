@@ -5,7 +5,7 @@ import { browserHost, type BrowserHostOptions } from "./host.js";
 import { voiceClient } from "./client.js";
 import { Microphone } from "./audio.js";
 
-export interface VoiceConfig extends Pick<AgentOptions, "map" | "flows" | "budget" | "maxSteps" | "confirm">, BrowserHostOptions {
+export interface VoiceConfig extends Pick<AgentOptions, "map" | "flows" | "budget" | "maxSteps" | "confirm" | "hideContacts" | "onActivity">, BrowserHostOptions {
   endpoint?: string;
   /** Bring your own instead of the built-in endpoint. */
   planner?: Planner;
@@ -47,11 +47,15 @@ export function useVoiceAgent(config: VoiceConfig): VoiceControls {
     const agent = new VoiceAgent({
       host: config.host ?? live,
       planner: (request, signal) => (latest.current.planner ?? client.planner)(request, signal),
+      onActivity: activity => {
+        latest.current.onActivity?.(activity);
+        if (!latest.current.planner) client.report(activity);
+      },
       storage: config.remember === false || typeof window === "undefined" ? undefined : session(),
     });
     return { agent, transcribe: (audio: Blob, signal: AbortSignal) => (latest.current.transcribe ?? client.transcribe)(audio, signal) };
   }, [config.endpoint, config.host, config.remember]);
-  agent.configure({ map: config.map, flows: config.flows, budget: config.budget, maxSteps: config.maxSteps, confirm: config.confirm });
+  agent.configure({ map: config.map, flows: config.flows, budget: config.budget, maxSteps: config.maxSteps, confirm: config.confirm, hideContacts: config.hideContacts });
   const state = useSyncExternalStore(agent.subscribe, agent.getState, agent.getState);
   const [listening, setListening] = useState<VoiceControls["listening"]>("off");
   const [problem, setProblem] = useState("");
