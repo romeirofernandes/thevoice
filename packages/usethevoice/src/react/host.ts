@@ -352,9 +352,17 @@ export function browserHost(options: BrowserHostOptions = {}): Host {
     if (action.operation === "scroll" && !["", "page"].includes(action.target)) {
       const place = nodes.get(action.target);
       if (!place?.isConnected) throw new Error("That part of the page is no longer there.");
-      place.scrollIntoView({ block: "start", behavior: calm ? "instant" : "smooth" });
-      // Smooth scrolling takes longer the further it goes.
-      for (let last = NaN, now = place.getBoundingClientRect().top, waited = 0; now !== last && waited < 2500; waited += 120) { last = now; await pause(120); signal.throwIfAborted(); now = place.getBoundingClientRect().top; }
+      // Leave some air above it, and room for a header that stays put. A page that set its own keeps it.
+      const margin = place.style.scrollMarginTop, own = parseFloat(getComputedStyle(place).scrollMarginTop) > 0;
+      if (!own) place.style.scrollMarginTop = "88px";
+      const shown = () => { const { top } = place.getBoundingClientRect(); return top > -2 && top < innerHeight * 0.75; };
+      try {
+        place.scrollIntoView({ block: "start", behavior: calm ? "instant" : "smooth" });
+        // A slow device may start late, and a long way takes longer. Past that, just go there.
+        const started = performance.now();
+        for (let last = NaN, still = 0; performance.now() - started < 1800 && !(shown() && still > 1); ) { await pause(80); signal.throwIfAborted(); const now = place.getBoundingClientRect().top; still = Math.abs(now - last) < 1 ? still + 1 : 0; last = now; }
+        if (!shown()) { place.scrollIntoView({ block: "start", behavior: "instant" }); await pause(60); }
+      } finally { if (!own) place.style.scrollMarginTop = margin; }
       const { top, bottom } = place.getBoundingClientRect(), seen = bottom > 0 && top < innerHeight;
       return { ok: seen, changed: seen, evidence: seen ? "It's on screen now" : "It didn't come into view" };
     }
