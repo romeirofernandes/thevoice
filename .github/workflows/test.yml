@@ -21,12 +21,14 @@ jobs:
       - run: npm test
   site:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
+    # Has the browsers in it already. The version has to match @playwright/test in package-lock.json.
+    container: mcr.microsoft.com/playwright:v1.65.1-noble
+    env: { HOME: /root }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 24, cache: npm }
       - run: npm ci
-      - run: npx playwright install --with-deps chromium webkit
       - run: npm run build -w usethevoice
       - run: npm run test:browser
