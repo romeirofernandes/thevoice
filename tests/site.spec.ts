@@ -170,6 +170,16 @@ test("the docs list follows you down the page", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "options", exact: true })).toBeInViewport();
   await expect(list.locator('[data-active="true"]')).toHaveText("options");
 });
+test("the skill command copies wherever it's pressed, even with grass behind it", async ({ page }) => {
+  await page.goto("/");
+  await page.locator(".ends").scrollIntoViewIfNeeded();
+  await page.locator(".grass[data-grown]").waitFor({ timeout: 10_000 });
+  expect(await page.locator(".command-plain").evaluate(button => {
+    button.scrollIntoView({ block: "center", behavior: "instant" });
+    const { left, right, top, bottom } = button.getBoundingClientRect();
+    return [left + 3, (left + right) / 2, right - 3].flatMap(x => [top + 3, (top + bottom) / 2, bottom - 3].map(y => button.contains(document.elementFromPoint(x, y))));
+  })).toEqual(Array(9).fill(true));
+});
 test("the docs copy a code block", async ({ page, context, browserName }) => {
   test.skip(browserName !== "chromium");
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
