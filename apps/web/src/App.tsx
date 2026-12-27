@@ -57,7 +57,7 @@ function Page({ awake, rest }: { awake: boolean; rest: () => void }) {
     <header className="hero">
       <Meadow {...cat} />
       <Edge side="bottom" />
-      <nav aria-label="Main"><a className="name" href="#top">the voice</a><span><a className="plain" href="/docs">Docs</a><a className="plain" href={github}>GitHub</a><Mute /></span></nav>
+      <nav aria-label="Main"><a className="name" href="#top"><img src="/favicon.svg?v=2" width="38" height="38" alt="" />the voice</a><span><a className="plain" href="/docs">Docs</a><a className="plain" href={github}>GitHub</a><Mute /></span></nav>
       <div className="pitch" id="top">
         <h1>Clicking is a lot of work.</h1>
         <p><span>Add one command to your app.</span> <span>People say what they want, and it gets done.</span></p>

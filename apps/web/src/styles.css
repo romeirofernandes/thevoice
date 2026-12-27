@@ -275,6 +275,10 @@ main :focus-visible, footer :focus-visible { outline-color: var(--ink); }
   .actions .talk { display: grid; justify-items: center; }
   .actions .note { left: 50%; margin-left: calc(min(350px, 100vw - 40px) / -2); transform-origin: 50% -30px; }
 }
+@media (max-width: 370px) {
+  .hero nav > span { gap: 15px; }
+  .hero .name { font-size: 1.6rem; }
+}
 @media (max-width: 420px) {
   .command { padding: 0 14px 0 16px; gap: 8px; }
   .command code { font-size: clamp(0.78125rem, 3.75vw, 0.9375rem); }

@@ -60,3 +60,8 @@
 .ends { width: max-content; flex-direction: row; position: absolute; bottom: max(26px, env(safe-area-inset-bottom)); left: 50%; translate: -50% 0; display: flex; gap: 2px; padding: 5px; border-radius: 28px; background: var(--cream); font-weight: 650; box-shadow: 0 8px 20px -6px #0a261466; }
 .ends a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 22px; text-decoration: none; white-space: nowrap; }
 @media (max-width: 620px) { .sunk { bottom: 57%; } .ends a { padding: 0 16px; } }
+
+/* The logo and the name, at the top of both pages. */
+nav .name { gap: 11px; white-space: nowrap; }
+.name img { flex: none; width: 38px; height: 38px; }
+@media (max-width: 400px) { nav .name { gap: 8px; } .name img { width: 32px; height: 32px; } }
