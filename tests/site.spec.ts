@@ -118,6 +118,9 @@ test("grass grows at the end, and the page still ends well without it", async ({
   await expect(page.locator(".grass canvas")).toHaveCount(0);
   await page.locator(".ends").scrollIntoViewIfNeeded();
   await expect(page.getByRole("contentinfo").getByRole("link", { name: "GitHub" })).toBeVisible();
+  await page.goto("/docs");
+  await page.locator(".ends").scrollIntoViewIfNeeded();
+  await expect(page.getByRole("contentinfo").getByRole("link", { name: "Home" })).toBeVisible();
 });
 test("there's a meadow before any script runs", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false }), page = await context.newPage();

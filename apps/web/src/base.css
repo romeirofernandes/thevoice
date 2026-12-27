@@ -50,3 +50,13 @@
 .swap > * { grid-area: 1 / 1; transition: opacity 180ms var(--out), scale 180ms var(--out), filter 180ms var(--out); }
 .swap > :last-child, .swap[data-on="true"] > :first-child { opacity: 0; scale: 0.6; filter: blur(3px); }
 .swap[data-on="true"] > :last-child { opacity: 1; scale: 1; filter: none; }
+
+/* How both pages end: the name, sunk in tall grass. */
+.glide { background: var(--cream-2); border-radius: 18px; }
+.lawn { position: relative; height: clamp(440px, 52vw, 760px); margin-top: -10px; }
+.sunk { position: absolute; left: 50%; bottom: 47%; translate: -50% 0; font: 400 clamp(7.5rem, 27vw, 26.875rem)/0.74 var(--display); letter-spacing: -0.015em; color: var(--yolk); white-space: nowrap; user-select: none; }
+.grass { position: absolute; inset: 0; opacity: 0; transition: opacity 500ms ease; mask: linear-gradient(#0000 34%, #000 50%); }
+.grass[data-grown] { opacity: 1; }
+.ends { width: max-content; flex-direction: row; position: absolute; bottom: max(26px, env(safe-area-inset-bottom)); left: 50%; translate: -50% 0; display: flex; gap: 2px; padding: 5px; border-radius: 28px; background: var(--cream); font-weight: 650; box-shadow: 0 8px 20px -6px #0a261466; }
+.ends a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 22px; text-decoration: none; white-space: nowrap; }
+@media (max-width: 620px) { .sunk { bottom: 57%; } .ends a { padding: 0 16px; } }

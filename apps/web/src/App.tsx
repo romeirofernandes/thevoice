@@ -9,7 +9,7 @@ import { copySound } from "@/lib/sounds/copy";
 import map from "../voice.map.json";
 import results from "./results.json";
 import { Chores } from "./Chores.js";
-import { Edge, Grass, Meadow, SideCat, type CatState } from "./Painted.js";
+import { Edge, Lawn, Meadow, SideCat, type CatState } from "./Painted.js";
 import { Plant } from "./Plant.js";
 import { Reading } from "./Reading.js";
 import { Results } from "./Results.js";
@@ -96,8 +96,7 @@ function Page({ awake, rest }: { awake: boolean; rest: () => void }) {
       <p>It’s free, it’s open source, and it runs on a free Groq key.</p>
       <div className="actions"><Command /><a className="talk-button" href="/docs">Read the docs</a></div>
       <p className="agents">Got a coding agent? <Command text={skill} what="skill" plain /> teaches it to set all of this up.</p>
-      <div className="lawn"><p className="sunk" aria-hidden="true">the voice</p><Grass /></div>
-      <SharedLayoutBg className="ends" pillClassName="glide" inset={0}><a href="/docs">Docs</a><a href={github}>GitHub</a><a href="/llms.txt">llms.txt</a></SharedLayoutBg>
+      <Lawn><a href="/docs">Docs</a><a href={github}>GitHub</a><a href="/llms.txt">llms.txt</a></Lawn>
     </footer>
   </>;
 }

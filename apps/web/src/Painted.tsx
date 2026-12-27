@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, type ReactNode } from "react";
+import { SharedLayoutBg } from "@/components/motion/shared-layout-bg";
 import { mountField, type FieldOptions } from "./field.js";
 import { mountHero } from "./hero.js";
 import tall from "./paint/tall.webp";
@@ -78,7 +79,7 @@ export function SideCat(state: CatState) {
 }
 
 /** The tall grass at the very end. It's heavy, so it's fetched when someone gets near it. */
-export function Grass() {
+function Grass() {
   const ref = useCallback((node: HTMLDivElement | null) => {
     if (!node) return;
     let stop: (() => void) | undefined, gone = false;
@@ -93,3 +94,13 @@ export function Grass() {
   }, []);
   return <div ref={ref} className="grass" aria-hidden="true" />;
 }
+
+/** How both pages end: the name sunk in the grass, and somewhere to go next. */
+export function Lawn({ children }: { children: ReactNode }) {
+  return <>
+    <div className="lawn"><p className="sunk" aria-hidden="true">the voice</p><Grass /></div>
+    <SharedLayoutBg className="ends" pillClassName="glide" inset={0}>{children}</SharedLayoutBg>
+  </>;
+}
+/** The docs' own links under it. */
+export const DocsEnd = () => <Lawn><a href="/">Home</a><a href="/llms-full.txt">Plain text</a><a href="/skill.md">Agent skill</a></Lawn>;
