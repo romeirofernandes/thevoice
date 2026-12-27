@@ -190,3 +190,12 @@ test("the docs copy a code block", async ({ page, context, browserName }) => {
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await page.locator(".code code").first().textContent());
   await expect(button.locator(".swap")).toHaveAttribute("data-on", "false");
 });
+
+test("the two buttons under the title are the same size", async ({ page }) => {
+  await page.goto("/");
+  for (const place of [".hero", "footer"]) {
+    const [one, two] = await Promise.all([".command", ".talk-button"].map(name => page.locator(`${place} .actions ${name}`).boundingBox()));
+    expect(Math.abs(one!.width - two!.width)).toBeLessThan(1);
+    expect(Math.abs(one!.height - two!.height)).toBeLessThan(1);
+  }
+});

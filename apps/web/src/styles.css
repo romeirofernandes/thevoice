@@ -23,7 +23,9 @@ p, dd { text-wrap: pretty; }
 h1 { font-size: min(10.3vw, 17svh, 9.375rem); line-height: 1; white-space: nowrap; }
 .pitch > p { font-size: clamp(1.125rem, 1.6vw, 1.375rem); line-height: 1.5; font-weight: 550; max-width: 25em; margin: clamp(12px, 2.4svh, 24px) auto 0; }
 .hero .pitch > p > span { display: inline-block; text-wrap: balance; }
-.actions { position: relative; z-index: 2; margin-top: clamp(20px, 3.4svh, 34px); display: flex; justify-content: center; gap: 12px; align-items: center; }
+.actions { position: relative; z-index: 2; margin-top: clamp(20px, 3.4svh, 34px); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: fit-content; max-width: 100%; margin-inline: auto; gap: 12px; }
+/* Side by side or stacked, both buttons are as wide as the wider one. */
+.actions .command, .actions .talk-button { width: 100%; justify-content: center; }
 
 .command, .talk-button { min-height: 54px; border-radius: 27px; font-weight: 650; white-space: nowrap; box-shadow: 0 1px 2px #0a261433, 0 8px 20px -6px #0a261466; transition: scale 160ms var(--out), background-color 160ms ease; }
 .command { display: inline-flex; align-items: center; gap: 12px; padding: 0 18px 0 22px; background: var(--cream); color: var(--ink); max-width: 100%; }
@@ -271,8 +273,7 @@ main :focus-visible, footer :focus-visible { outline-color: var(--ink); }
   .how .bar { margin-top: 340px; }
   .bar ul { grid-template-columns: minmax(0, 1fr); }
   .safe dl { grid-template-columns: minmax(0, 1fr); }
-  .actions { flex-direction: column; }
-  .actions .talk { display: grid; justify-items: center; }
+  .actions { grid-auto-flow: row; }
   .actions .note { left: 50%; margin-left: calc(min(350px, 100vw - 40px) / -2); transform-origin: 50% -30px; }
 }
 @media (max-width: 370px) {

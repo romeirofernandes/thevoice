@@ -1,7 +1,8 @@
 // The licence this scene came under is in THIRD_PARTY_NOTICES.md.
 
-/** What the cat is up to. Every value runs from 0 to 1, except look, which is -1 to 1. */
-export interface Mood { ear: number; peek: number; awake: number; look: number; clock: number }
+/** What the cat is up to. Every value runs from 0 to 1, except look, which is -1 to 1, and the two clocks: all of it, and since it woke up. */
+export interface Mood { ear: number; peek: number; awake: number; look: number; clock: number; up: number }
+const asleep: Mood = { ear: 0, peek: 0, awake: 0, look: 0, clock: 0, up: 0 };
 
 export type Sheet = HTMLCanvasElement | OffscreenCanvas;
 /** Paper that works in a worker too. */
@@ -17,7 +18,7 @@ const middle: Place = { wide: [0.5, 0.72], tall: [0.5, 0.76] }; // Below the her
 export interface Target { peek: number; awake: number; level: number }
 /** The hero, moving. Knows nothing about the page, so it can run in a worker. */
 export function paintMeadow(canvas: Sheet, onReady: () => void, place?: Place) {
-  const mood: Mood = { ear: 0, peek: 0, awake: 0, look: 0, clock: 0 }, target: Target = { peek: 0, awake: 0, level: 0 };
+  const mood: Mood = { ...asleep }, target: Target = { peek: 0, awake: 0, level: 0 };
   const pointer = { x: -1, y: -1, force: 0 };
   const next = typeof requestAnimationFrame === "undefined" ? (run: (now: number) => void) => setTimeout(() => run(performance.now()), 33) as unknown as number : requestAnimationFrame;
   let made: ReturnType<typeof makeMeadow> | undefined, frame = 0, time = 0, last = 0, lastDraw = -1, running = false, still = false;
@@ -32,6 +33,7 @@ export function paintMeadow(canvas: Sheet, onReady: () => void, place?: Place) {
     mood.ear = ease(mood.ear, target.level, dt, 14);
     mood.peek = ease(mood.peek, target.peek, dt, 7);
     mood.awake = ease(mood.awake, target.awake, dt, 6);
+    mood.up = target.awake || mood.awake > 0.02 ? mood.up + dt : 0;
     pointer.force *= Math.exp(-dt * 2.65);
     const index = Math.floor(time * 30);
     if (index !== lastDraw) { made?.render(time); lastDraw = index; }
@@ -56,7 +58,7 @@ export type Painter = ReturnType<typeof paintMeadow>;
 /** The first moment of the hero, as a picture. It's what people see while the real one gets painted. */
 export function meadowPicture(aspect: number, height: number, place?: Place) {
   const canvas = document.createElement("canvas");
-  makeMeadow(canvas, H * aspect, height / H, { x: -1, y: -1, force: 0 }, { ear: 0, peek: 0, awake: 0, look: 0, clock: 0 }, false, place).render(0);
+  makeMeadow(canvas, H * aspect, height / H, { x: -1, y: -1, force: 0 }, asleep, false, place).render(0);
   return canvas;
 }
 /** The room the cat needs when it isn't lying in the meadow. */
@@ -64,7 +66,7 @@ export const stage = { w: 520, h: 316 };
 /** One still picture of the cat, on nothing. */
 export function catPicture(width: number, awake: boolean) {
   const canvas = document.createElement("canvas");
-  makeMeadow(canvas, stage.w, width / stage.w, { x: -1, y: -1, force: 0 }, { ear: 0, peek: 0, awake: awake ? 1 : 0, look: 0, clock: 0 }, true).render(1.4);
+  makeMeadow(canvas, stage.w, width / stage.w, { x: -1, y: -1, force: 0 }, { ...asleep, awake: awake ? 1 : 0 }, true).render(1.4);
   return canvas;
 }
 
@@ -447,7 +449,8 @@ function makeMeadow(
         1.77 * u * u * u +
         0.17 * sin(2 * a - u * 3.3) +
         0.19 * u * cos(3 * a - u * 3) +
-        0.89 * flick * u * u;
+        0.89 * flick * u * u +
+        0.3 * mood.awake * u * u * sin(mood.up * 3 - u * 2);
       x += 4.51 * cos(theta);
       y += 4.51 * sin(theta);
       points.push({ x, y });
@@ -524,7 +527,8 @@ function makeMeadow(
     // Foreleg pointing up. The paw rolls during a deeper breath.
     c.save();
     c.translate(302, 557);
-    c.rotate(0.027 * sin(4 * a) + 0.063 * twitch);
+    // Woken up, it waves hello, and again every few seconds.
+    c.rotate(0.027 * sin(4 * a) + 0.063 * twitch + 0.3 * mood.awake * sin((mood.up % 6) * 9) * pow(max(0, sin((mood.up % 6) * 1.3 + 0.15)), 0.6) * (mood.up % 6 < 2.3 ? 1 : 0));
     c.translate(-302, -557);
     path("M267 566 Q283 552 292 532 L299 504 L321 502 L325 536 L333 557 L318 578", cream);
     path(
@@ -651,21 +655,35 @@ function makeMeadow(
     }
     head(a, b, twitch);
   }
-  function eye(x: number, y: number, closed: string, open: number) {
+  const tilt = -0.4;
+  /** The face is tilted, so an open eye is too. `out` is the side its outer corner is on. */
+  function eye(x: number, y: number, closed: string, open: number, out: number) {
     if (open < 0.12) return ink(closed, dark, 2.25);
     c.save();
     c.translate(x, y);
-    c.rotate(-0.45);
-    ellipse(0, 0, 5.6, 5 * open, "#3b2a20");
-    ellipse(0, 0.2, 4.5, 3.9 * open, "#edc44a");
-    ellipse(mood.look * 1.5, 0.3, 1.5, 3.3 * open, "#21160f");
-    ellipse(mood.look * 1.5 + 1, -1.2 * open, 0.7, 0.8 * open, "#fff9e4");
+    c.rotate(tilt);
+    c.scale(out, 1);
+    const top = -5.6 * open, low = 4.6 * open;
+    const lids = new Path2D(`M-5.4 1.4 C-4.4 ${top} 2.6 ${top * 1.25} 5.8 -0.6 C5.6 ${low} -2 ${low * 1.3} -5.4 1.4Z`);
+    c.save();
+    c.clip(lids);
+    c.fillStyle = "#edc44a";
+    c.fillRect(-8, -8, 16, 16);
+    // Big round pupils. Thin ones look startled at this size.
+    const look = out * mood.look * 1.3;
+    ellipse(look + 0.3, -0.3, 3, 3.7, "#21160f");
+    ellipse(look + 0.3 + out * 1.1, -1.8, 1.1, 1.2, "#fff9e4");
+    c.restore();
+    c.strokeStyle = "#3b2a20";
+    c.lineWidth = 1;
+    c.stroke(lids);
+    ink(`M-5.4 1.4 C-4.4 ${top} 2.6 ${top * 1.25} 6.7 -1.1`, "#3b2a20", 1.7);
     c.restore();
   }
   function head(a: number, b: number, twitch: number) {
     c.save();
     c.translate(231, 575);
-    c.rotate(-0.042 * b + 0.012 * sin(a * 2));
+    c.rotate(-0.042 * b + 0.012 * sin(a * 2) + mood.awake * 0.05 * sin(mood.up * 1.3));
     c.translate(-231, -575 - b * 2);
     // Ear tufts, mask and cheeks.
     path("M208 536 Q212 520 207 504 L228 522 L236 530 L229 550", dark);
@@ -703,8 +721,12 @@ function makeMeadow(
       light,
     );
     // Asleep, both eyes are a line. One opens a little while it works, both when it's woken.
-    eye(212.5, 540, "M206 544 Q210 534 219 537", mood.awake);
-    eye(241, 533, "M236 532 Q241 527 246 530", max(mood.awake, mood.peek));
+    // Its chin is up when it sleeps. To look at you it tucks it in: the nose goes down, and the eyes end up above it.
+    const facing = max(mood.awake, mood.peek), blink = 1 - min(1, 2.2 * pow(max(0, cos(mood.clock * 1.55 - 1.2)), 160));
+    eye(216.5, 541.5, `M${206 + 4 * facing} ${544 + facing} Q${210 + 4 * facing} ${534 + facing} ${219 + 3 * facing} ${537 + 2 * facing}`, mood.awake * blink, -1);
+    eye(236, 533.8, facing < 0.12 ? "M236 532 Q241 527 246 530" : "M232.5 534 Q236 527.5 242.5 530", facing * blink, 1);
+    c.save();
+    c.translate(3 * facing, 6.5 * facing);
     path("M222 540 Q224 536 231 537 L229 542 L226 543", "#8f4f40");
     ink("M228 541 L230 545 Q231 547 234 543 M230 545 Q227 549 222 548", "#643f36", 1.32);
     if (b < 0.35) ellipse(230, 547, 1.55, 1.85 - b * 3, "#824439", -0.48);
@@ -720,6 +742,7 @@ function makeMeadow(
         0.85,
       );
     }
+    c.restore();
     c.restore();
     // Short foreground blades interrupt the ground shadow.
     for (let i = 0; i < (only ? 0 : 150); i++) {
