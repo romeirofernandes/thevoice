@@ -10,9 +10,20 @@ const show = (id: string, what: ReactNode) => { const place = document.getElemen
 show("scene", <DocsMeadow />);
 show("side", <Contents sections={JSON.parse(document.getElementById("contents")!.textContent!)} />);
 
+const said = document.body.appendChild(Object.assign(document.createElement("span"), { className: "quiet", role: "status" }));
+const timers = new WeakMap<Element, ReturnType<typeof setTimeout>>();
 document.addEventListener("click", async event => {
   const button = (event.target as Element).closest?.(".copy");
   if (!button) return;
-  try { await navigator.clipboard.writeText(button.parentElement!.querySelector("code")!.textContent!); button.textContent = "Copied"; if (soundsOn()) copySound.play({ volume: 0.55 }); } catch { button.textContent = "Select it instead"; }
-  setTimeout(() => { button.textContent = "Copy"; }, 1800);
+  const code = button.parentElement!.querySelector("code")!, swap = button.querySelector<HTMLElement>(".swap")!;
+  try {
+    await navigator.clipboard.writeText(code.textContent!);
+    swap.dataset.on = "true"; said.textContent = "Copied";
+    if (soundsOn()) copySound.play({ volume: 0.55 });
+  } catch {
+    // Selected for them, so it's one shortcut away.
+    getSelection()?.selectAllChildren(code); said.textContent = "Couldn’t copy, so the code is selected instead.";
+  }
+  clearTimeout(timers.get(button));
+  timers.set(button, setTimeout(() => { swap.dataset.on = "false"; said.textContent = ""; }, 1800));
 });

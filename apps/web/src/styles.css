@@ -7,7 +7,6 @@ h1, h2, h3 { text-wrap: balance; letter-spacing: -0.01em; }
 p, dd { text-wrap: pretty; }
 :focus-visible { outline: 2px solid var(--yolk); outline-offset: 3px; }
 ::selection { background: var(--yolk); color: var(--ink); }
-.quiet { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* The meadow */
 .hero { position: relative; min-height: 660px; height: 100svh; max-height: 1080px; display: flex; flex-direction: column; background: #2f7a35; color: var(--cream); }
@@ -31,10 +30,6 @@ h1 { font-size: min(10.3vw, 17svh, 9.375rem); line-height: 1; white-space: nowra
 .command code { font: 550 1rem/1 Onest, sans-serif; letter-spacing: -0.01em; }
 .command:active, .talk-button:active { scale: 0.97; }
 .command code, .labels > span, .tab, .choice button { text-box: trim-both cap alphabetic; }
-.swap { display: grid; }
-.swap > * { grid-area: 1 / 1; transition: opacity 180ms var(--out), scale 180ms var(--out), filter 180ms var(--out); }
-.swap > :last-child, .swap[data-on="true"] > :first-child { opacity: 0; scale: 0.6; filter: blur(3px); }
-.swap[data-on="true"] > :last-child { opacity: 1; scale: 1; filter: none; }
 
 .talk { position: relative; }
 .talk-button { background: var(--yolk); color: var(--ink); padding: 0 24px 0 20px; }

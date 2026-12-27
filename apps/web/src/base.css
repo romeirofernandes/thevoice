@@ -43,3 +43,10 @@
 .meadow img { object-fit: cover; }
 .meadow canvas { opacity: 0; transition: opacity 500ms ease; }
 .meadow canvas[data-ready] { opacity: 1; }
+
+/* One icon turning into another, and words only a screen reader gets. */
+.quiet { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.swap { display: grid; }
+.swap > * { grid-area: 1 / 1; transition: opacity 180ms var(--out), scale 180ms var(--out), filter 180ms var(--out); }
+.swap > :last-child, .swap[data-on="true"] > :first-child { opacity: 0; scale: 0.6; filter: blur(3px); }
+.swap[data-on="true"] > :last-child { opacity: 1; scale: 1; filter: none; }

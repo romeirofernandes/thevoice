@@ -167,3 +167,13 @@ test("the docs list follows you down the page", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "options", exact: true })).toBeInViewport();
   await expect(list.locator('[data-active="true"]')).toHaveText("options");
 });
+test("the docs copy a code block", async ({ page, context, browserName }) => {
+  test.skip(browserName !== "chromium");
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/docs");
+  const button = page.getByRole("button", { name: "Copy the code" }).first();
+  await button.click();
+  await expect(button.locator(".swap")).toHaveAttribute("data-on", "true");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await page.locator(".code code").first().textContent());
+  await expect(button.locator(".swap")).toHaveAttribute("data-on", "false");
+});

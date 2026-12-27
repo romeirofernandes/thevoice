@@ -1,5 +1,6 @@
 // docs/agent-guide.md becomes /docs, /llms-full.txt and /llms.txt, so there is one place to edit.
 import { readFileSync, writeFileSync } from "node:fs";
+import { Copy01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { Marked } from "marked";
 import { createHighlighter } from "shiki";
 const site = "https://usethevoice.pages.dev", text = readFileSync(new URL("../../docs/agent-guide.md", import.meta.url), "utf8");
@@ -21,9 +22,11 @@ const theme = { name: "meadow", type: "dark", colors: { "editor.background": "#1
 ] };
 const painter = await createHighlighter({ themes: [theme], langs: ["sh", "ts", "tsx", "json"] });
 const paint = (code, lang) => painter.getLoadedLanguages().includes(lang) ? painter.codeToTokens(code, { lang, theme: "meadow" }).tokens.map(line => line.map(token => token.color && token.color.toLowerCase() !== "#f5efd6" ? `<span style="color:${token.color}${token.fontStyle & 1 ? ";font-style:italic" : ""}">${escape(token.content)}</span>` : escape(token.content)).join("")).join("\n") : escape(code);
+const icon = shapes => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none">${shapes.map(([tag, { key, ...rest }]) => `<${tag} ${Object.entries(rest).map(([name, value]) => `${name.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`)}="${value}"`).join(" ")}/>`).join("")}</svg>`;
+const copy = `<button type="button" class="copy" aria-label="Copy the code"><span class="swap" aria-hidden="true">${icon(Copy01Icon)}${icon(Tick02Icon)}</span></button>`;
 const marked = new Marked({ renderer: {
   heading({ tokens, depth, text }) { return depth === 1 ? "" : `<h${depth} id="${slug(text)}"><a href="#${slug(text)}">${this.parser.parseInline(tokens)}</a></h${depth}>\n`; },
-  code({ text, lang }) { return `<div class="code"><pre tabindex="0"><code${lang ? ` class="${lang}"` : ""}>${paint(text, lang)}</code></pre><button type="button" class="copy">Copy</button></div>\n`; },
+  code({ text, lang }) { return `<div class="code"><pre tabindex="0"><code${lang ? ` class="${lang}"` : ""}>${paint(text, lang)}</code></pre>${copy}</div>\n`; },
   image({ href, text }) { return `<img src="${href}" alt="${escape(text)}" width="1100" height="825" loading="lazy">`; },
 } });
 const sections = [...text.matchAll(/^## (.+)$/gm)].map(found => found[1]);
