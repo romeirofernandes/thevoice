@@ -70,7 +70,11 @@ export function useVoiceAgent(config: VoiceConfig): VoiceControls {
     void agent.restore(); return () => { microphone.current?.stop(true); writing.current?.abort(); };
   }, [agent]);
 
-  const send = useCallback((text: string) => { setProblem(""); void agent.send(text); }, [agent]);
+  const send = useCallback((text: string) => {
+    // Typing instead of answering the microphone question is an answer too.
+    microphone.current?.stop(true); writing.current?.abort(); level.current = 0; setListening("off");
+    setProblem(""); void agent.send(text);
+  }, [agent]);
   const talk = useCallback(() => {
     if (listening === "on") return microphone.current?.stop();
     if (listening !== "off") return;

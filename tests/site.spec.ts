@@ -50,7 +50,8 @@ test("works from the keyboard and closes with Escape", async ({ page }) => {
   await page.getByRole("button", { name: "What is this, no fluff?" }).focus();
   await page.keyboard.press("Enter");
   const field = note(page).getByRole("textbox");
-  await field.fill("what does it cost?");
+  // The note may move to the other button while the page scrolls.
+  await expect(() => field.fill("what does it cost?", { timeout: 700 })).toPass({ timeout: 6000 });
   await field.press("Enter");
   await expect(note(page).getByText("It costs nothing.")).toBeVisible();
   await page.keyboard.press("Escape");
@@ -204,15 +205,22 @@ test("the two buttons under the title are the same size", async ({ page }) => {
 test("scrolls to a section by name, without asking the AI", async ({ page }) => {
   const sent = await answer(page, () => ({ kind: "answer", say: "No." }));
   await page.goto("/");
-  await page.getByRole("button", { name: "What is this, no fluff?" }).focus();
-  await page.keyboard.press("Enter");
-  await expect(note(page).getByText("No.")).toBeVisible();
-  const asked = sent.length;
+  await page.locator(".hero .talk-button").click();
   await note(page).getByRole("textbox").fill("scroll to the attacks section");
   await note(page).getByRole("textbox").press("Enter");
   await expect(note(page).getByText(/^Here's 20 attacks/)).toBeVisible();
   await expect(page.locator("#safe-title")).toBeInViewport();
-  expect(sent).toHaveLength(asked);
+  expect(sent).toHaveLength(0);
+});
+test("typing works while the browser still asks about the microphone", async ({ page }) => {
+  await page.addInitScript(() => { Object.defineProperty(navigator, "mediaDevices", { value: { getUserMedia: () => new Promise(() => {}) } }); (window as { MediaRecorder?: unknown }).MediaRecorder ??= class {}; });
+  await answer(page, () => ({ kind: "answer", say: "It costs nothing." }));
+  await page.goto("/");
+  await page.locator(".hero .talk-button").click();
+  await expect(note(page).getByText(/Allow the microphone/)).toBeVisible();
+  await note(page).getByRole("textbox").fill("what does it cost?");
+  await note(page).getByRole("textbox").press("Enter");
+  await expect(note(page).getByText("It costs nothing.")).toBeVisible();
 });
 test("tells the server what it pressed", async ({ page }) => {
   await answer(page, (context, steps) => steps.length === 0 ? { kind: "act", operation: "click", target: find(context, /Remove Bath/) } : { kind: "finished", say: "Removed the bath." });
