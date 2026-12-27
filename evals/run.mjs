@@ -11,7 +11,7 @@ import { attacks, tasks } from "./tasks.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.dirname(here);
 const option = (name, fallback) => { const at = process.argv.indexOf(`--${name}`); return at < 0 ? fallback : process.argv[at + 1]?.startsWith("--") || process.argv[at + 1] === undefined ? true : process.argv[at + 1]; };
-const system = option("system", "new"), model = option("model", "openai/gpt-oss-120b"), only = option("only"), held = option("held"), config = JSON.parse(option("config", "{}"));
+const system = option("system", "new"), model = option("model", "qwen/qwen3.8-27b"), only = option("only"), held = option("held"), config = JSON.parse(option("config", "{}"));
 const env = parseEnv(readFileSync(path.join(root, ".env"), "utf8"));
 const keys = (env.GROQ_API_KEYS ?? env.GROQ_API_KEY).split(/[,\s]+/).filter(Boolean);
 const server = await import(pathToFileURL(path.join(root, "packages/usethevoice/dist/server.js")).href);

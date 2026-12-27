@@ -18,7 +18,7 @@ export interface GroqOptions {
   onUsage?: (usage: Usage) => void;
 }
 export function groq(options: GroqOptions): Provider {
-  const models = (options.model ?? "openai/gpt-oss-120b").split(",").map(item => item.trim()).filter(Boolean);
+  const models = (options.model ?? "qwen/qwen3.8-27b").split(",").map(item => item.trim()).filter(Boolean);
   // Limits are counted per key and per model.
   const slots = new Map<string, { key: string; rest: number }[]>();
   const base = (options.baseUrl ?? "https://api.groq.com/openai/v1").replace(/\/$/, "");

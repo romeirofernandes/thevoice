@@ -177,7 +177,7 @@ environment variables:
 
 - `GROQ_API_KEY` - or `GROQ_API_KEYS` with several, separated by commas
 - `VOICE_SESSION_SECRET` - at least 32 random characters, a different one per site
-- `VOICE_MODEL` - `openai/gpt-oss-120b` by default. several, separated by commas, are used in order as each runs out of quota
+- `VOICE_MODEL` - `qwen/qwen3.8-27b` by default. several, separated by commas, are used in order as each runs out of quota
 - `VOICE_SPEECH_MODEL` - `whisper-large-v3-turbo` by default
 - `VOICE_BASE_URL` - any OpenAI-compatible address that supports JSON schema output
 - `VOICE_DAILY_LIMIT` - AI calls for the whole site in a day, 2000 by default
