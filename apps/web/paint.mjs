@@ -1,6 +1,6 @@
 // Paints the still pictures the page starts with, out of the same code that paints the moving ones.
-// Run `npm run paint -w @thevoice/web` after changing meadow.ts, cats.ts, place.ts or brush() in field.ts.
-import { mkdirSync, writeFileSync } from "node:fs";
+// Run `npm run paint -w @thevoice/web` after changing favicon.svg, meadow.ts, cats.ts, place.ts or brush() in field.ts.
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "@playwright/test";
 import { buildSync } from "esbuild";
 
@@ -30,6 +30,29 @@ const pictures = await page.evaluate(() => {
   keep("edge", paper(2400, 180, c => { c.scale(1.5, 1.5); paint.brush(c, 1600, 120, 3); }), 0.8);
   return out;
 });
+// The picture a shared link gets. It's mostly seen about 500 pixels wide, so everything on it is big.
+const data = (path, type) => `data:${type};base64,${readFileSync(path).toString("base64")}`, logo = data("public/favicon.svg", "image/svg+xml");
+const card = await browser.newPage({ viewport: { width: 1200, height: 630 } });
+await card.setContent(`<style>
+  @font-face { font-family: Chicle; src: url(${data("public/fonts/chicle.woff2", "font/woff2")}); }
+  body { margin: 0; height: 630px; overflow: hidden; position: relative; color: #fff9e4; font-family: Chicle; }
+  canvas { position: absolute; }
+  .shade { position: absolute; inset: 0; background: linear-gradient(100deg, #0c3527d9 6%, #0c352780 32%, #0c352700 50%); }
+  .name { position: absolute; left: 60px; top: 48px; display: flex; align-items: center; gap: 18px; font-size: 54px; line-height: 1; }
+  h1 { position: absolute; left: 56px; bottom: 48px; margin: 0; font-weight: 400; font-size: 148px; line-height: 0.92; letter-spacing: -0.01em; }
+</style><div id="meadow"></div><div class="shade"></div><div class="name"><img src="${logo}" width="72" height="72" alt="">the voice</div><h1>Clicking<br>is a lot<br>of work.</h1>`);
+await card.addScriptTag({ content: code });
+await card.evaluate(async () => {
+  const picture = paint.meadowPicture(2, 1060, { wide: [0.5, 0.5], tall: [0.5, 0.5] });
+  picture.style.cssText = "left: -242px; top: -190px";
+  document.getElementById("meadow").append(picture);
+  await document.fonts.ready;
+});
+writeFileSync("public/og.jpg", await card.screenshot({ type: "jpeg", quality: 90 }));
+// For phones that keep the site on their home screen. They round the corners themselves.
+await card.setViewportSize({ width: 180, height: 180 });
+await card.setContent(`<body style="margin:0;background:#edb82f"><img src="${logo}" width="180" height="180" style="display:block">`);
+writeFileSync("public/touch.png", await card.screenshot());
 await browser.close();
 mkdirSync("src/paint", { recursive: true });
 for (const [name, url] of Object.entries(pictures)) {
