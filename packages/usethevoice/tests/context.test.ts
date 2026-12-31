@@ -96,3 +96,19 @@ it("asks before picking a risky option from a menu", () => {
     unsure: true,
   });
 });
+
+it("answers from a list whose names are all links", () => {
+  const names = ["Order the tiles", "Call the electrician", "Paint the cabinets"];
+  const context = pickContext({
+    goal: "what's left to do for the kitchen?",
+    map,
+    screen: {
+      route: "/projects/3",
+      title: "Kitchen",
+      alerts: [],
+      texts: names.map((text, i) => ({ id: `t${i}`, text })),
+      items: names.map((name, i) => ({ id: `e${i}`, kind: "link" as const, name, path: `/tasks/${i}` })),
+    },
+  });
+  for (const name of names) expect(context.text).toContain(name);
+});

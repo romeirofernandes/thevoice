@@ -111,7 +111,7 @@ test("one cat per task, and the awake ones say what went wrong", async ({ page }
   await page.getByRole("button", { name: "Show me one it got wrong" }).click();
   await expect(card).toContainText("Show me only the hot contacts");
   // The old words are gone once the new ones have settled.
-  await expect(card.locator(".asked-for")).toHaveCount(1);
+  await expect(card.locator(".asked-for")).toHaveCount(1, { timeout: 20_000 }); // GitHub draws this page slowly.
   await expect(card).not.toContainText(before!);
 });
 test("reads without scripts, for people and crawlers", async ({ browser }) => {

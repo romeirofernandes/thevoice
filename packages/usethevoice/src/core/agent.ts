@@ -20,6 +20,19 @@ import { clip, noMatch, queryTerms, tidy, words } from "./text.js";
 import { Veil } from "./privacy.js";
 import { commits, concern, risk } from "./safety.js";
 
+/** Small models forget that most apps can be searched. */
+const searchHere = (screen: Screen) => {
+  const box = screen.items.find(item => !item.disabled && /\b(search|find)\b/i.test(item.name));
+  return box ? ` "${clip(box.name, 60)}" is on this screen.` : "";
+};
+/** A change was made in a form, and the button that keeps it is still waiting. */
+const unsaved = (last: Step, screen: Screen) =>
+  ["fill", "choose"].includes(last.action.operation) || / is now (on|off)\b/.test(last.evidence)
+    ? screen.items.find(
+        item => item.kind === "button" && !item.disabled && /^(save|apply|update)\b.{0,20}$/i.test(item.name),
+      )
+    : undefined;
+
 export interface AgentOptions {
   host: Host;
   planner: Planner;
@@ -370,7 +383,8 @@ export class VoiceAgent {
     const notes: string[] = [];
     /** Presses it asked for along with some typing. Only typing goes together, so these are still owed. */
     const owed = new Map<string, string>();
-    let nudged = false;
+    let nudged = false,
+      reminded = false;
     this.granted = undefined;
     this.doing = undefined;
     this.asked = [];
@@ -454,15 +468,15 @@ export class VoiceAgent {
         }
 
         // Asking is the easy way out. Make it look again once before it bothers the person.
-        if (decision.kind === "ask_user" && !nudged && !looksLikeQuestion(goal)) {
+        const looked = steps.some(step => step.status === "worked");
+        if (decision.kind === "ask_user" && !nudged && !(looksLikeQuestion(goal) && looked)) {
           nudged = true;
           record({
             action: { operation: "look_up", target: "", value: "" },
             label: `Wanted to ask "${clip(decision.say, 120)}"`,
             route: screen.route,
             status: "failed",
-            evidence:
-              "Not asked yet. Try the likeliest reading, or find out on the site. Ask again only if nothing here can tell you, or if two things match equally well.",
+            evidence: `Not asked yet. Try the likeliest reading, or find out on the site.${searchHere(screen)} Ask again only if nothing here can tell you, or if two things match equally well.`,
           });
           continue;
         }
@@ -474,7 +488,18 @@ export class VoiceAgent {
             route: screen.route,
             status: "failed",
             evidence:
-              "They want this on the screen, not read out. Open it, search for it or press the filter. If the page has no way to, answer.",
+              "They want this on the screen, not read out. A short preview here isn't it: open the screen that lists them all and press its filter, or search there. Answer only if the site has no way to.",
+          });
+          continue;
+        }
+        // "The site doesn't say", from somebody who has only seen the first page.
+        if (decision.kind === "answer" && !steps.length && !decision.sources.some(id => context.ids.has(id))) {
+          record({
+            action: { operation: "look_up", target: "", value: "" },
+            label: "Wanted to answer without a source",
+            route: screen.route,
+            status: "failed",
+            evidence: `Nothing listed here backs that up. If they mean something of their own, like a task or an order, open the screen that has it.${searchHere(screen)} If this site keeps nothing like that, say so.`,
           });
           continue;
         }
@@ -496,6 +521,18 @@ export class VoiceAgent {
             // The model may be sure. We only are when the page showed it.
             if (last?.status === "failed")
               return this.finish("stopped", "I couldn't finish that. The last step didn't work.");
+            const save = last?.status === "worked" && !reminded && unsaved(last, screen);
+            if (save) {
+              reminded = true;
+              record({
+                action: { operation: "look_up", target: "", value: "" },
+                label: "Wanted to finish",
+                route: screen.route,
+                status: "failed",
+                evidence: `"${save.name}" is showing and wasn't pressed after that change. Press it if it saves the change. If it belongs to something else, finish.`,
+              });
+              continue;
+            }
             if (last?.status === "unsure")
               return this.finish("finished", `${decision.say} I couldn't confirm the last step, so have a quick look.`);
             return this.finish("finished", decision.say || "Done.");
@@ -535,7 +572,7 @@ export class VoiceAgent {
             evidence: repeated
               ? "Already searched. Open the screen it belongs to and use the search box there."
               : lookedUp(query, screen, map)
-                ? "Closest matches are now listed."
+                ? "Closest matches are now listed. If none is what you need, it's on another screen, often the page of the person or thing it's about. Open that."
                 : "Not on this screen. look_up only sees this screen and the list of screens. Open the screen that would list it, then type the name in its search box.",
           });
         } else
@@ -622,13 +659,18 @@ export class VoiceAgent {
     const label =
       this.describe(
         action,
-        target?.name ?? section?.text ?? (action.target === "page" ? "page" : "something that isn't here"),
+        target?.name ??
+          section?.text ??
+          (action.target === "page"
+            ? "page"
+            : (this.options.map?.screens.find(other => other.id === action.target)?.name ??
+              "something that isn't here")),
       ) + place;
     const refuse = (evidence: string) => record({ action, label, status: "failed", evidence, route: screen.route });
     if (!known) {
       refuse(
         context.ids.has(action.target)
-          ? "That screen belongs to one item, so it can't be opened from here. Open the list it's in, press the item, and go on from there."
+          ? this.wayTo(action.target, screen)
           : "That control isn't on this screen. Pick an id from the list.",
       );
     }
@@ -649,7 +691,9 @@ export class VoiceAgent {
         route: screen.route,
       });
     } else if (item?.disabled) {
-      refuse("It is disabled. Something else may need filling in first.");
+      refuse(
+        "It is disabled. Either there is nothing to save, so the change is already in, or a required field is empty. Never fill one in just to turn it on.",
+      );
     } else if (steps.some(step => step.status === "unsure" && item && commits(item.name) && step.label === label)) {
       refuse("Already pressed, and it may have gone through. Not pressing it twice.");
     } else if (
@@ -709,6 +753,21 @@ export class VoiceAgent {
       });
     }
     return true;
+  }
+  /** "/websites/:id/events" can't be opened without knowing which website, but the list before it can. */
+  private wayTo(id: string, screen: Screen) {
+    const screens = this.options.map?.screens ?? [],
+      path = screens.find(item => item.id === id)?.path ?? "",
+      here = screen.route.split(/[?#]/)[0];
+    const list = screens
+      .filter(item => !item.path.includes(":") && item.path !== "/" && path.startsWith(`${item.path}/`))
+      .sort((a, b) => b.path.length - a.path.length)[0];
+    const start = "That screen belongs to one item, so it can't be opened by itself.";
+    if (list?.path === here)
+      return `${start} The items are listed here: press the one they mean, then go on from there.`;
+    if (list && here.startsWith(`${list.path}/`))
+      return `${start} You may be on that item already: use what's listed under CURRENT SCREEN.`;
+    return `${start} Open ${list ? `[${list.id}] ${list.name}` : "the list it's in"}, press the item, and go on from there.`;
   }
   private repeats(action: Action, item: ScreenItem | undefined, label: string, screen: Screen, steps: Step[]) {
     if (

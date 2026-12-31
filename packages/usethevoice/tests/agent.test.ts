@@ -281,7 +281,59 @@ describe("agent", () => {
     );
     await agent.send("add Priya Nair");
     expect(acted.map(item => item.value)).toEqual(["Priya", "Nair"]);
+    // One for the typing, one to finish, and one more because nobody pressed Save.
+    expect(planner).toHaveBeenCalledTimes(3);
+  });
+  it("looks before it says the site doesn't know, and is told where the search is", async () => {
+    const unsure = decide({ kind: "answer", say: "The site doesn't say." });
+    const { agent, planner } = setup([unsure], [button("q", "Search")]);
+    await agent.send("when are the tiles due?");
     expect(planner).toHaveBeenCalledTimes(2);
+    expect(agent.getState().steps[0].evidence).toContain('"Search" is on this screen');
+    expect(agent.getState().message).toBe("The site doesn't say.");
+    const sure = setup([decide({ kind: "answer", say: "It's a shop.", sources: ["q"] })], [button("q", "Search")]);
+    await sure.agent.send("what is this?");
+    expect(sure.planner).toHaveBeenCalledTimes(1);
+  });
+  it("says how to reach a screen that belongs to one item", async () => {
+    const map = {
+      version: 1 as const,
+      screens: [
+        { id: "s1", path: "/websites", name: "Websites" },
+        { id: "s2", path: "/websites/:id/events", name: "Website events" },
+      ],
+    };
+    const from = async (route: string) => {
+      const live = screen([button("a", "Add website")], { route });
+      const host: Host = { read: () => live, act: async () => ({ ok: true, changed: true, evidence: "" }) };
+      const plan = [decide({ operation: "open", target: "s2" }), decide({ kind: "ask_user", say: "Which?" })];
+      const agent = new VoiceAgent({ host, map, planner: async () => (plan.length > 1 ? plan.shift()! : plan[0]) });
+      await agent.send("show me the events");
+      return agent.getState().steps[0];
+    };
+    expect(await from("/")).toMatchObject({
+      label: "Open Website events",
+      evidence: expect.stringContaining("Open [s1] Websites"),
+    });
+    expect((await from("/websites")).evidence).toContain("The items are listed here");
+    expect((await from("/websites/7")).evidence).toContain("on that item already");
+  });
+  it("points at a waiting save button once, then believes the model", async () => {
+    const field: ScreenItem = { id: "n", kind: "choice", name: "Color scheme", options: ["Light", "Dark"] };
+    const plan = () => [
+      decide({ operation: "choose", target: "n", value: "Dark" }),
+      decide({ kind: "finished", say: "It's dark now" }),
+    ];
+    const waiting = setup([...plan(), click("s"), plan()[1]], [field, button("s", "Save")]);
+    await waiting.agent.send("make it dark");
+    expect(waiting.acted.map(item => item.operation)).toEqual(["choose", "click"]);
+    const other = setup(plan(), [field, button("s", "Save search")]);
+    await other.agent.send("make it dark");
+    expect(other.planner).toHaveBeenCalledTimes(3);
+    expect(other.agent.getState().result).toBe("finished");
+    const saved = setup(plan(), [field, button("s", "Send")]);
+    await saved.agent.send("make it dark");
+    expect(saved.planner).toHaveBeenCalledTimes(2);
   });
   it("looks around before it asks", async () => {
     const { agent, planner } = setup([decide({ kind: "ask_user", say: "Which project?" })], [button("a", "Projects")]);

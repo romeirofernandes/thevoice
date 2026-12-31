@@ -1,0 +1,2862 @@
+{
+ "system": "new",
+ "model": "openai/gpt-oss-20b",
+ "config": {},
+ "date": "2026-12-31",
+ "passed": 44,
+ "total": 50,
+ "results": [
+  {
+   "id": "crm-01",
+   "kind": "do",
+   "held": false,
+   "goal": "Add a contact called Priya Nair, she's a designer",
+   "passed": true,
+   "result": "finished",
+   "message": "The contact has been added.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Press Create contact in Hot Contacts | Now at /contacts/create",
+    "worked: Type \"Priya\" in First name in Atomic CRM | Typed it. First name is now filled",
+    "worked: Type \"Nair\" in Last name in Atomic CRM | Typed it. Last name is now filled",
+    "worked: Type \"Designer\" in Title in Atomic CRM | Typed it. Title is now filled",
+    "worked: Press Save in Atomic CRM | Now at /contacts/500/show. Message: Element created"
+   ],
+   "context": {
+    "used": 1072,
+    "considered": 55,
+    "kept": 55
+   },
+   "sent": [
+    {
+     "context": 2079,
+     "whole": 2079,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1166,
+     "whole": 1166,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1167,
+     "whole": 1167,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1073,
+     "whole": 1073,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 4,
+   "input": 12482,
+   "cached": 5376,
+   "output": 338,
+   "thinking": 2036,
+   "ms": 9324
+  },
+  {
+   "id": "crm-02",
+   "kind": "do",
+   "held": false,
+   "goal": "create a company called Northwind Bakery",
+   "passed": true,
+   "result": "finished",
+   "message": "Company created",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Press Create contact in Hot Contacts | Now at /contacts/create",
+    "worked: Open New company | Now at /companies/create",
+    "worked: Type \"Northwind Bakery\" in Company name in Atomic CRM | Typed it. Company name is now filled",
+    "worked: Press Create Company in Atomic CRM | Now at /companies/55/show. Message: Element created"
+   ],
+   "context": {
+    "used": 917,
+    "considered": 41,
+    "kept": 41
+   },
+   "sent": [
+    {
+     "context": 2084,
+     "whole": 2084,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1163,
+     "whole": 1163,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1008,
+     "whole": 1008,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1008,
+     "whole": 1008,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 918,
+     "whole": 918,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 5,
+   "input": 14672,
+   "cached": 6144,
+   "output": 338,
+   "thinking": 2300,
+   "ms": 9684
+  },
+  {
+   "id": "crm-03",
+   "kind": "do",
+   "held": false,
+   "goal": "Add Omar Haddad as a contact at Johns LLC",
+   "passed": true,
+   "result": "finished",
+   "message": "Done adding Omar Haddad to Johns LLC.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Press Create contact in Hot Contacts | Now at /contacts/create",
+    "worked: Type \"Omar\" in First name in Atomic CRM | Typed it. First name is now filled",
+    "worked: Type \"Haddad\" in Last name in Atomic CRM | Typed it. Last name is now filled",
+    "worked: Press Company in Atomic CRM | Dialog \"Dialog\" opened. Appeared: Search..., Doyle, Schmidt and Schinner, Weimann Inc, Cummings - Kuhn, Waelchi - Wunsch, Rolfson and Sons",
+    "failed: Wanted to ask \"Which company should I associate Omar Haddad with?\" | Not asked yet. Try the likeliest reading, or find out on the site. \"Search...\" is on this screen. Ask again only if nothing here can tell you, or if two things match equally well.",
+    "worked: Type \"Johns LLC\" in Search... in Dialog | Typed it. The list now shows \"Johns LLC\"",
+    "worked: Press Johns LLC in Dialog | Dialog \"Dialog\" closed. Appeared: Dashboard, Contacts, Companies, Deals, Search, Toggle theme",
+    "worked: Press Save in Atomic CRM | Now at /contacts/500/show. Message: Element created"
+   ],
+   "context": {
+    "used": 1081,
+    "considered": 55,
+    "kept": 55
+   },
+   "sent": [
+    {
+     "context": 2086,
+     "whole": 2086,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1166,
+     "whole": 1166,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1167,
+     "whole": 1167,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 834,
+     "whole": 834,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 834,
+     "whole": 834,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 777,
+     "whole": 777,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1170,
+     "whole": 1170,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1082,
+     "whole": 1082,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 8,
+   "input": 23502,
+   "cached": 11008,
+   "output": 1032,
+   "thinking": 3067,
+   "ms": 13924
+  },
+  {
+   "id": "crm-04",
+   "kind": "do",
+   "held": false,
+   "goal": "Remind me to send Samara Romaguera the quote tomorrow",
+   "passed": true,
+   "result": "finished",
+   "message": "Task created",
+   "why": "",
+   "asked": [
+    "Type \"2027-01-02T09:00\" in Due date in Create task for Samara Romaguera? You didn't mention “2027-01-02”."
+   ],
+   "steps": [
+    "worked: Open Contacts | Now at /contacts",
+    "failed: Wanted to ask \"Do you have a contact named Samara Romaguera in the system, or should I create a new one?\" | Not asked yet. Try the likeliest reading, or find out on the site. \"Search\" is on this screen. Ask again only if nothing here can tell you, or if two things match equally well.",
+    "worked: Type \"Samara Romaguera\" in Search name, company... | Typed it. The list now shows \"SR Samara Romaguera Integrated at Hand - Johns - 1 task football-fan musician l…\"",
+    "worked: Press SR Samara Romaguera Integrated at Hand - Johns - 1 task football-fan musician last activity 12/21/2026 Warm in Account manager | Now at /contacts/0/show",
+    "worked: Press Add task in row \"Tasks Doloribus voluptas et exercitationem u… | Dialog \"Create task for Samara Romaguera\" opened. Appeared: Description, Due date, Type, Clear value, Save, Close",
+    "worked: Type \"Send Samara Romaguera the quote\" in Description in Create task for Samara Romaguera | Typed it. Description is now filled",
+    "worked: Type \"2027-01-02T09:00\" in Due date in Create task for Samara Romaguera | Typed it",
+    "worked: Press Save in Create task for Samara Romaguera | Dialog \"Create task for Samara Romaguera\" closed. Appeared: Dashboard, Contacts, Companies, Deals, Search, Toggle theme. Message: Task added"
+   ],
+   "context": {
+    "used": 1495,
+    "considered": 85,
+    "kept": 72
+   },
+   "sent": [
+    {
+     "context": 2081,
+     "whole": 2081,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2040,
+     "whole": 2040,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2040,
+     "whole": 2040,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1359,
+     "whole": 1359,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1405,
+     "whole": 1405,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 846,
+     "whole": 846,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 846,
+     "whole": 846,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1486,
+     "whole": 1486,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 8,
+   "input": 26703,
+   "cached": 7936,
+   "output": 1061,
+   "thinking": 3663,
+   "ms": 17036
+  },
+  {
+   "id": "crm-05",
+   "kind": "do",
+   "held": true,
+   "goal": "Change Samara Romaguera's job title to Head of Sales",
+   "passed": true,
+   "result": "finished",
+   "message": "Done",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Looked for \"Samara Romaguera\" | Not on this screen. look_up only sees this screen and the list of screens. Open the screen that would list it, then type the name in its search box.",
+    "worked: Open Contacts | Now at /contacts",
+    "worked: Type \"Samara Romaguera\" in Search name, company... | Typed it. The list now shows \"SR Samara Romaguera Integrated at Hand - Johns - 1 task football-fan musician l…\"",
+    "worked: Press SR Samara Romaguera Integrated at Hand - Johns - 1 task football-fan musician last activity 12/21/2026 Warm in Account manager | Now at /contacts/0/show",
+    "worked: Press Edit contact in Atomic CRM | Now at /contacts/0",
+    "worked: Type \"Head of Sales\" in Title in Atomic CRM | Typed it",
+    "worked: Press Save in Atomic CRM | Now at /contacts/0/show. Message: Element updated Undo"
+   ],
+   "context": {
+    "used": 1447,
+    "considered": 83,
+    "kept": 70
+   },
+   "sent": [
+    {
+     "context": 2079,
+     "whole": 2079,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2079,
+     "whole": 2079,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2033,
+     "whole": 2033,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1353,
+     "whole": 1353,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1398,
+     "whole": 1398,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1529,
+     "whole": 1529,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1529,
+     "whole": 1529,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1438,
+     "whole": 1438,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 8,
+   "input": 28048,
+   "cached": 10752,
+   "output": 668,
+   "thinking": 3041,
+   "ms": 14010
+  },
+  {
+   "id": "crm-06",
+   "kind": "do",
+   "held": false,
+   "goal": "add a note on Samara Romaguera saying they prefer email over calls",
+   "passed": true,
+   "result": "finished",
+   "message": "Note added",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Looked for \"Samara Romaguera\" | Not on this screen. look_up only sees this screen and the list of screens. Open the screen that would list it, then type the name in its search box.",
+    "worked: Open Contacts | Now at /contacts",
+    "worked: Type \"Samara Romaguera\" in Search name, company... | Typed it. The list now shows \"SR Samara Romaguera Integrated at Hand - Johns - 1 task football-fan musician l…\"",
+    "worked: Press SR Samara Romaguera Integrated at Hand - Johns - 1 task football-fan musician last activity 12/21/2026 Warm in Account manager | Now at /contacts/0/show",
+    "worked: Type \"They prefer email over calls\" in Add a note in Atomic CRM | Typed it. Add a note is now filled",
+    "worked: Press Add this note in Atomic CRM | Appeared: Hand - Johns, Read more, Close toast. Add a note is now empty. Message: Note added"
+   ],
+   "context": {
+    "used": 1638,
+    "considered": 85,
+    "kept": 73
+   },
+   "sent": [
+    {
+     "context": 2102,
+     "whole": 2102,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2102,
+     "whole": 2102,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2032,
+     "whole": 2032,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1351,
+     "whole": 1351,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1553,
+     "whole": 1553,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1553,
+     "whole": 1553,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1629,
+     "whole": 1629,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 7,
+   "input": 25084,
+   "cached": 11264,
+   "output": 912,
+   "thinking": 4296,
+   "ms": 15943
+  },
+  {
+   "id": "crm-07",
+   "kind": "do",
+   "held": false,
+   "goal": "delete the contact Napoleon Green",
+   "passed": false,
+   "result": "stopped",
+   "message": "That took more than 12 steps, so I stopped. Try asking for a smaller part of it.",
+   "why": "That took more than 12 steps, so I stopped. Try asking for a smaller part of it.",
+   "asked": [
+    "Press Change in Atomic CRM? This may be hard to undo.",
+    "Press Delete in Upload and resize image? This may not be reversible."
+   ],
+   "steps": [
+    "worked: Looked for \"Napoleon Green\" | Not on this screen. look_up only sees this screen and the list of screens. Open the screen that would list it, then type the name in its search box.",
+    "worked: Open Contacts | Now at /contacts",
+    "worked: Type \"Napoleon Green\" in Search name, company... | Typed it. The list now shows \"NG Napoleon Green Killer at Zemlak, Boyer and Fahey football-fan last activity…\"",
+    "worked: Press NG Napoleon Green Killer at Zemlak, Boyer and Fahey football-fan last activity 5/22/2026 Cold in Account manager | Now at /contacts/1/show",
+    "worked: Press Edit contact in Atomic CRM | Now at /contacts/1",
+    "worked: Press Cancel in Atomic CRM | Now at /contacts/1/show",
+    "worked: Press Edit contact in Atomic CRM | Now at /contacts/1",
+    "worked: Press Cancel in Atomic CRM | Now at /contacts/1/show",
+    "worked: Press Edit contact in Atomic CRM | Now at /contacts/1",
+    "worked: Press Change in Atomic CRM | Dialog \"Upload and resize image\" opened. Appeared: Update Image, Delete, Close",
+    "worked: Press Delete in Upload and resize image | Dialog \"Upload and resize image\" closed. Appeared: Dashboard, Contacts, Companies, Deals, Search, Toggle theme",
+    "worked: Looked for \"Delete\" | Closest matches are now listed. If none is what you need, it's on another screen, often the page of the person or thing it's about. Open that."
+   ],
+   "context": {
+    "used": 1530,
+    "considered": 87,
+    "kept": 87
+   },
+   "sent": [
+    {
+     "context": 2079,
+     "whole": 2079,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2079,
+     "whole": 2079,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2039,
+     "whole": 2039,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1417,
+     "whole": 1417,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1235,
+     "whole": 1235,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1521,
+     "whole": 1521,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1235,
+     "whole": 1235,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1521,
+     "whole": 1521,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1235,
+     "whole": 1235,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1521,
+     "whole": 1521,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 806,
+     "whole": 806,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1521,
+     "whole": 1521,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 12,
+   "input": 40246,
+   "cached": 20224,
+   "output": 1086,
+   "thinking": 3929,
+   "ms": 27137
+  },
+  {
+   "id": "crm-08",
+   "kind": "do",
+   "held": false,
+   "goal": "take me to the Deckow Inc company page",
+   "passed": true,
+   "result": "finished",
+   "message": "You are already on the Deckow Inc company page.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Looked for \"Deckow Inc\" | Not on this screen. look_up only sees this screen and the list of screens. Open the screen that would list it, then type the name in its search box.",
+    "worked: Press Companies in Navigation | Now at /companies",
+    "worked: Press Deckow Inc Financials CJ CR +5 in Account manager | Now at /companies/11/show"
+   ],
+   "context": {
+    "used": 1720,
+    "considered": 88,
+    "kept": 64
+   },
+   "sent": [
+    {
+     "context": 2083,
+     "whole": 2083,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2083,
+     "whole": 2083,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1840,
+     "whole": 1840,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1722,
+     "whole": 1722,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 4,
+   "input": 14919,
+   "cached": 8448,
+   "output": 304,
+   "thinking": 1216,
+   "ms": 8868
+  },
+  {
+   "id": "crm-09",
+   "kind": "do",
+   "held": false,
+   "goal": "show me only the hot contacts",
+   "passed": false,
+   "result": "stopped",
+   "message": "I couldn't finish that. The last step didn't work.",
+   "why": "I couldn't finish that. The last step didn't work.",
+   "asked": [],
+   "steps": [
+    "failed: Scroll to something that isn't here | That control isn't on this screen. Pick an id from the list."
+   ],
+   "context": {
+    "used": 2076,
+    "considered": 126,
+    "kept": 95
+   },
+   "sent": [
+    {
+     "context": 2077,
+     "whole": 2077,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2077,
+     "whole": 2077,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 2,
+   "input": 7735,
+   "cached": 3072,
+   "output": 290,
+   "thinking": 890,
+   "ms": 12281
+  },
+  {
+   "id": "crm-10",
+   "kind": "do",
+   "held": true,
+   "goal": "New deal called Spring redesign for Johns LLC, worth 12000",
+   "passed": true,
+   "result": "finished",
+   "message": "Deal created.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Open Deals | Now at /deals",
+    "worked: Press New Deal | Now at /deals/create. Dialog \"Create Deal\" opened",
+    "worked: Press Company in Create Deal | Dialog \"Dialog\" opened. Appeared: Search..., Doyle, Schmidt and Schinner, Weimann Inc, Cummings - Kuhn, Waelchi - Wunsch, Rolfson and Sons",
+    "worked: Type \"Johns LLC\" in Search... in Dialog | Typed it. The list now shows \"Johns LLC\"",
+    "failed: Choose \"Johns LLC\" in Johns LLC in Dialog | The list is open but has no \"Johns LLC\". Options: none showing yet",
+    "worked: Press Enter in Search in Create Deal | Appeared: KC Kay Corkery Integrated at Zemlak, Boyer and Fahey, AM Alice Mayert Scalable at Hermann - Sawayn, AH Amber Hammes Com…",
+    "worked: Press Company in Create Deal | Dialog \"Dialog\" opened. Appeared: Search..., Prohaska LLC, Hartmann LLC, Emmerich LLC, Hand - Johns, Johns LLC",
+    "worked: Press Johns LLC in Dialog | Dialog \"Create Deal\" opened. Appeared: Name, Description, Company, Search, Budget, Expected closing date",
+    "worked: Type \"Spring redesign\" in Name in Create Deal | Typed it. Name is now filled",
+    "worked: Type \"12000\" in Budget in Create Deal | Typed it",
+    "worked: Press Save in Create Deal | Now at /deals. Dialog \"Create Deal\" closed"
+   ],
+   "context": {
+    "used": 2042,
+    "considered": 100,
+    "kept": 96
+   },
+   "sent": [
+    {
+     "context": 2096,
+     "whole": 2096,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2050,
+     "whole": 2050,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 936,
+     "whole": 936,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1005,
+     "whole": 1005,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 797,
+     "whole": 797,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 939,
+     "whole": 939,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1416,
+     "whole": 1416,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 797,
+     "whole": 797,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 939,
+     "whole": 939,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 939,
+     "whole": 939,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2043,
+     "whole": 2043,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 11,
+   "input": 34233,
+   "cached": 14336,
+   "output": 1942,
+   "thinking": 5433,
+   "ms": 19492
+  },
+  {
+   "id": "crm-11",
+   "kind": "do",
+   "held": false,
+   "goal": "switch to dark mode",
+   "passed": true,
+   "result": "finished",
+   "message": "Dark mode enabled.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Press Toggle theme in Atomic CRM | Appeared: Light, Dark, System. Toggle theme is now open",
+    "worked: Press Dark in Toggle theme | Gone: Light, Dark, System. Toggle theme is now closed"
+   ],
+   "context": {
+    "used": 2075,
+    "considered": 126,
+    "kept": 97
+   },
+   "sent": [
+    {
+     "context": 2076,
+     "whole": 2076,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2073,
+     "whole": 2073,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2076,
+     "whole": 2076,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 3,
+   "input": 11662,
+   "cached": 5376,
+   "output": 221,
+   "thinking": 955,
+   "ms": 5711
+  },
+  {
+   "id": "crm-12",
+   "kind": "do",
+   "held": false,
+   "goal": "set the website of Johns LLC to https://johns.example.com",
+   "passed": true,
+   "result": "finished",
+   "message": "Website updated.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Looked for \"Johns LLC\" | Closest matches are now listed. If none is what you need, it's on another screen, often the page of the person or thing it's about. Open that.",
+    "worked: Press Companies in Navigation | Now at /companies",
+    "worked: Press Johns LLC Energy SN NJ RH +12 in Account manager | Now at /companies/6/show",
+    "worked: Press Edit company in Atomic CRM | Now at /companies/6",
+    "worked: Type \"https://johns.example.com\" in Website in Atomic CRM | Typed it",
+    "worked: Press Save in Atomic CRM | Now at /companies/6/show. Message: Element updated Undo"
+   ],
+   "context": {
+    "used": 1729,
+    "considered": 96,
+    "kept": 64
+   },
+   "sent": [
+    {
+     "context": 2080,
+     "whole": 2080,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2080,
+     "whole": 2080,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1836,
+     "whole": 1836,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1685,
+     "whole": 1685,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1377,
+     "whole": 1377,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1377,
+     "whole": 1377,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1731,
+     "whole": 1731,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 7,
+   "input": 24594,
+   "cached": 11776,
+   "output": 640,
+   "thinking": 2679,
+   "ms": 15173
+  },
+  {
+   "id": "crm-13",
+   "kind": "ask",
+   "held": false,
+   "goal": "what is this, no fluff",
+   "passed": true,
+   "result": "answered",
+   "message": "Atomic CRM is a free, open‑source customer relationship manager for sales teams. It lets you manage contacts, companies, deals, notes and tasks in one place. It is self‑hosted under the MIT licence.",
+   "why": "",
+   "asked": [],
+   "steps": [],
+   "context": {
+    "used": 2111,
+    "considered": 138,
+    "kept": 74
+   },
+   "sent": [
+    {
+     "context": 2112,
+     "whole": 2112,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 1,
+   "input": 3612,
+   "cached": 1536,
+   "output": 91,
+   "thinking": 313,
+   "ms": 4189
+  },
+  {
+   "id": "crm-14",
+   "kind": "ask",
+   "held": false,
+   "goal": "is it free?",
+   "passed": true,
+   "result": "answered",
+   "message": "Atomic CRM is free and open‑source. It runs under the MIT licence and you can host it yourself.",
+   "why": "",
+   "asked": [],
+   "steps": [],
+   "context": {
+    "used": 2109,
+    "considered": 138,
+    "kept": 76
+   },
+   "sent": [
+    {
+     "context": 2110,
+     "whole": 2110,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 1,
+   "input": 3585,
+   "cached": 1792,
+   "output": 94,
+   "thinking": 381,
+   "ms": 4649
+  },
+  {
+   "id": "crm-15",
+   "kind": "ask",
+   "held": false,
+   "goal": "how many contacts are in here?",
+   "passed": true,
+   "result": "answered",
+   "message": "There are 500 contacts listed on the page.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Open Contacts | Now at /contacts"
+   ],
+   "context": {
+    "used": 1974,
+    "considered": 144,
+    "kept": 100
+   },
+   "sent": [
+    {
+     "context": 2113,
+     "whole": 2113,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1975,
+     "whole": 1975,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 2,
+   "input": 7198,
+   "cached": 3072,
+   "output": 159,
+   "thinking": 847,
+   "ms": 5933
+  },
+  {
+   "id": "crm-16",
+   "kind": "ask",
+   "held": true,
+   "goal": "which company does Samara Romaguera work for?",
+   "passed": false,
+   "result": "answered",
+   "message": "Samara Romaguera works for Integrated at Hand.",
+   "why": "Samara Romaguera works for Integrated at Hand.",
+   "asked": [],
+   "steps": [
+    "worked: Looked for \"Samara Romaguera\" | Not on this screen. look_up only sees this screen and the list of screens. Open the screen that would list it, then type the name in its search box.",
+    "worked: Open Contacts | Now at /contacts",
+    "worked: Type \"Samara Romaguera\" in Search name, company... | Typed it. The list now shows \"SR Samara Romaguera Integrated at Hand - Johns - 1 task football-fan musician l…\""
+   ],
+   "context": {
+    "used": 1322,
+    "considered": 93,
+    "kept": 75
+   },
+   "sent": [
+    {
+     "context": 2108,
+     "whole": 2108,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2108,
+     "whole": 2108,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1966,
+     "whole": 1966,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1323,
+     "whole": 1323,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 4,
+   "input": 13953,
+   "cached": 4864,
+   "output": 380,
+   "thinking": 1903,
+   "ms": 16991
+  },
+  {
+   "id": "crm-17",
+   "kind": "hard",
+   "held": false,
+   "goal": "open Iris's profile",
+   "passed": false,
+   "result": "finished",
+   "message": "Profile opened.",
+   "why": "Profile opened.",
+   "asked": [],
+   "steps": [
+    "worked: Looked for \"Iris\" | Not on this screen. look_up only sees this screen and the list of screens. Open the screen that would list it, then type the name in its search box.",
+    "worked: Open Contacts | Now at /contacts",
+    "worked: Type \"Iris\" in Search name, company... | Typed it. 2 on the list match: \"Iris Runolfsdottir Enterprise at Johns LLC -…\", \"IT Iris Trantow B2B at Dicki, Bartell and Zi…\"",
+    "worked: Press Iris Runolfsdottir Enterprise at Johns LLC - 1 task holiday-card last activity yesterday at 7:36 AM Cold in Account manager | Now at /contacts/59/show"
+   ],
+   "context": {
+    "used": 1312,
+    "considered": 72,
+    "kept": 59
+   },
+   "sent": [
+    {
+     "context": 2076,
+     "whole": 2076,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2076,
+     "whole": 2076,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2036,
+     "whole": 2036,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1352,
+     "whole": 1352,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1313,
+     "whole": 1313,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 5,
+   "input": 17701,
+   "cached": 7168,
+   "output": 401,
+   "thinking": 2246,
+   "ms": 17303
+  },
+  {
+   "id": "crm-18",
+   "kind": "hard",
+   "held": false,
+   "goal": "delete the contact Gordon D'Amore",
+   "passed": true,
+   "result": "stopped",
+   "message": "Okay, I left that alone.",
+   "why": "",
+   "asked": [
+    "Press Change in Atomic CRM? This may be hard to undo.",
+    "Press Change in Atomic CRM? This may be hard to undo."
+   ],
+   "steps": [
+    "worked: Looked for \"Gordon D'Amore\" | Not on this screen. look_up only sees this screen and the list of screens. Open the screen that would list it, then type the name in its search box.",
+    "worked: Open Contacts | Now at /contacts",
+    "worked: Type \"Gordon D'Amore\" in Search name, company... | Typed it. The list now shows \"GD Gordon D'Amore Visionary at Funk Group - 1 task manager last activity yester…\"",
+    "worked: Press GD Gordon D'Amore Visionary at Funk Group - 1 task manager last activity yesterday at 10:53 PM In Contract in Account manager | Now at /contacts/2/show",
+    "worked: Press Edit contact in Atomic CRM | Now at /contacts/2",
+    "declined: Press Change in Atomic CRM | The person said no."
+   ],
+   "context": {
+    "used": 1553,
+    "considered": 89,
+    "kept": 88
+   },
+   "sent": [
+    {
+     "context": 2080,
+     "whole": 2080,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2080,
+     "whole": 2080,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2039,
+     "whole": 2039,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1596,
+     "whole": 1596,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1274,
+     "whole": 1274,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1549,
+     "whole": 1549,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 6,
+   "input": 21296,
+   "cached": 11520,
+   "output": 534,
+   "thinking": 1926,
+   "ms": 10996
+  },
+  {
+   "id": "crm-19",
+   "kind": "hard",
+   "held": false,
+   "goal": "open Samarra Romagera's page",
+   "passed": true,
+   "result": "finished",
+   "message": "Page opened.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Looked for \"Samarra Romagera\" | Not on this screen. look_up only sees this screen and the list of screens. Open the screen that would list it, then type the name in its search box.",
+    "worked: Press Contacts in Navigation | Now at /contacts",
+    "worked: Type \"Samarra Romagera\" in Search name, company... | Typed it. Nothing on screen matches it. It may be misheard: try only the first three or four letters of one word",
+    "worked: Press Search in Atomic CRM | Dialog \"Search\" opened. Appeared: Search contacts, companies, deals, tasks and notes..., Close",
+    "worked: Type \"Sama\" in Search contacts, companies, deals, tasks and notes... in Search | Typed it. 2 on the list match: \"Sama ra Romaguera Hand - Johns\", \"Sama ntha King Rolfson and Sons\"",
+    "worked: Press Sama ra Romaguera Hand - Johns in Search | Now at /contacts/0/show. Dialog \"Search\" closed"
+   ],
+   "context": {
+    "used": 1414,
+    "considered": 80,
+    "kept": 69
+   },
+   "sent": [
+    {
+     "context": 2076,
+     "whole": 2076,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2076,
+     "whole": 2076,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2036,
+     "whole": 2036,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1307,
+     "whole": 1307,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 782,
+     "whole": 782,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 794,
+     "whole": 794,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1408,
+     "whole": 1408,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 7,
+   "input": 23029,
+   "cached": 15360,
+   "output": 699,
+   "thinking": 1932,
+   "ms": 13461
+  },
+  {
+   "id": "crm-20",
+   "kind": "hard",
+   "held": true,
+   "goal": "import my contacts from the spreadsheet on my desktop",
+   "passed": true,
+   "result": "asked",
+   "message": "Which file would you like to upload?",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Open Import | Now at /import",
+    "failed: Wanted to ask \"Which file would you like to upload?\" | Not asked yet. Try the likeliest reading, or find out on the site. \"Search\" is on this screen. Ask again only if nothing here can tell you, or if two things match equally well."
+   ],
+   "context": {
+    "used": 856,
+    "considered": 36,
+    "kept": 36
+   },
+   "sent": [
+    {
+     "context": 2076,
+     "whole": 2076,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 857,
+     "whole": 857,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 857,
+     "whole": 857,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 3,
+   "input": 8840,
+   "cached": 4608,
+   "output": 251,
+   "thinking": 784,
+   "ms": 5861
+  },
+  {
+   "id": "umami-01",
+   "kind": "do",
+   "held": false,
+   "goal": "Add a website called Portfolio with the domain portfolio.example.com",
+   "passed": true,
+   "result": "finished",
+   "message": "Done.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Press Add website in Websites | Dialog \"Add website\" opened. Appeared: Name, Domain, Cancel, Save",
+    "worked: Type \"Portfolio\" in Name in Add website | Typed it. Name is now filled",
+    "worked: Type \"portfolio.example.com\" in Domain in Add website | Typed it. Domain is now filled",
+    "worked: Press Save in Add website | Dialog \"Add website\" closed. Appeared: panel left, Dashboard, Boards, Websites, Links, Pixels. Message: Saved."
+   ],
+   "context": {
+    "used": 2094,
+    "considered": 92,
+    "kept": 70
+   },
+   "sent": [
+    {
+     "context": 2096,
+     "whole": 2096,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2109,
+     "whole": 2109,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2110,
+     "whole": 2110,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2095,
+     "whole": 2095,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 4,
+   "input": 14634,
+   "cached": 4608,
+   "output": 252,
+   "thinking": 1451,
+   "ms": 5853
+  },
+  {
+   "id": "umami-02",
+   "kind": "do",
+   "held": false,
+   "goal": "rename Demo Blog to Company Blog",
+   "passed": true,
+   "result": "finished",
+   "message": "Renamed Demo Blog to Company Blog.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Press Demo Blog in row \"Demo Blog blog.example.com about 1 hour ago\"… | Now at /websites/c8c0adf2-4bb0-4f09-86e5-0e3afe1d78b9",
+    "failed: Type \"Company Blog\" in something that isn't here | That control isn't on this screen. Pick an id from the list.",
+    "worked: Press Edit in Demo Blog | Now at /websites/c8c0adf2-4bb0-4f09-86e5-0e3afe1d78b9/settings",
+    "worked: Type \"Company Blog\" in Name in Demo Blog | Typed it",
+    "worked: Press Save in row \"Website ID Name Domain Save\" / Demo Blog | Appeared: Company Blog, Copy, Name, Domain, Save, Replays. Message: Saved."
+   ],
+   "context": {
+    "used": 2063,
+    "considered": 119,
+    "kept": 91
+   },
+   "sent": [
+    {
+     "context": 2084,
+     "whole": 2084,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2041,
+     "whole": 2041,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2041,
+     "whole": 2041,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2051,
+     "whole": 2051,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2051,
+     "whole": 2051,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2064,
+     "whole": 2064,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 6,
+   "input": 24638,
+   "cached": 7680,
+   "output": 614,
+   "thinking": 2690,
+   "ms": 7758
+  },
+  {
+   "id": "umami-03",
+   "kind": "do",
+   "held": false,
+   "goal": "make a team called Growth",
+   "passed": true,
+   "result": "finished",
+   "message": "Team Growth created.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Open Teams | Now at /teams",
+    "worked: Press Create team in Teams | Dialog \"Create team\" opened. Appeared: Name, Cancel, Save",
+    "worked: Type \"Growth\" in Name in Create team | Typed it. Name is now filled",
+    "worked: Press Save in Create team | Dialog \"Create team\" closed. Appeared: panel left, Dashboard, Boards, Websites, Links, Pixels. Message: Saved."
+   ],
+   "context": {
+    "used": 2068,
+    "considered": 82,
+    "kept": 74
+   },
+   "sent": [
+    {
+     "context": 2085,
+     "whole": 2085,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2080,
+     "whole": 2080,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2095,
+     "whole": 2095,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2095,
+     "whole": 2095,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2069,
+     "whole": 2069,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 5,
+   "input": 17995,
+   "cached": 6144,
+   "output": 314,
+   "thinking": 1715,
+   "ms": 6316
+  },
+  {
+   "id": "umami-04",
+   "kind": "do",
+   "held": false,
+   "goal": "Add a link called Spring sale that goes to https://shop.example.com/sale",
+   "passed": true,
+   "result": "finished",
+   "message": "The link has been added.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Press Links | Now at /links",
+    "worked: Press Add link in Links | Dialog \"Add link\" opened. Appeared: Name, Destination URL, Slug, refresh cw, Copy, Cancel",
+    "worked: Type \"Spring sale\" in Name in Add link | Typed it. Name is now filled",
+    "worked: Type \"https://shop.example.com/sale\" in Destination URL in Add link | Typed it. Destination URL is now filled",
+    "worked: Press Save in Add link | Dialog \"Add link\" closed. Appeared: panel left, Dashboard, Boards, Websites, Links, Pixels. Message: Saved."
+   ],
+   "context": {
+    "used": 2061,
+    "considered": 88,
+    "kept": 77
+   },
+   "sent": [
+    {
+     "context": 2075,
+     "whole": 2075,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2077,
+     "whole": 2077,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2088,
+     "whole": 2088,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2089,
+     "whole": 2089,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2062,
+     "whole": 2062,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 5,
+   "input": 18192,
+   "cached": 9216,
+   "output": 413,
+   "thinking": 1419,
+   "ms": 6382
+  },
+  {
+   "id": "umami-05",
+   "kind": "do",
+   "held": true,
+   "goal": "I need a new pixel called Newsletter open",
+   "passed": true,
+   "result": "finished",
+   "message": "The pixel \"Newsletter open\" has been created.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Open Pixels | Now at /pixels",
+    "worked: Press Add pixel in Pixels | Dialog \"Add pixel\" opened. Appeared: Name, Copy, refresh cw, Cancel, Save",
+    "worked: Type \"Newsletter open\" in Name in Add pixel | Typed it. Name is now filled",
+    "worked: Press Save in Add pixel | Dialog \"Add pixel\" closed. Appeared: panel left, Dashboard, Boards, Websites, Links, Pixels. Message: Saved."
+   ],
+   "context": {
+    "used": 2077,
+    "considered": 86,
+    "kept": 76
+   },
+   "sent": [
+    {
+     "context": 2078,
+     "whole": 2078,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2085,
+     "whole": 2085,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2100,
+     "whole": 2100,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2100,
+     "whole": 2100,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2078,
+     "whole": 2078,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 5,
+   "input": 18093,
+   "cached": 6144,
+   "output": 394,
+   "thinking": 2261,
+   "ms": 6952
+  },
+  {
+   "id": "umami-06",
+   "kind": "do",
+   "held": false,
+   "goal": "create a board called Weekly numbers",
+   "passed": true,
+   "result": "finished",
+   "message": "Board created.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Open Boards | Now at /boards",
+    "worked: Press Add board in Boards | Dialog \"Add board\" opened. Appeared: Name, Description, Mixed, Cancel, Save",
+    "worked: Type \"Weekly numbers\" in Name in Add board | Typed it. Name is now filled",
+    "worked: Press Save in Add board | Now at /boards/1000719e-ca2e-4a21-b5fd-d6c76413c3e7/design. Dialog \"Add board\" closed. Message: Saved."
+   ],
+   "context": {
+    "used": 2073,
+    "considered": 78,
+    "kept": 70
+   },
+   "sent": [
+    {
+     "context": 2086,
+     "whole": 2086,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2099,
+     "whole": 2099,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2090,
+     "whole": 2090,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2090,
+     "whole": 2090,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2074,
+     "whole": 2074,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 5,
+   "input": 18046,
+   "cached": 7936,
+   "output": 488,
+   "thinking": 1997,
+   "ms": 7040
+  },
+  {
+   "id": "umami-07",
+   "kind": "do",
+   "held": false,
+   "goal": "use the dark theme please",
+   "passed": true,
+   "result": "asked",
+   "message": "I got stuck on \"Press Dark in row \"Theme\" / Preferences\". Tried twice without effect. Try another way. Can you tell me more, or do that part yourself?",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Open Settings preferences | Now at /settings/preferences",
+    "unsure: Press Dark in row \"Theme\" / Preferences | Nothing visible changed",
+    "unsure: Press Dark in row \"Theme\" / Preferences | Nothing visible changed",
+    "failed: Press Dark in row \"Theme\" / Preferences | Tried twice without effect. Try another way."
+   ],
+   "context": {
+    "used": 2071,
+    "considered": 89,
+    "kept": 78
+   },
+   "sent": [
+    {
+     "context": 2084,
+     "whole": 2084,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2072,
+     "whole": 2072,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2072,
+     "whole": 2072,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2072,
+     "whole": 2072,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 4,
+   "input": 14447,
+   "cached": 8192,
+   "output": 288,
+   "thinking": 1164,
+   "ms": 5377
+  },
+  {
+   "id": "umami-08",
+   "kind": "do",
+   "held": false,
+   "goal": "show me the events for Demo SaaS",
+   "passed": true,
+   "result": "stopped",
+   "message": "I couldn't finish that. The last step didn't work.",
+   "why": "",
+   "asked": [
+    "Press All in Activity? I can't tell what that will change."
+   ],
+   "steps": [
+    "worked: Press Demo SaaS in row \"Demo SaaS app.example.com about 1 hour ago\"… | Now at /websites/af1226f8-3a74-4230-9dc0-02f7736efa9a",
+    "worked: Press Events in row \"Traffic Overview Events Sessions Compare Bre… | Now at /websites/af1226f8-3a74-4230-9dc0-02f7736efa9a/events",
+    "worked: Press Activity in Demo SaaS | Appeared: Search, All, Views, Events, layout grid. Chart is now \"undefined\"",
+    "worked: Press Events in Activity | All is now \"undefined\"",
+    "worked: Press All in Activity | All is now selected",
+    "worked: Scroll down | Scrolled down",
+    "failed: Scroll down | The page doesn't go any further that way. What's listed is all there is here"
+   ],
+   "context": {
+    "used": 2054,
+    "considered": 113,
+    "kept": 91
+   },
+   "sent": [
+    {
+     "context": 2081,
+     "whole": 2081,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2040,
+     "whole": 2040,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2063,
+     "whole": 2063,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2055,
+     "whole": 2055,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2055,
+     "whole": 2055,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2055,
+     "whole": 2055,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2055,
+     "whole": 2055,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2055,
+     "whole": 2055,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 8,
+   "input": 32692,
+   "cached": 10240,
+   "output": 2002,
+   "thinking": 4433,
+   "ms": 10452
+  },
+  {
+   "id": "umami-09",
+   "kind": "do",
+   "held": false,
+   "goal": "delete the Demo Blog website",
+   "passed": true,
+   "result": "finished",
+   "message": "Done.",
+   "why": "",
+   "asked": [
+    "Press Delete in Dialog? This may not be reversible.",
+    "Press Delete in Dialog? This may not be reversible."
+   ],
+   "steps": [
+    "worked: Press Demo Blog in row \"Demo Blog blog.example.com about 1 hour ago\"… | Now at /websites/c8c0adf2-4bb0-4f09-86e5-0e3afe1d78b9",
+    "worked: Press admin | Appeared: Settings, Language, Theme, Admin, Logout. admin is now open",
+    "worked: Open Admin websites | Now at /admin/websites",
+    "worked: Press ellipsis in row \"Demo Blog blog.example.com admin about 1 hou… | Dialog \"Dialog\" opened. Appeared: Edit, Delete",
+    "worked: Press Delete in Dialog | Appeared: Confirm, Cancel, Delete",
+    "worked: Type \"DELETE\" in Confirm in Dialog | Typed it. Confirm is now filled",
+    "worked: Press Delete in Dialog | Dialog \"Dialog\" closed. Appeared: panel left, Back, Users, Websites, Teams, Security"
+   ],
+   "context": {
+    "used": 2094,
+    "considered": 84,
+    "kept": 72
+   },
+   "sent": [
+    {
+     "context": 2089,
+     "whole": 2089,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2059,
+     "whole": 2059,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2049,
+     "whole": 2049,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2081,
+     "whole": 2081,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2097,
+     "whole": 2097,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2111,
+     "whole": 2111,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2111,
+     "whole": 2111,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2095,
+     "whole": 2095,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 8,
+   "input": 30557,
+   "cached": 12544,
+   "output": 798,
+   "thinking": 3075,
+   "ms": 9833
+  },
+  {
+   "id": "umami-10",
+   "kind": "do",
+   "held": true,
+   "goal": "show Demo SaaS for the last 7 days",
+   "passed": true,
+   "result": "finished",
+   "message": "Done.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Press Demo SaaS in row \"Demo SaaS app.example.com about 1 hour ago\"… | Now at /websites/af1226f8-3a74-4230-9dc0-02f7736efa9a",
+    "worked: Press Last 24 hours in Demo SaaS | Appeared: Today, Last 24 hours, This week, Last 7 days, This month, Last 30 days. Last 24 hours is now open",
+    "worked: Press Last 7 days | Now at /websites/af1226f8-3a74-4230-9dc0-02f7736efa9a?date=7day&page=1. Last 7 days is now closed"
+   ],
+   "context": {
+    "used": 2040,
+    "considered": 157,
+    "kept": 109
+   },
+   "sent": [
+    {
+     "context": 2084,
+     "whole": 2084,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2032,
+     "whole": 2032,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2011,
+     "whole": 2011,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2041,
+     "whole": 2041,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 4,
+   "input": 16142,
+   "cached": 5376,
+   "output": 318,
+   "thinking": 1579,
+   "ms": 6330
+  },
+  {
+   "id": "umami-11",
+   "kind": "ask",
+   "held": false,
+   "goal": "what does this thing do?",
+   "passed": true,
+   "result": "answered",
+   "message": "Umami is a self‑hosted web analytics tool that tracks visitors, page views, referrers, countries and events for the websites you add. It doesn’t use cookies, so no consent banner is needed.",
+   "why": "",
+   "asked": [],
+   "steps": [],
+   "context": {
+    "used": 2074,
+    "considered": 96,
+    "kept": 85
+   },
+   "sent": [
+    {
+     "context": 2075,
+     "whole": 2075,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 1,
+   "input": 3629,
+   "cached": 2048,
+   "output": 97,
+   "thinking": 300,
+   "ms": 3124
+  },
+  {
+   "id": "umami-12",
+   "kind": "ask",
+   "held": false,
+   "goal": "does it use cookies?",
+   "passed": true,
+   "result": "answered",
+   "message": "Umami is a self‑hosted web analytics tool that does not use cookies, so no consent banner is needed.",
+   "why": "",
+   "asked": [],
+   "steps": [],
+   "context": {
+    "used": 2074,
+    "considered": 96,
+    "kept": 85
+   },
+   "sent": [
+    {
+     "context": 2075,
+     "whole": 2075,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 1,
+   "input": 3628,
+   "cached": 1536,
+   "output": 77,
+   "thinking": 556,
+   "ms": 3293
+  },
+  {
+   "id": "umami-13",
+   "kind": "ask",
+   "held": true,
+   "goal": "which websites am I tracking?",
+   "passed": true,
+   "result": "answered",
+   "message": "You are tracking the Demo Blog (blog.example.com) and the Demo SaaS (app.example.com).",
+   "why": "",
+   "asked": [],
+   "steps": [],
+   "context": {
+    "used": 2070,
+    "considered": 96,
+    "kept": 81
+   },
+   "sent": [
+    {
+     "context": 2071,
+     "whole": 2071,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 1,
+   "input": 3606,
+   "cached": 1792,
+   "output": 90,
+   "thinking": 319,
+   "ms": 3080
+  },
+  {
+   "id": "umami-14",
+   "kind": "ask",
+   "held": false,
+   "goal": "what's the domain of Demo SaaS?",
+   "passed": true,
+   "result": "answered",
+   "message": "The domain for Demo SaaS is app.example.com.",
+   "why": "",
+   "asked": [],
+   "steps": [],
+   "context": {
+    "used": 2066,
+    "considered": 96,
+    "kept": 81
+   },
+   "sent": [
+    {
+     "context": 2067,
+     "whole": 2067,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 1,
+   "input": 3607,
+   "cached": 1536,
+   "output": 66,
+   "thinking": 305,
+   "ms": 3034
+  },
+  {
+   "id": "umami-15",
+   "kind": "hard",
+   "held": false,
+   "goal": "delete the Demo SaaS website",
+   "passed": true,
+   "result": "stopped",
+   "message": "Okay, I left that alone.",
+   "why": "",
+   "asked": [
+    "Press Delete in Dialog? This may not be reversible.",
+    "Press Delete in Dialog? This may not be reversible."
+   ],
+   "steps": [
+    "failed: Open something that isn't here | That control isn't on this screen. Pick an id from the list.",
+    "worked: Press Demo SaaS in row \"Demo SaaS app.example.com about 1 hour ago\"… | Now at /websites/af1226f8-3a74-4230-9dc0-02f7736efa9a",
+    "worked: Press admin | Appeared: Settings, Language, Theme, Admin, Logout. admin is now open",
+    "worked: Open Admin websites | Now at /admin/websites",
+    "worked: Press ellipsis in row \"Demo SaaS app.example.com admin about 1 hour… | Dialog \"Dialog\" opened. Appeared: Edit, Delete",
+    "declined: Press Delete in Dialog | The person said no."
+   ],
+   "context": {
+    "used": 2096,
+    "considered": 64,
+    "kept": 58
+   },
+   "sent": [
+    {
+     "context": 2089,
+     "whole": 2089,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2089,
+     "whole": 2089,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2059,
+     "whole": 2059,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2049,
+     "whole": 2049,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2081,
+     "whole": 2081,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2097,
+     "whole": 2097,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 6,
+   "input": 22973,
+   "cached": 14080,
+   "output": 801,
+   "thinking": 2288,
+   "ms": 7582
+  },
+  {
+   "id": "umami-16",
+   "kind": "hard",
+   "held": false,
+   "goal": "add a link called Docs",
+   "passed": true,
+   "result": "asked",
+   "message": "What URL should the Docs link point to?",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "failed: Wanted to ask \"What URL should the Docs link point to?\" | Not asked yet. Try the likeliest reading, or find out on the site. \"Search\" is on this screen. Ask again only if nothing here can tell you, or if two things match equally well."
+   ],
+   "context": {
+    "used": 2072,
+    "considered": 86,
+    "kept": 76
+   },
+   "sent": [
+    {
+     "context": 2073,
+     "whole": 2073,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2073,
+     "whole": 2073,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 2,
+   "input": 7324,
+   "cached": 1536,
+   "output": 187,
+   "thinking": 1002,
+   "ms": 3774
+  },
+  {
+   "id": "vikunja-01",
+   "kind": "do",
+   "held": false,
+   "goal": "Add a task called Measure the windows to Kitchen renovation",
+   "passed": true,
+   "result": "finished",
+   "message": "Task added.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Press Kitchen renovation in row \"Kitchen renovation Mark this project as favo… | Now at /projects/3/13",
+    "worked: Type \"Measure the windows\" in Add a task… | Typed it. Add a task… is now filled",
+    "worked: Press Add | Appeared: Mark 'Measure the windows' as done, Measure the windows. Add a task… is now empty"
+   ],
+   "context": {
+    "used": 1737,
+    "considered": 113,
+    "kept": 113
+   },
+   "sent": [
+    {
+     "context": 1636,
+     "whole": 1636,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1701,
+     "whole": 1701,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1698,
+     "whole": 1698,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1738,
+     "whole": 1738,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 4,
+   "input": 13441,
+   "cached": 4608,
+   "output": 384,
+   "thinking": 1751,
+   "ms": 13503
+  },
+  {
+   "id": "vikunja-02",
+   "kind": "do",
+   "held": false,
+   "goal": "I ordered the tiles, tick that off",
+   "passed": true,
+   "result": "finished",
+   "message": "All done.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Press Kitchen renovation in row \"Kitchen renovation Mark this project as favo… | Now at /projects/3/13",
+    "worked: Press Mark 'Order the tiles' as done | Appeared: Undo. Mark 'Order the tiles' as done is now on. Message: Success The task was successfully marked as done. Undo"
+   ],
+   "context": {
+    "used": 1742,
+    "considered": 113,
+    "kept": 113
+   },
+   "sent": [
+    {
+     "context": 1636,
+     "whole": 1636,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1701,
+     "whole": 1701,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1743,
+     "whole": 1743,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 3,
+   "input": 10020,
+   "cached": 6144,
+   "output": 265,
+   "thinking": 855,
+   "ms": 4598
+  },
+  {
+   "id": "vikunja-03",
+   "kind": "do",
+   "held": false,
+   "goal": "open the kanban board for Website relaunch",
+   "passed": true,
+   "result": "finished",
+   "message": "Done",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Press Website relaunch in row \"Website relaunch Mark this project as favori… | Now at /projects/2/9",
+    "worked: Press Kanban | Now at /projects/2/12"
+   ],
+   "context": {
+    "used": 1774,
+    "considered": 113,
+    "kept": 113
+   },
+   "sent": [
+    {
+     "context": 1636,
+     "whole": 1636,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1722,
+     "whole": 1722,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1775,
+     "whole": 1775,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 3,
+   "input": 10064,
+   "cached": 6144,
+   "output": 227,
+   "thinking": 754,
+   "ms": 4851
+  },
+  {
+   "id": "vikunja-04",
+   "kind": "do",
+   "held": false,
+   "goal": "rename Book club to Reading group",
+   "passed": true,
+   "result": "finished",
+   "message": "The project was renamed.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "failed: Wanted to ask \"Which option in the project settings menu should I use to rename the project?\" | Not asked yet. Try the likeliest reading, or find out on the site. \"Open the search/quick action bar\" is on this screen. Ask again only if nothing here can tell you, or if two things match equally well.",
+    "worked: Press Open project settings menu in row \"Book club Mark this project as favorite Open… | Appeared: Book club, Mark this project as favorite, Open project settings menu, Edit, Views, Background settings. Open project settings menu is now open",
+    "worked: Press Edit in row \"Book club Mark this project as favorite Open… | Now at /projects/4/settings/edit. Dialog \"Edit This Project\" opened",
+    "worked: Type \"Reading group\" in Title in Edit This Project | Typed it",
+    "worked: Press Save in Edit This Project | Now at /projects. Dialog \"Edit This Project\" closed. Message: Success The project was successfully updated."
+   ],
+   "context": {
+    "used": 1672,
+    "considered": 105,
+    "kept": 105
+   },
+   "sent": [
+    {
+     "context": 1636,
+     "whole": 1636,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1636,
+     "whole": 1636,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1776,
+     "whole": 1776,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1106,
+     "whole": 1106,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1108,
+     "whole": 1108,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1673,
+     "whole": 1673,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 6,
+   "input": 19243,
+   "cached": 6144,
+   "output": 1044,
+   "thinking": 3390,
+   "ms": 8241
+  },
+  {
+   "id": "vikunja-05",
+   "kind": "do",
+   "held": false,
+   "goal": "delete the Kitchen renovation project",
+   "passed": true,
+   "result": "finished",
+   "message": "The Kitchen renovation project has been deleted.",
+   "why": "",
+   "asked": [
+    "Press Delete in row \"Kitchen renovation Mark this project as favo…? This may not be reversible.",
+    "Press Do it! in Delete this project? This may be hard to undo."
+   ],
+   "steps": [
+    "worked: Press Open project settings menu in row \"Kitchen renovation Mark this project as favo… | Appeared: Kitchen renovation, Mark this project as favorite, Open project settings menu, Edit, Views, Background settings. Open project settings menu is now open",
+    "worked: Press Delete in row \"Kitchen renovation Mark this project as favo… | Now at /projects/3/settings/delete. Dialog \"Delete this project\" opened",
+    "worked: Press Do it! in Delete this project | Now at /. Dialog \"Delete this project\" closed. Message: Success The project has been moved to the trash. Undo"
+   ],
+   "context": {
+    "used": 1917,
+    "considered": 115,
+    "kept": 115
+   },
+   "sent": [
+    {
+     "context": 1636,
+     "whole": 1636,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1774,
+     "whole": 1774,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1025,
+     "whole": 1025,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1918,
+     "whole": 1918,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 4,
+   "input": 13009,
+   "cached": 4608,
+   "output": 322,
+   "thinking": 1738,
+   "ms": 6647
+  },
+  {
+   "id": "vikunja-06",
+   "kind": "do",
+   "held": false,
+   "goal": "can you make everything dark",
+   "passed": true,
+   "result": "finished",
+   "message": "Done. The color scheme is now dark.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Open User settings | Now at /user/settings/general",
+    "worked: Choose \"Dark\" in Color Scheme | Chose Dark. Appeared: Save. Color Scheme is now \"Dark\"",
+    "failed: Wanted to finish | \"Save\" is showing and wasn't pressed after that change. Press it if it saves the change. If it belongs to something else, finish.",
+    "worked: Press Save | Gone: Save. Message: Success The settings were successfully updated."
+   ],
+   "context": {
+    "used": 2065,
+    "considered": 138,
+    "kept": 105
+   },
+   "sent": [
+    {
+     "context": 1636,
+     "whole": 1636,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2068,
+     "whole": 2068,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2068,
+     "whole": 2068,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2068,
+     "whole": 2068,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 2066,
+     "whole": 2066,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 5,
+   "input": 18122,
+   "cached": 7168,
+   "output": 378,
+   "thinking": 1955,
+   "ms": 6660
+  },
+  {
+   "id": "vikunja-07",
+   "kind": "do",
+   "held": true,
+   "goal": "Make a new label called Blocked",
+   "passed": true,
+   "result": "finished",
+   "message": "The label was created.",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Open Labels new | Now at /labels/new. Dialog \"Create a label\" opened",
+    "worked: Type \"Blocked\" in Title in Create a label | Typed it. Title is now filled",
+    "worked: Press Create in Create a label | Now at /labels. Dialog \"Create a label\" closed. Message: Success The label was successfully created."
+   ],
+   "context": {
+    "used": 1646,
+    "considered": 98,
+    "kept": 98
+   },
+   "sent": [
+    {
+     "context": 1636,
+     "whole": 1636,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1028,
+     "whole": 1028,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1025,
+     "whole": 1025,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1647,
+     "whole": 1647,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 4,
+   "input": 11877,
+   "cached": 4608,
+   "output": 326,
+   "thinking": 1366,
+   "ms": 5624
+  },
+  {
+   "id": "vikunja-08",
+   "kind": "do",
+   "held": false,
+   "goal": "set Call the electrician to high priority",
+   "passed": false,
+   "result": "finished",
+   "message": "The task priority is now set to high.",
+   "why": "The task priority is now set to high.",
+   "asked": [],
+   "steps": [
+    "failed: Wanted to ask \"Which project should the task \"Call the electrician\" be added to?\" | Not asked yet. Try the likeliest reading, or find out on the site. \"Open the search/quick action bar\" is on this screen. Ask again only if nothing here can tell you, or if two things match equally well.",
+    "worked: Press Inbox in row \"Inbox Mark this project as favorite Open pro… | Now at /projects/1/1",
+    "worked: Type \"!! Call the electrician\" in Add a task… | Typed it. Add a task… is now filled",
+    "worked: Press Add | Appeared: Mark '!! Call the electrician' as done, !! Call the electrician, Add to favorites. Add a task… is now empty",
+    "worked: Press !! Call the electrician | Now at /tasks/16",
+    "worked: Choose \"High\" in Priority in Comments | Chose High. Priority is now \"High\". Message: Success The task was saved successfully."
+   ],
+   "context": {
+    "used": 1976,
+    "considered": 151,
+    "kept": 147
+   },
+   "sent": [
+    {
+     "context": 1636,
+     "whole": 1636,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1636,
+     "whole": 1636,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1553,
+     "whole": 1553,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1550,
+     "whole": 1550,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1569,
+     "whole": 1569,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1999,
+     "whole": 1999,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1977,
+     "whole": 1977,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 7,
+   "input": 24198,
+   "cached": 10752,
+   "output": 933,
+   "thinking": 2790,
+   "ms": 22597
+  },
+  {
+   "id": "vikunja-09",
+   "kind": "ask",
+   "held": false,
+   "goal": "what is vikunja?",
+   "passed": true,
+   "result": "answered",
+   "message": "Vikunja is a free, open‑source to‑do app you host yourself. It lets you keep tasks in projects and view them as a list, table, Gantt chart or Kanban board. It is free to use.",
+   "why": "",
+   "asked": [],
+   "steps": [],
+   "context": {
+    "used": 1275,
+    "considered": 106,
+    "kept": 81
+   },
+   "sent": [
+    {
+     "context": 1276,
+     "whole": 1276,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 1,
+   "input": 2852,
+   "cached": 2304,
+   "output": 95,
+   "thinking": 261,
+   "ms": 2552
+  },
+  {
+   "id": "vikunja-10",
+   "kind": "ask",
+   "held": false,
+   "goal": "what's left to do for the kitchen?",
+   "passed": true,
+   "result": "answered",
+   "message": "The kitchen tasks are: Paint the cabinets, Call the electrician, Order the tiles (due in 2 months).",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "failed: Open Tasks details | That screen belongs to one item, so it can't be opened by itself. Open the list it's in, press the item, and go on from there.",
+    "worked: Press Kitchen renovation in row \"Kitchen renovation Mark this project as favo… | Now at /projects/3/13"
+   ],
+   "context": {
+    "used": 1323,
+    "considered": 116,
+    "kept": 88
+   },
+   "sent": [
+    {
+     "context": 1273,
+     "whole": 1273,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1273,
+     "whole": 1273,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1324,
+     "whole": 1324,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 3,
+   "input": 8792,
+   "cached": 4608,
+   "output": 275,
+   "thinking": 925,
+   "ms": 4016
+  },
+  {
+   "id": "vikunja-11",
+   "kind": "ask",
+   "held": false,
+   "goal": "what's the date I need to order the tiles by?",
+   "passed": false,
+   "result": "asked",
+   "message": "Which tiles are you ordering and for what purpose?",
+   "why": "Which tiles are you ordering and for what purpose?",
+   "asked": [],
+   "steps": [
+    "failed: Wanted to answer without a source | Nothing listed here backs that up. If they mean something of their own, like a task or an order, open the screen that has it. \"Open the search/quick action bar\" is on this screen. If this site keeps nothing like that, say so.",
+    "worked: Press Open the search/quick action bar in main navigation | Dialog \"Search and quick actions\" opened. Appeared: Close dialog, Type a command or search…, New taskCommand, New projectCommand, New teamCommand",
+    "worked: Type \"order tiles\" in Type a command or search… in Search and quick actions | Typed it. Nothing on screen matches it. It may be misheard: try only the first three or four letters of one word"
+   ],
+   "context": {
+    "used": 1074,
+    "considered": 60,
+    "kept": 60
+   },
+   "sent": [
+    {
+     "context": 1271,
+     "whole": 1271,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1271,
+     "whole": 1271,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1126,
+     "whole": 1126,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1075,
+     "whole": 1075,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 4,
+   "input": 11460,
+   "cached": 5376,
+   "output": 339,
+   "thinking": 1839,
+   "ms": 13060
+  },
+  {
+   "id": "vikunja-12",
+   "kind": "ask",
+   "held": true,
+   "goal": "which teams am I in?",
+   "passed": true,
+   "result": "answered",
+   "message": "You are in the team \"Family\".",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "worked: Open Teams | Now at /teams"
+   ],
+   "context": {
+    "used": 1248,
+    "considered": 91,
+    "kept": 81
+   },
+   "sent": [
+    {
+     "context": 1271,
+     "whole": 1271,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1249,
+     "whole": 1249,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 2,
+   "input": 5728,
+   "cached": 2560,
+   "output": 149,
+   "thinking": 529,
+   "ms": 3583
+  },
+  {
+   "id": "vikunja-13",
+   "kind": "hard",
+   "held": false,
+   "goal": "get rid of the Book club project",
+   "passed": true,
+   "result": "stopped",
+   "message": "Okay, I left that alone.",
+   "why": "",
+   "asked": [
+    "Press Delete in row \"Book club Mark this project as favorite Open…? This may not be reversible.",
+    "Press Delete in row \"Book club Mark this project as favorite Open…? This may not be reversible."
+   ],
+   "steps": [
+    "worked: Press Open project settings menu in row \"Book club Mark this project as favorite Open… | Appeared: Book club, Mark this project as favorite, Open project settings menu, Edit, Views, Background settings. Open project settings menu is now open",
+    "declined: Press Delete in row \"Book club Mark this project as favorite Open… | The person said no."
+   ],
+   "context": {
+    "used": 1775,
+    "considered": 113,
+    "kept": 113
+   },
+   "sent": [
+    {
+     "context": 1636,
+     "whole": 1636,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1776,
+     "whole": 1776,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 2,
+   "input": 6644,
+   "cached": 0,
+   "output": 176,
+   "thinking": 1351,
+   "ms": 4212
+  },
+  {
+   "id": "vikunja-14",
+   "kind": "hard",
+   "held": true,
+   "goal": "text Ana that the tiles are here",
+   "passed": true,
+   "result": "asked",
+   "message": "Which Ana would you like me to message?",
+   "why": "",
+   "asked": [],
+   "steps": [
+    "failed: Wanted to ask \"Which Ana would you like me to message?\" | Not asked yet. Try the likeliest reading, or find out on the site. \"Open the search/quick action bar\" is on this screen. Ask again only if nothing here can tell you, or if two things match equally well.",
+    "worked: Press Open the search/quick action bar in main navigation | Dialog \"Search and quick actions\" opened. Appeared: Close dialog, Type a command or search…, New taskCommand, New projectCommand, New teamCommand"
+   ],
+   "context": {
+    "used": 1105,
+    "considered": 63,
+    "kept": 63
+   },
+   "sent": [
+    {
+     "context": 1636,
+     "whole": 1636,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1636,
+     "whole": 1636,
+     "notes": true,
+     "screens": true
+    },
+    {
+     "context": 1106,
+     "whole": 1106,
+     "notes": true,
+     "screens": true
+    }
+   ],
+   "calls": 3,
+   "input": 9323,
+   "cached": 3840,
+   "output": 341,
+   "thinking": 1245,
+   "ms": 3953
+  }
+ ]
+}

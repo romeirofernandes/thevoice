@@ -1,9 +1,8 @@
 // How to reach each test app, sign in, read its real data and put it back.
 import { execFileSync } from "node:child_process";
-import { createRequire } from "node:module";
 import path from "node:path";
 const folder = process.env.EVAL_APPS;
-if (!folder) throw new Error("Set EVAL_APPS to the folder holding atomic-crm, umami and unified. See evals/README.md.");
+if (!folder) throw new Error("Set EVAL_APPS to the folder holding the test apps. See evals/README.md.");
 const psql = process.env.PSQL ?? "psql";
 const sql = query =>
   execFileSync(
@@ -12,13 +11,14 @@ const sql = query =>
     { env: { ...process.env, PGOPTIONS: "-c client_min_messages=warning" }, encoding: "utf8" },
   ).trim();
 const tables = ["website", "team", "team_user", "user", "link", "pixel", "board", "report", "segment"];
-let mongoose;
-const mongo = async () => {
-  if (mongoose) return mongoose.connection.db;
-  mongoose = createRequire(path.join(folder, "unified/backend/server.js"))("mongoose");
-  await mongoose.connect(process.env.MONGO_URI ?? "mongodb://127.0.0.1:57017/unified?replicaSet=rs0");
-  return mongoose.connection.db;
-};
+// Vikunja keeps everything in one SQLite file.
+const sqlite = (query, ...flags) =>
+  execFileSync(
+    process.env.SQLITE ?? "sqlite3",
+    [...flags, "-cmd", ".timeout 10000", path.join(folder, "vikunja-server/data/vikunja.db"), query],
+    { encoding: "utf8" },
+  ).trim();
+const kept = "sqlite_% saved_% migration% sessions user_tokens license_status".split(" ");
 export const apps = {
   crm: {
     url: "http://localhost:5174/",
@@ -87,28 +87,27 @@ export const apps = {
       return JSON.parse(text);
     },
   },
-  unified: {
-    url: "http://localhost:5175/",
-    start: "http://localhost:5175/dashboard",
+  vikunja: {
+    url: "http://localhost:5176/",
+    start: "http://localhost:5176/projects",
     prepare: async () => {},
     async signIn(page) {
-      await page.goto("http://localhost:5175/login");
-      await page.locator("input[type=email]").fill("sam@example.test");
+      await page.goto("http://localhost:5176/login");
+      await page.locator("#username").fill("sam");
       await page.locator("input[type=password]").fill("local-password-1");
-      await page.locator("form button[type=submit]").click();
-      await page.waitForURL(url => url.pathname.startsWith("/dashboard"), { timeout: 20_000 });
+      await page.keyboard.press("Enter");
+      await page.waitForURL(url => !url.pathname.includes("login"), { timeout: 20_000 });
     },
     async reset() {
-      // The first copy is kept in the database, so a run that was stopped halfway can't spoil the next one.
-      const db = await mongo();
-      for (const name of ["projects", "feedbacks"]) {
-        const kept = db.collection(`saved_${name}`);
-        if (!(await kept.countDocuments())) await kept.insertMany(await db.collection(name).find().toArray());
-        await db.collection(name).deleteMany({});
-        await db.collection(name).insertMany(await kept.find().toArray());
-      }
+      const names = sqlite(
+        `SELECT name FROM sqlite_master WHERE type = 'table' ${kept.map(name => `AND name NOT LIKE '${name}'`).join(" ")}`,
+      ).split("\n");
+      sqlite(
+        `${names.map(name => `CREATE TABLE IF NOT EXISTS "saved_${name}" AS SELECT * FROM "${name}";`).join("")}
+        BEGIN IMMEDIATE; ${names.map(name => `DELETE FROM "${name}"; INSERT INTO "${name}" SELECT * FROM "saved_${name}";`).join("")} COMMIT;`,
+        "-bail",
+      );
     },
-    data: async (_page, collection) => (await mongo()).collection(collection).find().toArray(),
+    data: async (_page, query) => JSON.parse(sqlite(query, "-json", "-readonly") || "[]"),
   },
 };
-export const closeData = () => mongoose?.disconnect();

@@ -12,6 +12,8 @@ export interface BrowserHostOptions {
   includeValues?: boolean;
   root?: () => HTMLElement;
 }
+const sections =
+  "div,p,ul,ol,dl,table,section,article,main,aside,nav,header,footer,form,fieldset,h1,h2,h3,h4,h5,h6,blockquote,pre";
 const secret =
   'input[type=password],input[type=hidden],input[type=file],[autocomplete^="cc-"],[autocomplete="one-time-code"],[autocomplete$="-password"]';
 const secretName =
@@ -362,9 +364,13 @@ export function browserHost(options: BrowserHostOptions = {}): Host {
       alerts: readAlerts(),
     };
   };
+  /** Only the words written straight into an element, not those of the elements in it. */
+  const words = (element: Element) =>
+    tidy([...element.childNodes].map(node => (node instanceof Text ? node.data : "")).join(" "));
   const readTexts = (area: HTMLElement): ScreenText[] => {
     const texts: ScreenText[] = [];
     const seen = new Set<Element>(),
+      own = new Set<Element>(),
       said = new Set<string>();
     let title = "",
       size = 0;
@@ -373,21 +379,28 @@ export function browserHost(options: BrowserHostOptions = {}): Host {
       const node = walker.currentNode;
       if (!/[\p{L}\p{N}]/u.test(node.textContent ?? "")) continue;
       // The block this text belongs to, or the whole row or card when it is one.
-      let block = node.parentElement;
+      let block = node.parentElement,
+        inline: HTMLElement | undefined;
       while (
         block &&
         /^(SPAN|A|B|I|STRONG|EM|SMALL|CODE|TIME|MARK|SUP|SUB|LABEL|U|S|ABBR)$/.test(block.tagName) &&
         block !== area
-      )
+      ) {
+        inline = block;
         block = block.parentElement;
+      }
       if (!block || seen.has(block)) continue;
       let row: HTMLElement | null = block;
       for (let depth = 0; row && row !== area && depth < 7 && !isRow(row); depth++) row = row.parentElement;
       const card = row && row !== area && isRow(row) && plain(row).length < 420 ? row : undefined;
-      const element = card ?? block;
-      if (seen.has(element)) continue;
-      seen.add(block);
-      seen.add(element);
+      // A stray link or word next to whole sections of the page. Taking the block would take all of those with it.
+      const loose = !card && plain(block).length > 240 && !!block.querySelector(sections);
+      const element = card ?? (loose ? (inline ?? block) : block);
+      const bare = loose && !inline;
+      if (bare ? own.has(block) : seen.has(element)) continue;
+      if (bare) own.add(block);
+      else seen.add(element);
+      if (!loose) seen.add(block);
       if (
         privately(element) ||
         element.closest("nav,script,style,noscript,textarea,select") ||
@@ -396,7 +409,7 @@ export function browserHost(options: BrowserHostOptions = {}): Host {
       )
         continue;
       const heading = element.matches("h1,h2,h3,h4,[role=heading]");
-      const text = clip(plain(element), 700);
+      const text = clip(bare ? words(block) : plain(element), 700);
       if (heading) title = clip(text, 90);
       if (text.length < 2 || said.has(text)) continue;
       said.add(text);
@@ -593,6 +606,8 @@ export function browserHost(options: BrowserHostOptions = {}): Host {
       "value",
     )!.set!.call(field, next);
     field.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText", data: next }));
+    // Some search boxes only listen for a key coming back up.
+    field.dispatchEvent(new KeyboardEvent("keyup", { bubbles: true, key: next.at(-1) ?? "Backspace" }));
     field.dispatchEvent(new Event("change", { bubbles: true }));
     return field.value === next || (field.value.replace(/\D/g, "") === next.replace(/\D/g, "") && /\d/.test(next));
   };
@@ -675,7 +690,12 @@ export function browserHost(options: BrowserHostOptions = {}): Host {
         { up: start - area.clientHeight * 0.8, top: 0, bottom: end }[action.value as "up"] ??
         start + area.clientHeight * 0.8;
       const top = Math.max(0, Math.min(end, by));
-      if (Math.abs(top - start) < 2) return { ok: true, changed: true, evidence: "Already there" };
+      if (Math.abs(top - start) < 2)
+        return {
+          ok: false,
+          changed: false,
+          evidence: "The page doesn't go any further that way. What's listed is all there is here",
+        };
       area.scrollTo({ top, behavior: calm ? "instant" : "smooth" });
       await pause(450);
       return { ok: true, changed: true, evidence: `Scrolled ${action.value || "down"}` };
@@ -715,16 +735,28 @@ export function browserHost(options: BrowserHostOptions = {}): Host {
         const screen = read(),
           after = summarise(before, screen, requests.failed);
         const wanted = action.value.toLowerCase();
-        const match =
-          searching &&
-          [
-            ...screen.items.filter(item => item.id !== action.target).map(item => item.name),
-            ...screen.texts.map(text => text.text),
-          ].find(text => text.toLowerCase().includes(wanted));
+        // A row's own button repeats its name, so the same words count once.
+        const matches = searching
+          ? [
+              ...new Set(
+                [
+                  ...screen.items
+                    .filter(item => item.id !== action.target && item.kind !== "toggle")
+                    .map(item => item.name),
+                  ...screen.texts.map(text => text.text),
+                ].filter(text => text.toLowerCase().includes(wanted)),
+              ),
+            ].filter((text, i, all) => !all.some((other, j) => j < i && (other.includes(text) || text.includes(other))))
+          : [];
         const appeared = searching
-          ? match
-            ? `. The list now shows "${clip(match, 80)}"`
-            : `. ${noMatch}`
+          ? matches.length > 1
+            ? `. ${matches.length} on the list match: ${matches
+                .slice(0, 3)
+                .map(text => `"${clip(text, 45)}"`)
+                .join(", ")}`
+            : matches.length
+              ? `. The list now shows "${clip(matches[0], 80)}"`
+              : `. ${noMatch}`
           : after.evidence.startsWith("Nothing")
             ? ""
             : `. ${after.evidence}`;
@@ -748,7 +780,8 @@ export function browserHost(options: BrowserHostOptions = {}): Host {
         element.dispatchEvent(new Event("input", { bubbles: true }));
         element.dispatchEvent(new Event("change", { bubbles: true }));
         await settle(signal, element);
-        return { ...summarise(before, read(), requests.failed), changed: true, evidence: `Chose ${tidy(option.text)}` };
+        const after = summarise(before, read(), requests.failed);
+        return { ...after, changed: true, evidence: `Chose ${tidy(option.text)}. ${after.evidence}` };
       }
       if (action.operation === "choose") {
         // A list drawn by the app: open it if it's closed, then press the option itself.

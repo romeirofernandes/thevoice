@@ -1,0 +1,19 @@
+# Vikunja's config for the evals. Put it next to the binary as config.yml.
+service:
+  secret: local-eval-secret-local-eval-secret
+  interface: "127.0.0.1:3456"
+  publicurl: "http://localhost:5176/"
+  timezone: Asia/Kolkata
+  # One sign in is reused for every task, so it has to last.
+  jwtttlshort: 2592000
+database:
+  type: sqlite
+  path: "data/vikunja.db"
+files:
+  basepath: "data/files"
+ratelimit:
+  enabled: false
+mailer:
+  enabled: false
+webhooks:
+  enabled: false

@@ -151,3 +151,41 @@ describe("using the page", () => {
     }
   });
 });
+
+describe("apps that aren't React", () => {
+  it("wakes a search box that only listens for keys", async () => {
+    const { act } = show(`<input type="search" aria-label="Search" id="q"><ul id="list"></ul>`);
+    get("q").addEventListener("keyup", () => (get("list").innerHTML = "<li>Order the tiles</li>"));
+    expect((await act("fill", "Search", "tiles")).evidence).toContain('The list now shows "Order the tiles"');
+  });
+  it("says so when a search finds more than one", async () => {
+    const { act } = show(`<input type="search" aria-label="Search" id="q"><div id="list"></div>`);
+    get("q").addEventListener(
+      "input",
+      () =>
+        (get("list").innerHTML = `<a href="/1">Iris Kuhn at Johns LLC</a> <a href="/2">Iris Park at Funk Group</a>`),
+    );
+    const { evidence } = await act("fill", "Search", "Iris");
+    expect(evidence).toBe('Typed it. 2 on the list match: "Iris Kuhn at Johns LLC", "Iris Park at Funk Group"');
+  });
+  it("says what turned up after a choice", async () => {
+    const { act } = show(
+      `<label>Color scheme <select id="c"><option>Light</option><option>Dark</option></select></label><div id="bar"></div>`,
+    );
+    get("c").addEventListener("change", () => (get("bar").innerHTML = "<button>Save</button>"));
+    expect((await act("choose", "Color scheme", "Dark")).evidence).toBe(
+      'Chose Dark. Appeared: Save. Color scheme is now "Dark"',
+    );
+  });
+  it("keeps a small group of words together", () => {
+    const { host } = show(`<div><a href="/5">Order the tiles</a><div>Due in 2 months</div></div>`);
+    expect(host.read().texts[0].text).toBe("Order the tiles Due in 2 months");
+  });
+  it("doesn't read the whole page as one text because of a loose link", () => {
+    const long = "The budget is 4000. ".repeat(15).trim();
+    const { host } = show(
+      `<div><a href="#main">Skip to content</a>Beta <div><h1>Kitchen</h1><p>${long}</p></div><nav><a href="/a">Away</a></nav></div>`,
+    );
+    expect(host.read().texts.map(text => text.text)).toEqual(["Skip to content", "Beta", "Kitchen", long]);
+  });
+});

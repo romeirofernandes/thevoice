@@ -145,8 +145,9 @@ export function pickContext(input: ContextInput): Context {
       share: "items",
     });
   });
-  // A button's own label is on the page as text too. Listing it twice, with two ids, gets the wrong one pressed.
-  const labels = new Set(screen.items.map(item => tidy(item.name).toLowerCase()));
+  // A link's own label is on the page as text too. Listing it twice, with two ids, gets the wrong one pressed.
+  // For a question nothing gets pressed, and a list of tasks is only links. Without them there is nothing to read.
+  const labels = new Set((asking ? [] : screen.items).map(item => tidy(item.name).toLowerCase()));
   screen.texts.forEach((text, order) => {
     if (labels.has(tidy(text.text).toLowerCase())) return;
     const found = match(`${text.heading ?? ""} ${text.text}`);

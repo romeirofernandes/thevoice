@@ -22,6 +22,8 @@ good enough to use on your own app, not something i'd put on a bank.
 
 **say "this was the last step".** right now, after the last press, there's one more call just so the model can say "finished". if it could mark a step as the last one, and our own check says it worked, that call isn't needed. a usual task takes 4 calls, so that's about a quarter of the wait gone.
 
+**notice when it's going in circles.** the smaller models sometimes press Edit, go back, press Edit again, until the steps run out. every press "worked", so nothing stops it. the agent should see that it has been on both screens already and try something it hasn't.
+
 **look around before asking.** when it can't find something, it should try the likely screen before it asks you. three of the four misses would probably go away.
 
 **put step results in the box too.** page text goes in a marked block that the model knows not to obey. but the "what changed" lines can hold page text as well, like the name of a button that appeared, and those sit outside the block. it needs new attack tests along with the fix.

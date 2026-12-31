@@ -74,4 +74,5 @@ export function clip(text: string, length: number) {
 export const tidy = (text: string) => text.replace(/\s+/g, " ").trim();
 
 /** What a search box reports when nothing on the page has the words typed. */
-export const noMatch = "Nothing on screen matches it. Try one part of the name, spelled the usual way";
+export const noMatch =
+  "Nothing on screen matches it. It may be misheard: try only the first three or four letters of one word";

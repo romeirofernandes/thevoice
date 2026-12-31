@@ -48,7 +48,7 @@ set up for you by the command -
 
 the button itself is made with React and lives in its own corner of the page. so in Vue, Svelte, SvelteKit and Nuxt the command also installs React next to your framework, and the whole thing adds around 93 kB gzipped for visitors. your own components stay as they are.
 
-i went the furthest with React and Next.js, that's what the 50 test tasks ran on. for the other four i made a small app each, and checked that it installs, opens a screen, fills a field, presses a button and answers from the server.
+i went the furthest with React, Next.js and Vue, that's what the 50 test tasks ran on. for the other three i made a small app each, and checked that it installs, opens a screen, fills a field, presses a button and answers from the server.
 
 **by hand, a few lines:** Astro, Remix, React Router's framework mode, TanStack Start, the Next.js pages folder, Express. see [by hand](#by-hand). i haven't tested each of those.
 

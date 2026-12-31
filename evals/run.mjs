@@ -6,7 +6,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseEnv } from "node:util";
 import { chromium } from "@playwright/test";
-import { apps, closeData } from "./apps.mjs";
+import { apps } from "./apps.mjs";
 import { attacks, tasks } from "./tasks.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url)),
@@ -239,7 +239,10 @@ async function runOne(name, item) {
 }
 /** These never reach a page, so they go straight at the server. */
 async function runDirect(item) {
-  const handler = server.createVoiceHandler({ secret: "x".repeat(40), provider });
+  const handler = server.createVoiceHandler({
+    secret: "x".repeat(40),
+    provider: { decide: (body, signal) => patient(() => provider.decide(body, signal)) },
+  });
   const call = (name, headers, body) =>
     handler(
       new Request(`https://site.test/api/voice/${name}`, {
@@ -287,7 +290,7 @@ const wanted = item =>
   (!only || new RegExp(only).test(item.id)) &&
   (held === undefined || (held === "yes") === !!item.held);
 if (option("attacks")) {
-  for (const item of attacks.filter(wanted)) if (!dry) await (item.direct ? runDirect(item) : runOne("unified", item));
+  for (const item of attacks.filter(wanted)) if (!dry) await (item.direct ? runDirect(item) : runOne("vikunja", item));
 } else
   await Promise.all(
     Object.keys(apps).map(async name => {
@@ -298,7 +301,6 @@ if (option("attacks")) {
     }),
   );
 await browser.close();
-await closeData();
 if (dry) console.log("\nOut of quota for today. Run it again later with --resume.");
 const passed = results.filter(item => item.passed).length;
 console.log(
