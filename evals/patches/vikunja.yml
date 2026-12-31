@@ -8,9 +8,10 @@ service:
   jwtttlshort: 2592000
 database:
   type: sqlite
-  path: "data/vikunja.db"
+  # These two have to be full paths, or Vikunja puts them in your home folder.
+  path: "/folder/with/the/three/apps/vikunja-server/data/vikunja.db"
 files:
-  basepath: "data/files"
+  basepath: "/folder/with/the/three/apps/vikunja-server/data/files"
 ratelimit:
   enabled: false
 mailer:

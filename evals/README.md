@@ -31,7 +31,7 @@ you need the three apps on your machine, with the package installed in each. it'
 
 1. **Atomic CRM** in `atomic-crm`, at commit `7ebab3f`. apply `patches/atomic-crm.patch`, so it makes the same people on every load and has the widget in its demo build. build with `vite.demo.config.ts` and preview it on port 5174. if the build can't find `react-router-dom`, your npm has `legacy-peer-deps` on, so install with `--legacy-peer-deps=false`
 2. **Umami** in `umami`, at commit `71b7be5`, on port 3010, with a Postgres called `umami` on port 55432. set the admin password to `local-password-1` and add two websites, Demo Blog (`blog.example.com`) and Demo SaaS (`app.example.com`)
-3. **Vikunja** at `v2.9.1`. put [the server](https://dl.vikunja.io/vikunja/v2.9.1/) in `vikunja-server` with `patches/vikunja.yml` as its `config.yml`, make a `data` folder next to it, start it, and run `node evals/seed-vikunja.mjs`. the frontend is in the same repo. build it, then preview it on port 5176 with `DEV_PROXY=http://127.0.0.1:3456` in its `.env.local`
+3. **Vikunja** at `v2.9.1`. put [the server](https://dl.vikunja.io/vikunja/v2.9.1/) in `vikunja-server` with `patches/vikunja.yml` as its `config.yml` (fix the two paths in it), make a `data` folder next to it, start it, and run `node evals/seed-vikunja.mjs`. the frontend is in the same repo. build it, then preview it on port 5176 with `DEV_PROXY=http://127.0.0.1:3456` in its `.env.local`
 
 run `npx usethevoice init` in each, then
 
