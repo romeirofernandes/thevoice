@@ -89,7 +89,7 @@ every step of every run is in [`evals/results`](evals/results), and [`evals`](ev
 - `packages/usethevoice` - the package. agent, page reader, widget, server and installer
 - `apps/web` - the site
 - `evals` - the 50 tasks, the 20 attacks and the runner
-- `docs/agent-guide.md` - every option. the [docs page](https://usethevoice.pages.dev/docs) and `llms.txt` are made from it
+- `docs` - [how it works](docs/how-it-works.md) in plain words with diagrams, why it's built this way, and what's next. the [guide](docs/guide.md) has every option, and the [docs page](https://usethevoice.pages.dev/docs) is made from it
 - `packages/usethevoice/SKILL.md` - the skill for coding agents
 
 ```sh
@@ -98,6 +98,8 @@ npm run dev            # the site, on port 5180. put your key in apps/web/.env.l
 npm test               # unit tests
 npm run test:browser   # the site in Chrome and Safari's engine, with a pretend model
 ```
+
+wanna change something? [CONTRIBUTING.md](CONTRIBUTING.md) has how, and [the roadmap](docs/roadmap.md) has small things to start with.
 
 MIT.
 

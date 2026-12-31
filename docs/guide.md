@@ -190,13 +190,19 @@ environment variables:
 - `VOICE_MODEL` - `qwen/qwen3.8-27b` by default. several, separated by commas, are used in order as each runs out of quota
 - `VOICE_SPEECH_MODEL` - `whisper-large-v3-turbo` by default
 - `VOICE_BASE_URL` - any OpenAI-compatible address that supports JSON schema output
-- `VOICE_DAILY_LIMIT` - AI calls for the whole site in a day, 2000 by default
+- `VOICE_DAILY_LIMIT` - AI calls for the whole site in a day, typing and talking together, 2000 by default
 - `VOICE_ORIGIN` - your public address, if a proxy changes the host
 - `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` - shared limits
 - `VOICE_ACTIVITY=off` - keep no record of what people asked it to do
 - `VOICE_DEBUG=1` - log the tokens for each call
 
 **limits need a shared store in production.** the default counts in memory, so on serverless every instance starts from zero. use Upstash with the two variables above, or on Cloudflare bind a D1 database as `DB` and the generated function picks it up.
+
+**each visitor's limit needs their address too.** without it, clearing cookies starts them from zero, and only the limit for the whole site holds. it's found for you on Vercel, Cloudflare and Fly. anywhere else, pass `clientIp`, and use a header your host sets itself, not one a visitor can send.
+
+```ts
+voiceFromEnv(process.env, { clientIp: request => request.headers.get("x-your-hosts-header") });
+```
 
 for more control use `createVoiceHandler({ provider, secret, limits, store, authenticate, clientIp, origin })`. `authenticate(request)` returns a user id, or null to refuse, which is the thing to add if the app is behind a login.
 
@@ -223,7 +229,7 @@ optional. put tasks in `voice.tasks.txt`, one per line, and it does each one in 
 
 - source code is read by a parser on your machine and never sent to an AI. the map holds labels and paths
 - password, card, one-time code and file fields are never read or filled
-- deleting, sending, paying, approving, signing out and changing access wait for a yes, in about a dozen languages, and it asks again if the page changed while it waited
+- deleting, sending, paying, approving, signing out and changing access wait for a yes, in about a dozen languages, and it asks again if the page changed while it waited. "yes, but the other one" is not a yes
 - a button it doesn't recognise waits for a yes too, unless the person asked for it by name. the model can add a question but it can't remove one
 - emails, phone numbers, card numbers and keys on the page are swapped for stand-ins before anything is sent, and put back in the browser
 - it won't press save or send twice when the first press may have worked
@@ -234,7 +240,7 @@ optional. put tasks in `voice.tasks.txt`, one per line, and it does each one in 
 
 it is not a permission system. it clicks what the signed-in person could already click, so your server still has to check every request. a clever enough planted text can still make it do something harmless and wrong.
 
-it can't upload files, drag, draw on a canvas, read inside another site's iframe, or press what isn't on the page.
+it can't upload files, drag, draw on a canvas, read inside an iframe or a web component, or press what isn't on the page.
 
 ## check the setup
 

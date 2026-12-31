@@ -1,0 +1,19 @@
+name: an idea
+description: something it should do, or do better
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: what were you trying to do?
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes:
+      label: what should happen instead?
+  - type: checkboxes
+    id: help
+    attributes:
+      label: want to build it?
+      options:
+        - label: yes, i'd like to try

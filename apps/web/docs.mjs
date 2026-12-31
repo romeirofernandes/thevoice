@@ -1,10 +1,10 @@
-// docs/agent-guide.md becomes /docs, /llms-full.txt and /llms.txt, so there is one place to edit.
+// docs/guide.md becomes /docs, /llms-full.txt and /llms.txt, so there is one place to edit.
 import { readFileSync, writeFileSync } from "node:fs";
 import { Copy01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { Marked } from "marked";
 import { createHighlighter } from "shiki";
 const site = "https://usethevoice.pages.dev",
-  text = readFileSync(new URL("../../docs/agent-guide.md", import.meta.url), "utf8");
+  text = readFileSync(new URL("../../docs/guide.md", import.meta.url), "utf8");
 const escape = value =>
   value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const plain = value =>

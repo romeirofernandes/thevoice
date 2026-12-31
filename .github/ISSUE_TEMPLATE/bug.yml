@@ -1,0 +1,26 @@
+name: it did something wrong
+description: it pressed the wrong thing, gave a bad answer, or broke
+labels: [bug]
+body:
+  - type: textarea
+    id: asked
+    attributes:
+      label: what did you ask it?
+      placeholder: "add a contact called Priya Nair"
+    validations: { required: true }
+  - type: textarea
+    id: did
+    attributes:
+      label: what did it do, and what did you expect?
+      description: the steps from the panel help a lot. take out names, emails and anything private first
+    validations: { required: true }
+  - type: input
+    id: setup
+    attributes:
+      label: your setup
+      placeholder: "usethevoice 0.4.0, Next.js 16, Chrome"
+  - type: textarea
+    id: more
+    attributes:
+      label: anything else
+      description: errors from the console, or a link to a small repo where it happens
