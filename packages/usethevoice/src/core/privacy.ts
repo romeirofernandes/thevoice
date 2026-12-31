@@ -19,7 +19,7 @@ const kinds: [string, RegExp, ((found: string) => boolean)?][] = [
   // Dates, prices and big numbers with spaces in them aren't phone numbers.
   [
     "phone",
-    /(?<![\w.,-])(?:\+\d[\d ().-]{6,}\d|\(\d{2,5}\)[\d .-]{5,}\d|\d{2,5}(?:[ .-]\d{2,5}){2,4}|\d{10})(?![\w-]|[.,]\d)/g,
+    /(?<![\w.,-])(?:\+\d[\d ().-]{6,}\d|\(\d{2,5}\)[\d .-]{5,}\d|\d{2,5}(?:[ .-]\d{2,5}){2,4}|\d{3,5}[ .-]\d{5,8}|\d{10})(?![\w-]|[.,]\d)/g,
     found => {
       const count = digits(found).length;
       return (
@@ -30,6 +30,9 @@ const kinds: [string, RegExp, ((found: string) => boolean)?][] = [
     },
   ],
 ];
+/** Every contact detail, number or key in a text. */
+export const personal = (text: string) =>
+  kinds.flatMap(([, pattern, sure]) => (text.match(pattern) ?? []).filter(found => !sure || sure(found)));
 /**
  * Swaps contact details for stand-ins before anything leaves the browser, and swaps them back in the reply.
  * The model can still move "hidden-email-1" into a field without ever learning what it is.

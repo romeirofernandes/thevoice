@@ -59,7 +59,7 @@ export class Microphone {
         if (event.data.size) {
           chunks.push(event.data);
           bytes += event.data.size;
-          if (bytes > 5_500_000) finish(false);
+          if (bytes > 1_800_000) finish(false);
         }
       };
       recorder.onerror = () => {

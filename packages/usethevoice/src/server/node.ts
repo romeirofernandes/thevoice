@@ -8,13 +8,19 @@ export function toNode(handler: (request: Request) => Promise<Response>) {
     });
     const chunks: Buffer[] = [];
     let size = 0;
-    for await (const chunk of req) {
-      size += chunk.length;
-      if (size > 7_000_000) {
-        res.writeHead(413).end();
-        return;
+    try {
+      for await (const chunk of req) {
+        size += chunk.length;
+        if (size > 3_000_000) {
+          res.writeHead(413, { Connection: "close" }).end();
+          return;
+        }
+        chunks.push(chunk as Buffer);
       }
-      chunks.push(chunk as Buffer);
+    } catch {
+      // They left halfway through sending. Express doesn't catch this, and it would take the whole server down.
+      res.destroy();
+      return;
     }
     const headers = new Headers();
     for (const [name, value] of Object.entries(req.headers))

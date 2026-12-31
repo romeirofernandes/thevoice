@@ -62,7 +62,12 @@ export function browserHost(options: BrowserHostOptions = {}): Host {
         )
       )
         return;
-      if (node.getAttribute("aria-hidden") === "true" && node !== element) return;
+      // What nobody can see isn't part of a name. The element itself may be a hidden label something points to.
+      if (
+        node !== element &&
+        (node.matches('[aria-hidden="true"],[inert]') || getComputedStyle(node).display === "none")
+      )
+        return;
       node.childNodes.forEach(walk);
       parts.push(" ");
     };
@@ -119,7 +124,10 @@ export function browserHost(options: BrowserHostOptions = {}): Host {
   };
   const plainBefore = (element: Element) => {
     const wrapper = element.closest("[class*=field],[class*=control],[class*=form-item],[data-slot=form-item],div");
-    const node = wrapper?.querySelector("label,legend");
+    const all = [...(wrapper?.querySelectorAll("label,legend") ?? [])];
+    const node =
+      all.filter(other => other.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING).at(-1) ??
+      (all.length === 1 ? all[0] : undefined);
     return node && !privately(node) ? plain(node) : "";
   };
   /** Icon-only buttons often carry their meaning in the icon's class, such as "lucide-trash-2". */
@@ -127,9 +135,14 @@ export function browserHost(options: BrowserHostOptions = {}): Host {
     (element.querySelector("svg")?.getAttribute("class") ?? "")
       .match(/(?:lucide|icon|tabler-icon)-([a-z]+(?:-[a-z]+)*)/)?.[1]
       ?.replace(/-/g, " ") ?? "";
+  /** A cookie banner calls itself a dialog, but the page behind it still works. */
+  const banner = (node: Element) =>
+    !node.matches("dialog:modal,[aria-modal=true]") &&
+    (node.getAttribute("aria-modal") === "false" ||
+      /cookie|consent|gdpr/i.test(`${node.id} ${node.getAttribute("class")} ${node.getAttribute("aria-label")}`));
   const openDialog = () =>
     [...root().querySelectorAll<HTMLElement>("dialog[open],[role=dialog],[role=alertdialog],[aria-modal=true]")]
-      .filter(node => visible(node) && !privately(node))
+      .filter(node => visible(node) && !privately(node) && !banner(node))
       .at(-1);
   const heading = (element: Element) => {
     const node = [...element.querySelectorAll("h1,h2,h3,h4,legend,[role=heading],caption")].find(visible);
@@ -233,8 +246,7 @@ export function browserHost(options: BrowserHostOptions = {}): Host {
         const name = label(element);
         if (!name || secretName.test(name) || /^skip to\b/i.test(name)) continue;
         const role = element.getAttribute("role") ?? "";
-        const disabled =
-          (element as HTMLButtonElement).disabled || element.getAttribute("aria-disabled") === "true" || undefined;
+        const disabled = element.matches(":disabled") || element.getAttribute("aria-disabled") === "true" || undefined;
         const base = {
           id: identify(element),
           name,
@@ -683,9 +695,13 @@ export function browserHost(options: BrowserHostOptions = {}): Host {
         await settle(signal);
         return summarise(before, read(), requests.failed);
       }
-      const element =
-        nodes.get(action.target) ??
-        (action.operation === "press" ? (document.activeElement as HTMLElement) : undefined);
+      const focused =
+        document.activeElement instanceof HTMLElement &&
+        !privately(document.activeElement) &&
+        !document.activeElement.matches(secret)
+          ? document.activeElement
+          : document.body;
+      const element = nodes.get(action.target) ?? (action.operation === "press" ? focused : undefined);
       if (!element?.isConnected) throw new Error("That control is no longer there.");
       element.scrollIntoView?.({ block: "center", behavior: "instant" });
       window.dispatchEvent(new CustomEvent("usethevoice:act", { detail: { element, operation: action.operation } }));
@@ -720,12 +736,13 @@ export function browserHost(options: BrowserHostOptions = {}): Host {
       }
       if (action.operation === "choose" && element instanceof HTMLSelectElement) {
         const wanted = tidy(action.value).toLowerCase();
+        const open = [...element.options].filter(item => !item.matches(":disabled"));
         const option =
-          [...element.options].find(item => tidy(item.text).toLowerCase() === wanted) ??
-          [...element.options].find(item => tidy(item.text).toLowerCase().includes(wanted) && wanted);
+          open.find(item => tidy(item.text).toLowerCase() === wanted) ??
+          open.find(item => tidy(item.text).toLowerCase().includes(wanted) && wanted);
         if (!option)
           throw new Error(
-            `No option called "${action.value}". Options: ${clip([...element.options].map(item => item.text).join(", "), 120)}`,
+            `No option called "${action.value}". Options: ${clip(open.map(item => item.text).join(", "), 120)}`,
           );
         Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")!.set!.call(element, option.value);
         element.dispatchEvent(new Event("input", { bubbles: true }));
@@ -736,12 +753,19 @@ export function browserHost(options: BrowserHostOptions = {}): Host {
       if (action.operation === "choose") {
         // A list drawn by the app: open it if it's closed, then press the option itself.
         const wanted = tidy(action.value).toLowerCase();
-        const options = () =>
-          [
-            ...document.querySelectorAll<HTMLElement>(
-              "[role=option],[role=menuitem],[role=menuitemradio],[role=menuitemcheckbox],[role=radio]",
-            ),
-          ].filter(node => !privately(node) && visible(node) && !!plain(node));
+        const inside = (area: ParentNode, kinds: string) =>
+          [...area.querySelectorAll<HTMLElement>(kinds)].filter(
+            node => !privately(node) && visible(node) && !!plain(node),
+          );
+        const kinds = "[role=option],[role=menuitem],[role=menuitemradio],[role=menuitemcheckbox]";
+        const options = () => {
+          // The list this control says it opens. Another list on the page may have an option with the same name.
+          const list =
+            document.getElementById(element.getAttribute("aria-controls") ?? element.getAttribute("aria-owns") ?? "") ??
+            element.closest("[role=radiogroup],[role=listbox],[role=menu]");
+          const own = list ? inside(list, `${kinds},[role=radio]`) : [];
+          return own.length ? own : inside(document, kinds);
+        };
         const pick = () => {
           const all = options(),
             name = (node: HTMLElement) => tidy(label(node) || plain(node)).toLowerCase();
@@ -782,7 +806,8 @@ export function browserHost(options: BrowserHostOptions = {}): Host {
         const key = { key: action.value, code: action.value, bubbles: true, cancelable: true };
         const free = element.dispatchEvent(new KeyboardEvent("keydown", key));
         const form = (element as HTMLInputElement).form;
-        if (free && action.value === "Enter" && form) form.requestSubmit();
+        // In a big text box Enter starts a new line, unless the app does something else with it.
+        if (free && action.value === "Enter" && form && element instanceof HTMLInputElement) form.requestSubmit();
         element.dispatchEvent(new KeyboardEvent("keyup", key));
       } else press(element);
       await settle(signal, element);

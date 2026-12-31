@@ -79,8 +79,12 @@ export function route(map: SiteMap, from: string, to: MapScreen): MapScreen[] {
  * each source gets a share of the budget, and unused share spills to whatever scored best.
  */
 export function pickContext(input: ContextInput): Context {
-  const budget = input.budget ?? 2200;
   const { screen, map } = input;
+  const site = clip([screen.title, screen.description].filter(Boolean).join(" - "), 300);
+  const current = `${screen.route}${screen.dialog ? `\nOpen dialog: ${screen.dialog}. Only its controls work until it closes.` : ""}${screen.alerts.length ? `\nMessages showing: ${clip(screen.alerts.join(" | "), 240)}` : ""}`;
+  // These always go in, and so do the titles of each part, so they come off the top.
+  const whole = input.budget ?? 2200,
+    budget = Math.max(0, whole - tokens(site + current) - 40);
   const asking = looksLikeQuestion(input.goal);
   const terms = queryTerms(input.goal);
   for (const extra of input.lookUps ?? [])
@@ -272,14 +276,11 @@ export function pickContext(input: ContextInput): Context {
     candidates.filter(candidate => candidate.share === "items").length -
     kept.filter(candidate => candidate.share === "items").length;
   const blocks = [
-    ["SITE", clip([screen.title, screen.description].filter(Boolean).join(" - "), 300)],
+    ["SITE", site],
     ["SITE NOTES", section("knowledge")],
     ["OTHER SCREENS", section("screens")],
     ["FLOWS THAT WORKED BEFORE", section("flows")],
-    [
-      "CURRENT SCREEN",
-      `${screen.route}${screen.dialog ? `\nOpen dialog: ${screen.dialog}. Only its controls work until it closes.` : ""}${screen.alerts.length ? `\nMessages showing: ${clip(screen.alerts.join(" | "), 240)}` : ""}`,
-    ],
+    ["CURRENT SCREEN", current],
     ["TEXT ON SCREEN", section("texts")],
     [
       "CONTROLS ON SCREEN",
@@ -294,6 +295,6 @@ export function pickContext(input: ContextInput): Context {
     text,
     ids,
     targets,
-    trace: { budget, used: tokens(text), considered: candidates.length, kept: kept.length, parts },
+    trace: { budget: whole, used: tokens(text), considered: candidates.length, kept: kept.length, parts },
   };
 }

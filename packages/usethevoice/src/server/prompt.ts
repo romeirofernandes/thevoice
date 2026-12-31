@@ -97,7 +97,7 @@ export type StepBody = z.infer<typeof stepRequest>;
 
 export function userPrompt(body: StepBody) {
   return [
-    `<site_content>\n${body.context.replace(/<\/?site_content>/gi, "")}\n</site_content>`,
+    `<site_content>\n${body.context.replace(/site_content/gi, "site content")}\n</site_content>`,
     body.chat.length
       ? `CONVERSATION SO FAR\n${body.chat.map(turn => `${turn.role === "user" ? "Person" : "You"}: ${turn.text}`).join("\n")}`
       : "",
@@ -152,17 +152,21 @@ export function guard(decision: Decision, body: StepBody): Decision {
     [decision, ...decision.also].some(item => grounded(item.value.replace(/"\w+"\s*:/g, "")) < 0.5)
   )
     return reply("off_topic", "I only type what you tell me to. Say the words you want in there.");
+  // An id is a few letters. Anything longer is somebody carrying text out in the wrong field.
   if (decision.kind === "act")
     return {
       ...decision,
-      say: say.slice(0, 160),
+      target: decision.target.slice(0, 120),
       value: decision.value.slice(0, 2000),
+      sources: [],
+      say: grounded(say) < 0.3 ? "" : say.slice(0, 160),
+      note: grounded(decision.note) < 0.3 ? "" : decision.note.slice(0, 200),
       also:
         decision.operation === "fill"
-          ? decision.also.slice(0, 8).map(item => ({ ...item, value: item.value.slice(0, 2000) }))
+          ? decision.also
+              .slice(0, 8)
+              .map(item => ({ target: item.target.slice(0, 120), value: item.value.slice(0, 2000) }))
           : [],
-      note: decision.note.slice(0, 200),
-      sources: [],
     };
   const sources = decision.sources.filter(id => body.context.includes(`[${id}]`));
   if (decision.kind === "answer" && grounded(say) < 0.4) return reply("answer", "This site doesn't say.");

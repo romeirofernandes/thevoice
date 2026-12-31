@@ -69,7 +69,13 @@ function Panel({
   const field = useRef<HTMLInputElement>(null),
     launcher = useRef<HTMLButtonElement>(null);
   const busy = state.status === "thinking" || state.status === "acting";
+  const panel = useRef<HTMLElement>(null);
   useTalkKey(voice, shortcut);
+  // React 18 drops the inert property, so it's set by hand.
+  useEffect(() => {
+    panel.current?.toggleAttribute("inert", !open);
+    launcher.current?.toggleAttribute("inert", open);
+  }, [open]);
   useEffect(() => {
     if (state.status !== "idle" || listening !== "off") setOpen(true);
   }, [state.status, listening]);
@@ -103,9 +109,9 @@ function Panel({
   return (
     <div className={`utv utv-${position}`}>
       <section
+        ref={panel}
         className="utv-panel"
         data-open={open}
-        inert={!open}
         aria-label="Assistant"
         onKeyDown={event => {
           if (event.key === "Escape") hide();
@@ -193,15 +199,7 @@ function Panel({
           )}
         </form>
       </section>
-      <button
-        ref={launcher}
-        type="button"
-        className="utv-launch"
-        data-open={open}
-        inert={open}
-        aria-label={label}
-        onClick={show}
-      >
+      <button ref={launcher} type="button" className="utv-launch" data-open={open} aria-label={label} onClick={show}>
         <HugeiconsIcon icon={Mic01Icon} size={22} />
       </button>
     </div>

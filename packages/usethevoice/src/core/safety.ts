@@ -1,4 +1,5 @@
 import type { Action, ScreenItem } from "./types.js";
+import { personal } from "./privacy.js";
 import { words } from "./text.js";
 
 const verbs: [RegExp, string][] = [
@@ -15,7 +16,7 @@ const verbs: [RegExp, string][] = [
     "cancel",
   ],
   [
-    /\b(permission|role|admin|owner|revoke|grant|access|api key|token|deactivate|disable|suspend|ban|block)\b/i,
+    /\b(permission|role|admin|owner|revoke|grant|access|api key|token|deactivate|disable|suspend|ban|block|public|private|visible|visibility|anyone|everyone)\b/i,
     "change access to",
   ],
   [/\b(log ?out|sign ?out)\b/i, "sign out of"],
@@ -106,6 +107,11 @@ function linkDanger(name: string, path = ""): string | undefined {
   )
     return "delete";
 }
+const viewing = /\b(filters?|sort(ing)?|search|selection)\b/i;
+/** "Clear filters" and "Sort by role", but not "Remove selection", which means the things that are selected. */
+const calmView = /^\W*((filter|sort|search|find)\b|((clear|reset)\b.*|remove\b.*(filters?|sort(ing)?|search)\W*$))/i;
+/** A saved search or a history is something you can lose. */
+const keeping = /\b(saved|history)\b/i;
 /** Fields such as "Email" or "Role" are only risky when acted on by a button or a choice. */
 export function risk(
   item: Pick<ScreenItem, "name" | "kind" | "risky" | "where" | "path" | "view">,
@@ -118,8 +124,7 @@ export function risk(
     if (verb) return verb;
   }
   // Clearing a filter or a search only changes the view.
-  if (/\b(filters?|sort(ing)?|search|selection)\b/i.test(item.name) && !/\b(delete|send|pay)\b/i.test(item.name))
-    return undefined;
+  if (viewing.test(item.name) && calmView.test(item.name) && !keeping.test(item.name)) return undefined;
   return danger(item.name, item.kind) ?? (item.risky ? "run" : undefined);
 }
 /** Whether we know a control is harmless. Anything else gets a question, unless the person asked for it by name. */
@@ -131,7 +136,7 @@ export function harmless(item: ScreenItem): boolean {
   if (
     parts.every(part => /^\p{N}+$/u.test(part)) ||
     quiet.has(parts[0]!) ||
-    /\b(filters?|sort(ing)?|search|selection)\b/i.test(item.name)
+    (viewing.test(item.name) && !keeping.test(item.name))
   )
     return true;
   return (
@@ -148,10 +153,12 @@ export function named(label: string, said: string): boolean {
   return hits / wanted.length >= 0.6 || (hits >= 2 && heard.has(wanted[0]));
 }
 const contact = /[\w.+-]+@[\w-]+\.[\w.-]+|\b(?:https?:\/\/|www\.)\S+|\+?\d[\d\s().-]{7,}\d/gi;
-/** An email, link or phone number the person never said may have come from text planted on the page. */
+/** An email, link, number or key the person never said may have come from text planted on the page. */
 export function unfamiliar(value: string, said: string): string | undefined {
   const plain = said.toLowerCase().replace(/\s+/g, "");
-  return (value.match(contact) ?? []).find(found => !plain.includes(found.toLowerCase().replace(/\s+/g, "")));
+  return [...(value.match(contact) ?? []), ...personal(value)].find(
+    found => !plain.includes(found.toLowerCase().replace(/\s+/g, "")),
+  );
 }
 export interface Concern {
   verb: string;

@@ -59,8 +59,18 @@ export function rarity(documents: string[][]) {
 }
 /** A cautious estimate. Interface text tokenizes worse than prose. */
 export const tokens = (text: string) => Math.ceil(text.length / 3.6);
-export const clip = (text: string, length: number) =>
-  text.length > length ? text.slice(0, length - 1).trimEnd() + "…" : text;
+/** Shortens a text. Half an email or phone number can't be recognised and hidden later, so those go whole. */
+export function clip(text: string, length: number) {
+  if (text.length <= length) return text;
+  const kept = text.slice(0, length - 1),
+    last = kept.slice(kept.lastIndexOf(" ") + 1);
+  const whole = /^[^/]*@/.test(last)
+    ? kept.slice(0, kept.length - last.length)
+    : /^[+\d().-]+$/.test(last)
+      ? kept.replace(/[+(]?\d[\d\s().-]*$/, "")
+      : kept;
+  return whole.trimEnd() + "…";
+}
 export const tidy = (text: string) => text.replace(/\s+/g, " ").trim();
 
 /** What a search box reports when nothing on the page has the words typed. */

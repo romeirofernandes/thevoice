@@ -34,7 +34,7 @@ const busy: Screen = {
 
 it("stays inside its budget and keeps what the request needs", () => {
   const context = pickContext({ goal: "edit Sarah Chen", screen: busy, map, budget: 900 });
-  expect(context.trace.used).toBeLessThan(1100);
+  expect(context.trace.used).toBeLessThanOrEqual(900);
   expect(context.ids.has("e250")).toBe(true);
   expect(context.trace.considered).toBeGreaterThan(300);
   expect(context.text).toContain("less relevant controls not listed");

@@ -40,7 +40,10 @@ export default function voice(options: VoicePluginOptions = {}) {
   };
   const attach = (server: Server) => {
     let handler: ReturnType<typeof toNode> | undefined;
-    server.middlewares.use("/api/voice", (req, res) => void (handler ??= api())(req, res).catch(() => res.destroy()));
+    server.middlewares.use(
+      options.endpoint ?? "/api/voice",
+      (req, res) => void (handler ??= api())(req, res).catch(() => res.destroy()),
+    );
   };
   return {
     name: "usethevoice",
@@ -69,7 +72,8 @@ export default function voice(options: VoicePluginOptions = {}) {
       attach(server);
       let timer: ReturnType<typeof setTimeout> | undefined;
       const refresh = (file: string) => {
-        if (!/\.[jt]sx?$|voice\.(overrides\.json|notes\.md)$/.test(file) || /node_modules/.test(file)) return;
+        if (!/\.([jt]sx?|vue|svelte)$|voice\.(overrides\.json|notes\.md)$/.test(file) || /node_modules/.test(file))
+          return;
         clearTimeout(timer);
         timer = setTimeout(() => void writeMap(root).catch(error => console.error("usethevoice:", error.message)), 400);
       };

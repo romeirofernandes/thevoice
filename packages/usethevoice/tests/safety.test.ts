@@ -55,6 +55,31 @@ describe("asking first", () => {
   ])("lets %s through", name => {
     expect(press(name)).toBeUndefined();
   });
+  it.each(["Clear all filters", "Reset search", "Remove filter", "Filter by admin", "Clear selection"])(
+    "knows %s only changes the view",
+    name => {
+      expect(press(name)).toBeUndefined();
+    },
+  );
+  it.each([
+    "Remove selection",
+    "Archive selection",
+    "Publish selection",
+    "Remove saved search",
+    "Erase search history",
+  ])("asks about %s", name => {
+    expect(press(name)).toBeDefined();
+  });
+  it("asks before a switch changes who can see something", () => {
+    for (const name of ["Public", "Visible to everyone", "Allow anyone with the link"])
+      expect(press(name, "do it", { kind: "toggle" })).toMatchObject({ verb: "change access to" });
+  });
+  it("asks before a key or account number from the page is typed anywhere", () => {
+    const type = (value: string, said: string) =>
+      concern({ operation: "fill", target: "a", value }, item("Comment", { kind: "field" }), said);
+    expect(type("sk-abcdefghijklmnopqrstuv", "add a comment")).toMatchObject({ verb: "enter" });
+    expect(type("sk-abcdefghijklmnopqrstuv", "add sk-abcdefghijklmnopqrstuv as a comment")).toBeUndefined();
+  });
   it("asks about a button it doesn't know, unless they named it", () => {
     expect(press("Recalculate", "tidy this up")).toMatchObject({ unsure: true });
     expect(press("Recalculate", "recalculate the totals")).toBeUndefined();

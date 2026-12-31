@@ -165,12 +165,16 @@ export async function plan(root: string): Promise<Plan> {
     const text = (await read(file))!;
     if (!text.includes("usethevoice/vite")) {
       const source = parse(file, text);
+      // Not the plugins of something inside the config, like esbuild's or a worker's.
+      const inner = (node: ts.Node): boolean =>
+        !!node.parent && (ts.isPropertyAssignment(node.parent) || inner(node.parent));
       const plugins = find(
         source,
         (node): node is ts.PropertyAssignment =>
           ts.isPropertyAssignment(node) &&
           node.name.getText(source) === "plugins" &&
-          ts.isArrayLiteralExpression(node.initializer),
+          ts.isArrayLiteralExpression(node.initializer) &&
+          !inner(node),
       );
       if (!plugins)
         throw new SetupError(
@@ -358,13 +362,14 @@ export const onRequestPost = ({ request, env }) => {
       previous: env,
       note: "signs visitor sessions",
     });
-  const ignore = (await read(".gitignore")) ?? "";
-  const hides = envFile === ".env" ? /^\/?\.env\*?$/ : /^(\/?\.env(\.local|\*|\.\*(local)?|\*\.local)?|\*\.local)$/;
+  const ignored = await read(".gitignore"),
+    ignore = ignored ?? "";
+  const hides = envFile === ".env" ? /^\/?\.env\*?$/ : /^(\/?\.env(\.local|\*|\.\*(local)?|\*\.local)|\*\.local)$/;
   if (!ignore.split(/\r?\n/).some(line => hides.test(line.trim())))
     changes.push({
       file: ".gitignore",
       content: `${ignore ? ignore.replace(/\n*$/, "\n") : ""}${envFile}\n`,
-      previous: ignore || undefined,
+      previous: ignored,
       note: "keeps your key out of git",
     });
   return {

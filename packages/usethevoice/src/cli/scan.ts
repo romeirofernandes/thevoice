@@ -6,6 +6,9 @@ import { risk } from "../core/safety.js";
 
 const skip =
   /^(node_modules|dist|build|out|coverage|vendor|public|__tests__|tests?|e2e|cypress|__mocks__|storybook-static)$/;
+/** Inside these, a folder called "build" or "test" is a screen. */
+const routed = /(^|\/)(app|routes|pages)(\/|$)/,
+  never = /^(node_modules|dist|coverage|__tests__|__mocks__)$/;
 const extensions = [".tsx", ".ts", ".jsx", ".js", ".vue", ".svelte"];
 const template = /\.(vue|svelte)$/;
 export const readText = (file: string) =>
@@ -20,7 +23,8 @@ export async function files(root: string, folder = root): Promise<string[]> {
     if (entry.name.startsWith(".") || entry.isSymbolicLink()) continue;
     const target = path.join(folder, entry.name);
     if (entry.isDirectory()) {
-      if (!skip.test(entry.name)) found.push(...(await files(root, target)));
+      if (!(routed.test(path.relative(root, folder).replaceAll(path.sep, "/")) ? never : skip).test(entry.name))
+        found.push(...(await files(root, target)));
     } else if (/\.([jt]sx?|vue|svelte)$/.test(entry.name) && !/\.(test|spec|stories|d)\.[jt]sx?$/.test(entry.name))
       found.push(target);
   }
@@ -202,7 +206,10 @@ class Project {
         const target = path.join(folder, entry.name);
         if (entry.isDirectory()) {
           if (depth < 6) await find(target, depth + 1);
-        } else if (/^en([-_]us)?\.json$/i.test(entry.name) || /(^|\/)en([-_]us)?\/[\w-]+\.json$/i.test(target)) {
+        } else if (
+          /^en([-_]us)?\.json$/i.test(entry.name) ||
+          /(^|\/)en([-_]us)?\/[\w-]+\.json$/i.test(target.replaceAll(path.sep, "/"))
+        ) {
           const text = await readText(target);
           if (text && text.length < 1_000_000)
             try {

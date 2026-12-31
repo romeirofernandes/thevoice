@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Veil } from "../src/core/privacy.js";
+import { clip } from "../src/core/text.js";
 
 describe("hiding contact details", () => {
   it("swaps them out and back", () => {
@@ -42,5 +43,18 @@ describe("hiding contact details", () => {
     expect(new Veil().hide("ana@site.test and bo@site.test", "invite Ana@site.test")).toMatch(
       /^ana@site\.test and hidden-email-1$/,
     );
+  });
+  it("hides phone numbers written in two parts", () => {
+    for (const phone of ["07946 095812", "030 1234567", "98765-43210"])
+      expect(new Veil().hide(`call ${phone} today`)).toBe("call hidden-phone-1 today");
+  });
+  it("never leaves half a detail behind when a text is cut", () => {
+    const text = "Write to priya.nair@acme-corp.com or call +44 20 7946 0958 before Friday";
+    for (let length = 12; length <= text.length; length++)
+      expect(new Veil().hide(clip(text, length))).not.toMatch(/@|\d{3}/);
+  });
+  it("still cuts paths and languages without spaces", () => {
+    expect(clip("/contacts/1234567890/show", 15)).toBe("/contacts/1234…");
+    expect(clip("連絡先を追加するボタン", 6)).toBe("連絡先を追…");
   });
 });

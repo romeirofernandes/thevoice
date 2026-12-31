@@ -335,7 +335,8 @@ function scatterGrass(
 }
 
 export function mountGrass(wrap: HTMLElement) {
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let reduced = motion.matches;
 
   const light = window.innerWidth < 768;
   const renderer = new THREE.WebGLRenderer({
@@ -576,8 +577,16 @@ export function mountGrass(wrap: HTMLElement) {
     renderer.render(scene, camera);
   };
   raf = requestAnimationFrame(tick);
+  const onMotion = () => {
+    reduced = motion.matches;
+    active = false;
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(tick);
+  };
+  motion.addEventListener("change", onMotion);
 
   return () => {
+    motion.removeEventListener("change", onMotion);
     cancelAnimationFrame(raf);
     ro.disconnect();
     io.disconnect();

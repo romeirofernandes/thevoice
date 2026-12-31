@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { instant, PlannerError, VoiceAgent } from "../src/core/agent.js";
+import { instant, PlannerError, replyTo, VoiceAgent } from "../src/core/agent.js";
 import type { Action, Activity, Decision, Host, Outcome, Screen, ScreenItem } from "../src/core/types.js";
 
 const decide = (patch: Partial<Decision>): Decision => ({
@@ -42,7 +42,93 @@ function setup(
 }
 const pending = (agent: VoiceAgent) => vi.waitFor(() => expect(agent.getState().status).toBe("approval"));
 
+describe("answering a question", () => {
+  const label = 'Press Delete in row "Sarah Chen"';
+  it.each(["yes", "Yes please!", "ok, go ahead", "do it", "yes, delete Sarah Chen"])("%s is a yes", text =>
+    expect(replyTo(label, text)).toBe("yes"),
+  );
+  it.each(["no", "no thanks", "ok wait, no", "sure? no don't", "don't do it"])("%s is a no", text =>
+    expect(replyTo(label, text)).toBe("no"),
+  );
+  it.each(["yes but delete Bob instead, not Sarah", "no, the other Sarah", "ok now open settings", "what is this?"])(
+    "%s is something new",
+    text => expect(replyTo(label, text)).toBeUndefined(),
+  );
+});
 describe("agent", () => {
+  it("treats a yes with something else in it as a new request", async () => {
+    const { agent, acted, planner } = setup(
+      [click("a"), decide({ kind: "ask_user", say: "Which Bob?" })],
+      [button("a", "Delete", 'row "Sarah Chen"')],
+    );
+    void agent.send("delete Sarah Chen");
+    await pending(agent);
+    await agent.send("yes but delete Bob instead");
+    expect(acted).toHaveLength(0);
+    expect(planner).toHaveBeenLastCalledWith(
+      expect.objectContaining({ goal: "yes but delete Bob instead" }),
+      expect.anything(),
+    );
+  });
+  it("asks for each one in a dialog that was already open", async () => {
+    const { agent, acted, live } = setup([click("a"), click("b")], []);
+    live.screen = screen([button("a", "Remove Ana", "Manage team"), button("b", "Remove Bo", "Manage team")], {
+      dialog: "Manage team",
+    });
+    const run = agent.send("remove Ana and Bo");
+    await pending(agent);
+    agent.approve();
+    await vi.waitFor(() => expect(agent.getState().message).toContain("Remove Bo"));
+    agent.decline();
+    await run;
+    expect(acted.map(action => action.target)).toEqual(["a"]);
+  });
+  it("knows it already pressed save when the page reloaded in the middle", async () => {
+    const saved = new Map<string, string>();
+    const storage = {
+      getItem: (key: string) => saved.get(key) ?? null,
+      setItem: (key: string, value: string) => void saved.set(key, value),
+      removeItem: (key: string) => void saved.delete(key),
+    };
+    const items = [button("a", "Create contact")];
+    // The first page never comes back from the press.
+    const first = setup([click("a")], items, () => new Promise<Outcome>(() => {}));
+    first.agent.configure({ storage });
+    void first.agent.send("add Priya");
+    await vi.waitFor(() => expect(first.acted).toHaveLength(1));
+    const second = setup([click("a")], items);
+    second.agent.configure({ storage });
+    await second.agent.restore();
+    expect(second.acted).toHaveLength(0);
+    const moved = setup([decide({ kind: "finished", say: "Added Priya." })], items);
+    moved.agent.configure({
+      storage: {
+        ...storage,
+        getItem: () =>
+          JSON.stringify({
+            at: Date.now(),
+            chat: [],
+            goal: "add Priya",
+            steps: [],
+            doing: { action: click("a"), label: "Press Create contact", route: "/new", status: "unsure", evidence: "" },
+          }),
+      },
+    });
+    await moved.agent.restore();
+    expect(moved.agent.getState()).toMatchObject({
+      message: "Added Priya.",
+      steps: [{ status: "worked", evidence: "Now at /" }],
+    });
+  });
+  it("lets the app ask even when no model was needed", async () => {
+    const { agent, acted } = setup([click("a")], [{ id: "a", kind: "link", name: "Billing", path: "/billing" }]);
+    agent.configure({ confirm: () => true });
+    const run = agent.send("open billing");
+    await pending(agent);
+    agent.decline();
+    await run;
+    expect(acted).toHaveLength(0);
+  });
   it("acts, checks and finishes", async () => {
     const { agent, acted } = setup(
       [click("a"), decide({ kind: "finished", say: "Opened it." })],

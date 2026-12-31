@@ -30,7 +30,11 @@ export function d1Store(db: D1Like): LimitStore {
         .prepare(
           "CREATE TABLE IF NOT EXISTS voice_limits (key TEXT PRIMARY KEY, count INTEGER NOT NULL, until INTEGER NOT NULL)",
         )
-        .run());
+        .run()
+        .catch(error => {
+          ready = undefined;
+          throw error;
+        }));
       const now = Math.floor(Date.now() / 1000);
       const row = await db
         .prepare(

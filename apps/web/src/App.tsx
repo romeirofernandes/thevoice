@@ -237,13 +237,20 @@ export function Command({
 }) {
   const [copied, setCopied] = useState<"" | "yes" | "no">("");
   const chime = useSound(copySound),
-    timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+    timer = useRef<ReturnType<typeof setTimeout>>(undefined),
+    code = useRef<HTMLElement>(null);
   const copy = async () => {
     let next: "yes" | "no" = "yes";
     try {
       await navigator.clipboard.writeText(text);
     } catch {
       next = "no";
+      if (code.current) {
+        // Text in a button can't be selected until it's told it can.
+        code.current.style.setProperty("user-select", "text");
+        code.current.style.setProperty("-webkit-user-select", "text");
+        getSelection()?.selectAllChildren(code.current);
+      }
     }
     if (next === "yes") chime();
     setCopied(next);
@@ -257,13 +264,13 @@ export function Command({
       onClick={copy}
       aria-label={`Copy the ${what} command: ${text}`}
     >
-      <code>{text}</code>
+      <code ref={code}>{text}</code>
       <span className="swap" data-on={copied === "yes"} aria-hidden="true">
         <HugeiconsIcon icon={Copy01Icon} size={18} />
         <HugeiconsIcon icon={Tick02Icon} size={18} />
       </span>
       <span className="quiet" role="status">
-        {copied === "yes" ? "Copied" : copied === "no" ? "Couldn’t copy. Select the text instead." : ""}
+        {copied === "yes" ? "Copied" : copied === "no" ? "Couldn’t copy. It’s selected, so copy it yourself." : ""}
       </span>
     </button>
   );

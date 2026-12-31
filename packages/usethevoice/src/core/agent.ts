@@ -51,8 +51,26 @@ const wantsScreen =
   /^\s*(please )?(show( me)?( only| just)?|filter|sort|open|go to|take me to|bring up) (?!how|what|why|when|where|who)/i;
 const memoryMs = 30 * 60_000;
 const resumeMs = 60_000;
-const yes = /^(yes|yep|yeah|ok|okay|sure|do it|go ahead|confirm|approve|please do)\b/i;
-const no = /^(no|nope|nah|don'?t|cancel|stop|never ?mind)\b/i;
+const agrees = new Set("yes yep yeah yup ok okay sure confirm approve do go".split(" "));
+const refuses = new Set("no nope nah not don't dont cancel stop wait never nevermind leave".split(" "));
+const filler = new Set("it that this please ahead now thanks thank you mind alone hold on the a in".split(" "));
+/**
+ * What a reply to "Delete Sarah?" means. Only a plain yes or no counts. "Yes, but delete Bob instead"
+ * starts with a yes and isn't one, so anything with new words in it is a new request.
+ */
+export function replyTo(label: string, text: string): "yes" | "no" | undefined {
+  const spoken = (from: string) =>
+    from
+      .toLowerCase()
+      .replace(/’/g, "'")
+      .match(/[\p{L}\p{N}']+/gu) ?? [];
+  const said = spoken(text),
+    asked = new Set(spoken(label));
+  if (!said.every(word => agrees.has(word) || refuses.has(word) || filler.has(word) || asked.has(word)))
+    return undefined;
+  if (said.some(word => refuses.has(word))) return "no";
+  return said.some(word => agrees.has(word)) ? "yes" : undefined;
+}
 const wait = (ms: number, signal: AbortSignal) =>
   new Promise<void>((resolve, reject) => {
     const abort = () => {
@@ -163,8 +181,10 @@ export class VoiceAgent {
   private listeners = new Set<() => void>();
   private abort?: AbortController;
   private answer?: (approved: boolean) => void;
-  /** A verb the person already said yes to, valid only for the dialog that click opens. */
-  private granted?: string;
+  /** What the person just said yes to, and the dialog that was open then. Good only for the dialog that press opens. */
+  private granted?: { verb: string; dialog?: string };
+  /** The step being done right now. If the page reloads in the middle, this is how we know it was pressed. */
+  private doing?: Step;
   private veil = new Veil();
   private asked: Activity["asked"] = [];
   private started = { at: 0, route: "" };
@@ -197,7 +217,7 @@ export class VoiceAgent {
         JSON.stringify({
           at: Date.now(),
           chat: this.chat,
-          ...(running ? { goal: this.state.goal, steps: this.state.steps } : {}),
+          ...(running ? { goal: this.state.goal, steps: this.state.steps, doing: this.doing } : {}),
         }),
       );
     } catch {
@@ -207,7 +227,7 @@ export class VoiceAgent {
   /** Pick up the conversation, and any task a full page load interrupted. */
   async restore() {
     if (this.busy) return;
-    let saved: { at: number; chat: Turn[]; goal?: string; steps?: Step[] };
+    let saved: { at: number; chat: Turn[]; goal?: string; steps?: Step[]; doing?: Step };
     try {
       saved = JSON.parse(this.options.storage?.getItem(key) ?? "null");
     } catch {
@@ -215,7 +235,19 @@ export class VoiceAgent {
     }
     if (!saved || Date.now() - saved.at > memoryMs || !Array.isArray(saved.chat)) return;
     this.chat = saved.chat.slice(-8);
-    if (saved.goal && saved.steps?.length && Date.now() - saved.at < resumeMs) await this.run(saved.goal, saved.steps);
+    const steps = [...(saved.steps ?? [])];
+    if (saved.doing) {
+      const { route } = this.options.host.read(),
+        moved = route !== saved.doing.route;
+      steps.push({
+        ...saved.doing,
+        status: moved ? "worked" : "unsure",
+        evidence: moved
+          ? `Now at ${route}`
+          : "The page loaded again right after, so it may have gone through. Check before doing it again.",
+      });
+    }
+    if (saved.goal && steps.length && Date.now() - saved.at < resumeMs) await this.run(saved.goal, steps);
   }
   forget() {
     this.cancel();
@@ -230,8 +262,8 @@ export class VoiceAgent {
     const goal = tidy(input).slice(0, 1000);
     if (!goal) return;
     if (this.state.status === "approval") {
-      if (yes.test(goal)) return this.approve();
-      if (no.test(goal)) return this.decline();
+      const reply = replyTo(this.state.pending?.label ?? "", goal);
+      if (reply) return reply === "yes" ? this.approve() : this.decline();
     }
     if (/^(stop|cancel|never ?mind)[.!]?$/i.test(goal)) return this.cancel();
     // A new request replaces the old one, so "no, the other one" works mid-task.
@@ -340,6 +372,7 @@ export class VoiceAgent {
     const owed = new Map<string, string>();
     let nudged = false;
     this.granted = undefined;
+    this.doing = undefined;
     this.asked = [];
     this.started = { at: Date.now(), route: host.read().route };
     this.update({
@@ -357,10 +390,11 @@ export class VoiceAgent {
       this.update({ steps: [...steps] });
     };
     try {
-      const quick = earlier.length
-        ? undefined
-        : ((screen: Screen) => instant(goal, screen.items, map, screen.texts))(host.read());
-      if (quick) {
+      const first = host.read(),
+        quick = earlier.length ? undefined : instant(goal, first.items, map, first.texts);
+      const pressed = quick && first.items.find(item => item.id === quick.action.target);
+      // An app that wants to be asked about this one still gets asked.
+      if (quick && !(pressed && this.options.confirm?.(pressed, quick.action))) {
         const outcome = await host.act(quick.action, signal);
         signal.throwIfAborted();
         this.finish(outcome.ok ? "finished" : "stopped", outcome.ok ? quick.say : outcome.evidence);
@@ -631,8 +665,14 @@ export class VoiceAgent {
           ? undefined
           : (concern(action, item, said, flagged) ??
             (forced ? { verb: "run", reason: "This app asks before doing this." } : undefined));
+      // "Delete" opens "Are you sure?" with another Delete in it. One yes is enough for both, and for nothing after.
       const covered =
-        worry && this.granted === worry.verb && item?.where && screen.dialog && item.where.includes(screen.dialog);
+        worry &&
+        worry.verb !== "enter" &&
+        this.granted?.verb === worry.verb &&
+        screen.dialog &&
+        screen.dialog !== this.granted.dialog &&
+        item?.where?.includes(screen.dialog);
       if (worry && !covered) {
         const agreed = await this.ask(label, worry.reason, signal, worry.unsure);
         this.asked.push({ label, agreed });
@@ -648,7 +688,8 @@ export class VoiceAgent {
           return true;
         }
       }
-      this.granted = worry?.verb;
+      this.granted = worry && { verb: worry.verb, dialog: screen.dialog };
+      this.doing = { action, label, route: screen.route, status: "unsure", evidence: "" };
       this.update({ status: "acting", message: `${label}…`, pending: undefined });
       let outcome: Outcome;
       try {
@@ -658,6 +699,7 @@ export class VoiceAgent {
         outcome = { ok: false, changed: false, evidence: error instanceof Error ? error.message : "It didn't work." };
       }
       signal.throwIfAborted();
+      this.doing = undefined;
       record({
         action,
         label,

@@ -197,3 +197,31 @@ test("a learned task leaves out what was typed", () => {
 });
 test("an uncertain run is not learned", () => expect(toFlow("f1", "add a person", state("unsure"))).toBeUndefined());
 test("learn stays on this machine", () => expect(learn(root, ["https://example.com"])).rejects.toThrow("own machine"));
+test("hides .env.local from git even when .env already is", async () => {
+  await project({ ...vite, ".gitignore": "node_modules\n.env\n" });
+  await apply(root, (await plan(root)).changes);
+  expect(await read(".gitignore")).toBe("node_modules\n.env\n.env.local\n");
+});
+test("copes with an empty .gitignore", async () => {
+  await project({ ...vite, ".gitignore": "" });
+  await apply(root, (await plan(root)).changes);
+  expect(await read(".gitignore")).toBe(".env.local\n");
+});
+test("goes in Vite's own plugins, not in esbuild's", async () => {
+  await project({
+    ...vite,
+    "vite.config.ts": "export default { optimizeDeps: { esbuildOptions: { plugins: [] } }, plugins: [] };",
+  });
+  await apply(root, (await plan(root)).changes);
+  expect(await read("vite.config.ts")).toContain("{ esbuildOptions: { plugins: [] } }, plugins: [voice()]");
+});
+test("finds screens in folders that sound like build output", async () => {
+  await project({
+    ...next,
+    "app/page.tsx": "export default () => <h1>Home</h1>",
+    "app/build/page.tsx": "export default () => <h1>Build</h1>",
+    "app/vendor/page.tsx": "export default () => <h1>Vendors</h1>",
+    "build/app/old/page.tsx": "export default () => <h1>Old</h1>",
+  });
+  expect((await buildMap(root)).screens.map(screen => screen.path)).toEqual(["/", "/build", "/vendor"]);
+});

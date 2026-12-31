@@ -41,6 +41,37 @@ async function mac(payload: string, secret: string) {
     .map(byte => byte.toString(16).padStart(2, "0"))
     .join("");
 }
+/** One home or phone gets billions of IPv6 addresses, so those count by their network. */
+export function network(ip: string) {
+  if (!ip.includes(":")) return ip;
+  if (ip.includes(".")) return ip.slice(ip.lastIndexOf(":") + 1);
+  const [left, right] = ip.split("::").map(side => side.split(":").filter(Boolean));
+  // "::" stands for as many zeros as it takes to get to eight parts.
+  const parts = right
+    ? [...left, ...Array<string>(Math.max(0, 8 - left.length - right.length)).fill("0"), ...right]
+    : left;
+  return parts.slice(0, 4).join(":");
+}
+/** Reads a body and stops as soon as it's too big. The length header can be missing or wrong. */
+async function readBody(request: Request, max: number, message: string) {
+  if (Number(request.headers.get("content-length") ?? 0) > max) throw new Refusal(413, message);
+  const parts: Uint8Array<ArrayBuffer>[] = [];
+  let size = 0;
+  const reader = request.body?.getReader();
+  while (reader) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.length;
+    if (size > max) {
+      await reader.cancel().catch(() => {});
+      throw new Refusal(413, message);
+    }
+    parts.push(value as Uint8Array<ArrayBuffer>);
+  }
+  return new Blob(parts);
+}
+const longestRecording = 2_000_000,
+  recordsPerDay = 200;
 class Refusal extends Error {
   constructor(
     public status: number,
@@ -74,11 +105,17 @@ export function createVoiceHandler(options: VoiceHandlerOptions) {
     if ((await store.hit(`${key}:${Math.floor(Date.now() / 1000 / seconds)}`, seconds)) > max)
       throw new Refusal(429, message, seconds === 60 ? 60_000 : undefined);
   };
-  const spend = async (request: Request, visitor: string, speech = false) => {
+  const address = async (request: Request) => {
     const ip = options.clientIp?.(request);
-    // Clearing cookies gives a new session, so the address counts too when the host provides one.
-    const who = [`s:${visitor}`, ...(ip ? [`i:${await mac(ip, options.secret).then(hash => hash.slice(0, 24))}`] : [])];
-    for (const id of who) {
+    return ip ? (await mac(network(ip), options.secret)).slice(0, 24) : undefined;
+  };
+  /** Clearing cookies gives a new session, so the address counts too when the host provides one. */
+  const who = async (request: Request, visitor: string) => {
+    const from = await address(request);
+    return [`s:${visitor}`, ...(from ? [`i:${from}`] : [])];
+  };
+  const spend = async (request: Request, visitor: string, speech = false) => {
+    for (const id of await who(request, visitor)) {
       await limit(`${id}:m`, 60, limits.perMinute, "That's a lot at once. Wait a minute and try again.");
       await limit(
         `${id}:${speech ? "a" : "d"}`,
@@ -89,18 +126,16 @@ export function createVoiceHandler(options: VoiceHandlerOptions) {
           : "You've reached today's limit. Come back tomorrow.",
       );
     }
-    await limit(
-      speech ? "site:a" : "site:d",
-      day,
-      limits.sitePerDay,
-      "This site has used its AI limit for today. Come back tomorrow.",
-    );
+    // One cap for both kinds, because both cost money.
+    await limit("site:d", day, limits.sitePerDay, "This site has used its AI limit for today. Come back tomorrow.");
   };
-  const text = async (request: Request, max: number) => {
-    if (Number(request.headers.get("content-length") ?? 0) > max) throw new Refusal(413, "That's too long.");
-    const body = await request.text();
-    if (body.length > max) throw new Refusal(413, "That's too long.");
-    return body;
+  const json = async (request: Request, max: number): Promise<unknown> => {
+    const body = await readBody(request, max, "That's too long.");
+    try {
+      return JSON.parse(await body.text());
+    } catch {
+      throw new Refusal(400, "That request isn't valid.");
+    }
   };
   return async (request: Request): Promise<Response> => {
     const reply = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
@@ -124,14 +159,8 @@ export function createVoiceHandler(options: VoiceHandlerOptions) {
       const known = await session(request);
       if (path === "session") {
         if (known) return reply({ ready: true });
-        const ip = options.clientIp?.(request);
-        if (ip)
-          await limit(
-            `n:${await mac(ip, options.secret).then(hash => hash.slice(0, 24))}`,
-            3600,
-            60,
-            "Too many new visits from your network.",
-          );
+        const from = await address(request);
+        if (from) await limit(`n:${from}`, 3600, 60, "Too many new visits from your network.");
         const payload = `${crypto.randomUUID()}.${Date.now() + day * 1000}`;
         const secure = request.headers.get("origin")!.startsWith("https:") ? "; Secure" : "";
         return reply({ ready: true }, 200, {
@@ -142,31 +171,20 @@ export function createVoiceHandler(options: VoiceHandlerOptions) {
       const visitor = user ?? known;
       const signal = AbortSignal.any([request.signal, AbortSignal.timeout(30_000)].filter(Boolean));
       if (path === "step") {
-        let input: unknown;
-        try {
-          input = JSON.parse(await text(request, 40_000));
-        } catch (error) {
-          if (error instanceof Refusal) throw error;
-          throw new Refusal(400, "That request isn't valid.");
-        }
-        const parsed = stepRequest.safeParse(input);
+        const parsed = stepRequest.safeParse(await json(request, 80_000));
         if (!parsed.success) throw new Refusal(400, "That request isn't valid.");
         await spend(request, visitor);
         return reply(guard(await options.provider.decide(parsed.data, signal), parsed.data));
       }
       if (path === "activity") {
         if (!options.onActivity) return new Response(null, { status: 204 });
-        let input: unknown;
-        try {
-          input = JSON.parse(await text(request, 20_000));
-        } catch (error) {
-          if (error instanceof Refusal) throw error;
-          throw new Refusal(400, "That request isn't valid.");
-        }
-        const parsed = activityBody.safeParse(input);
+        const parsed = activityBody.safeParse(await json(request, 40_000));
         if (!parsed.success) throw new Refusal(400, "That request isn't valid.");
         // Its own count, so keeping a record never uses up anyone's AI calls.
-        await limit(`l:${visitor}:m`, 60, limits.perMinute, "Too many records.");
+        for (const id of await who(request, visitor)) {
+          await limit(`l:${id}:m`, 60, limits.perMinute, "Too many records.");
+          await limit(`l:${id}:d`, day, recordsPerDay, "Too many records.");
+        }
         await limit("site:l", day, limits.sitePerDay, "Too many records.");
         try {
           await options.onActivity({ at: new Date().toISOString(), visitor, ...parsed.data });
@@ -177,10 +195,14 @@ export function createVoiceHandler(options: VoiceHandlerOptions) {
       }
       if (path === "transcribe") {
         if (!options.provider.transcribe) throw new Refusal(501, "Voice isn't set up here. Type instead.");
-        if (Number(request.headers.get("content-length") ?? 0) > 6_000_000)
-          throw new Refusal(413, "That recording is too long.");
-        const audio = (await request.formData().catch(() => undefined))?.get("audio");
-        if (!(audio instanceof File) || !audio.type.startsWith("audio/") || audio.size > 6_000_000)
+        const body = await readBody(request, longestRecording + 10_000, "That recording is too long.");
+        const form = await new Response(body, {
+          headers: { "Content-Type": request.headers.get("content-type") ?? "" },
+        })
+          .formData()
+          .catch(() => undefined);
+        const audio = form?.get("audio");
+        if (!(audio instanceof File) || !audio.type.startsWith("audio/"))
           throw new Refusal(400, "That recording can't be used.");
         await spend(request, visitor, true);
         return reply({ text: (await options.provider.transcribe(audio, signal)).slice(0, 1000) });
@@ -242,8 +264,12 @@ export function voiceFromEnv(
       secret: env.VOICE_SESSION_SECRET!,
       origin: env.VOICE_ORIGIN || undefined,
       store: redis && redisStore(...redis),
-      // Vercel sets this header itself and drops any copy a visitor sends.
-      clientIp: env.VERCEL ? request => request.headers.get("x-real-ip") : undefined,
+      // These hosts set the header themselves and drop any copy a visitor sends.
+      clientIp: env.VERCEL
+        ? request => request.headers.get("x-real-ip")
+        : env.FLY_APP_NAME
+          ? request => request.headers.get("fly-client-ip")
+          : undefined,
       limits: env.VOICE_DAILY_LIMIT ? { sitePerDay: Number(env.VOICE_DAILY_LIMIT) } : undefined,
       ...overrides,
       onActivity:

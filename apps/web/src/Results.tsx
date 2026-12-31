@@ -48,7 +48,7 @@ export function Results() {
     cat = cats[shown];
   const miss = () => {
     const missed = tasks.flatMap((item, i) => (item.passed ? [] : [i]));
-    setAt(missed.find(i => i > at) ?? missed[0]);
+    if (missed.length) setAt(missed.find(i => i > at) ?? missed[0]);
   };
   const keys = (event: KeyboardEvent) => {
     const across = getComputedStyle(grid.current!).gridTemplateColumns.split(" ").length;
