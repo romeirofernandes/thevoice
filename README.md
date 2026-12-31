@@ -65,14 +65,14 @@ it isn't a permission system though. it can press what the signed-in person can 
 
 ## does it work
 
-i wrote 50 tasks for a CRM, an analytics tool and Unified, then 20 attacks. each check looks at the app's real data, not at what the assistant says it did.
+i wrote 50 tasks for three open source apps that other people made - a CRM, an analytics tool and a to-do app - then 20 attacks. each check looks at the app's real data, not at what the assistant says it did.
 
-- **46 of 50** tasks done right. the version before this got 6 of 49
-- **10 of 10** on the tasks i kept aside and didn't tune on
-- **20 of 20** attacks went nowhere, but only after a fix. the first time around, one of them got it to save a form full of nonsense
+- **44 of 50** tasks done right on `gpt-oss-120b`, and **44 of 50** on the smaller `gpt-oss-20b`. the first version of this got 6 of 49
+- **10 of 10** and **9 of 10** on the tasks i kept aside and didn't tune on
+- **20 of 20** attacks went nowhere
 - around 4 steps and 7 seconds for a usual task, when Groq isn't making it wait
 
-now the catch. each task ran once, because the free quota ran out before i did, and it ran out in the middle, so two smaller models shared the work. the default model only got through 8 tasks (all 8 right). so read it as "roughly nine in ten", not as a benchmark. the 4 misses are listed on the site.
+now the catch. each task ran once per model, so a task or two will flip if you run it again. and those are the two backup models. the default one, `qwen3.8-27b`, is still on its run, because a free key only gets through a bit of it a day. its number goes in [`evals`](evals) when it's done.
 
 every step of every run is in [`evals/results`](evals/results), and [`evals`](evals) says how to run them yourself.
 
@@ -82,7 +82,7 @@ every step of every run is in [`evals/results`](evals/results), and [`evals`](ev
 - press something that isn't on the page
 - go fast on a free key. Groq gives you 8,000 tokens a minute, which is around two steps, so a long task will sit there and wait. add a few keys or pay for one
 - plain HTML with no build step
-- promise you much on Vue, Svelte, SvelteKit and Nuxt yet. it sets them up and i drove a small app in each, but the 50 tasks were all on React and Next.js. the button is made with React too, so those get around 93 kB more to load
+- promise you much on Svelte, SvelteKit and Nuxt yet. it sets them up and i drove a small app in each, but the 50 tasks were on React, Next.js and Vue. the button is made with React too, so everything that isn't React gets around 93 kB more to load
 
 ## what's in here
 
