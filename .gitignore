@@ -6,8 +6,8 @@ dist/
 playwright-report/
 test-results/
 .DS_Store
-.scratch/
-.taste-skill/
 .wrangler/
 .prerender/
+# Copied in from the top when the package is built.
 packages/usethevoice/README.md
+packages/usethevoice/LICENSE

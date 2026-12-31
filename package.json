@@ -1,19 +1,27 @@
 {
   "name": "thevoice-workspace",
   "private": true,
-  "version": "0.1.0",
   "type": "module",
   "license": "MIT",
-  "workspaces": ["packages/*", "apps/*"],
-  "repository": { "type": "git", "url": "git+https://github.com/romeirofernandes/thevoice.git" },
-  "engines": { "node": ">=22" },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/romeirofernandes/thevoice.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "npm run build -w usethevoice && npm run dev -w @thevoice/web",
     "build": "npm run build -w usethevoice && npm run build -w @thevoice/web",
     "typecheck": "npm run build -w usethevoice && tsc --noEmit",
     "test": "vitest run",
-    "test:browser": "playwright test",
-    "check": "npm run typecheck && npm test && npm run build -w @thevoice/web",
+    "test:browser": "npm run build -w usethevoice && npm run test:browser -w @thevoice/web",
+    "format": "prettier --write .",
+    "check": "prettier --check . && npm run typecheck && npm test && npm run build -w @thevoice/web",
     "deploy": "npm run deploy -w @thevoice/web"
   },
   "devDependencies": {
@@ -24,6 +32,7 @@
     "@vitejs/plugin-react": "^5.0.0",
     "esbuild": "^0.27.0",
     "jsdom": "^27.0.0",
+    "prettier": "^3.10.3",
     "tsup": "^8.5.0",
     "typescript": "^5.9.0",
     "vite": "^7.2.0",

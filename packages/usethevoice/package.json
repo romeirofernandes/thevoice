@@ -1,6 +1,6 @@
 {
   "name": "usethevoice",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Let people ask your site anything and tell it what to do",
   "type": "module",
   "license": "MIT",
@@ -18,7 +18,7 @@
     "./vite": { "types": "./dist/vite.d.ts", "import": "./dist/vite.js" },
     "./styles.css": "./dist/styles.css"
   },
-  "scripts": { "build": "tsup && cp src/react/styles.css dist/styles.css && cp ../../LICENSE LICENSE && sed 's#(apps/web/public/og.jpg)#(https://usethevoice.pages.dev/og.jpg)#' ../../README.md > README.md" },
+  "scripts": { "build": "tsup && cp src/react/styles.css dist/styles.css && cp ../../LICENSE LICENSE && sed -E 's#\\(apps/web/public/og.jpg\\)#(https://usethevoice.pages.dev/og.jpg)#; s#\\]\\((docs|packages|evals|CONTRIBUTING)#](https://github.com/romeirofernandes/thevoice/blob/main/\\1#g' ../../README.md > README.md" },
   "dependencies": {
     "@hugeicons/core-free-icons": "^3.3.0",
     "@hugeicons/react": "^1.1.10",

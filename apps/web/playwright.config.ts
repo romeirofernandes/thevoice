@@ -8,7 +8,6 @@ export default defineConfig({
   ],
   webServer: {
     command: "npm run build && npx vite preview --port 5181 --strictPort",
-    cwd: "apps/web",
     url: "http://localhost:5181",
     reuseExistingServer: false,
   },

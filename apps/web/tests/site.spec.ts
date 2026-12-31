@@ -140,7 +140,7 @@ test("the copy button copies the command", async ({ page, context, browserName }
     .click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("npx usethevoice init");
 });
-test("grass grows at the end, and the page still ends well without it", async ({ page }) => {
+test("the page ends well before any grass has grown", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".grass canvas")).toHaveCount(0);
   await page.locator(".ends").scrollIntoViewIfNeeded();
@@ -216,6 +216,8 @@ test("the docs list follows you down the page", async ({ page }) => {
   await expect(list.locator('[data-active="true"]')).toHaveText("options");
 });
 test("the skill command copies wherever it's pressed, even with grass behind it", async ({ page }) => {
+  // Without a graphics card, as on GitHub, moving grass draws two frames a second and holds up everything else.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await page.locator(".ends").scrollIntoViewIfNeeded();
   await page.locator(".grass[data-grown]").waitFor({ timeout: 10_000 });
@@ -292,4 +294,15 @@ test("tells the server what it pressed", async ({ page }) => {
     asked: [{ agreed: true }],
     steps: [{ status: "worked" }],
   });
+});
+test("selects the command when it can't be copied", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = () => Promise.reject(new Error("blocked"));
+  });
+  await page
+    .getByRole("button", { name: /Copy the install command/ })
+    .first()
+    .click();
+  await expect.poll(() => page.evaluate(() => getSelection()?.toString())).toBe("npx usethevoice init");
 });

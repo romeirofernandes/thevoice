@@ -13,12 +13,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 24, cache: npm }
       - run: npm ci
-      - run: npm run typecheck
-      - run: npm test
+      - run: npm run check
   site:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -26,9 +25,8 @@ jobs:
     container: mcr.microsoft.com/playwright:v1.65.1-noble
     env: { HOME: /root }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 24, cache: npm }
       - run: npm ci
-      - run: npm run build -w usethevoice
       - run: npm run test:browser
