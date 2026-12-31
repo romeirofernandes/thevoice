@@ -11,5 +11,8 @@ export function mountVoice(config: VoiceProps = {}) {
   document.body.append(element);
   const root = createRoot(element);
   root.render(<Voice {...config} />);
-  return () => { root.unmount(); element.remove(); };
+  return () => {
+    root.unmount();
+    element.remove();
+  };
 }

@@ -3,7 +3,11 @@ import { expect, test, type Page } from "@playwright/test";
 // The page, the agent and the safety checks are real. Only the model's answers are written here.
 type Decide = (context: string, steps: string[]) => Record<string, unknown>;
 const none = { operation: "none", target: "", value: "", also: [], sources: [], note: "", say: "" };
-const find = (context: string, name: RegExp) => context.split("\n").find(line => name.test(line))?.match(/\[(\w+)\]/)?.[1] ?? "missing";
+const find = (context: string, name: RegExp) =>
+  context
+    .split("\n")
+    .find(line => name.test(line))
+    ?.match(/\[(\w+)\]/)?.[1] ?? "missing";
 async function answer(page: Page, decide: Decide) {
   const sent: string[] = [];
   await page.route("**/api/voice/**", async route => {
@@ -17,7 +21,11 @@ async function answer(page: Page, decide: Decide) {
 }
 const note = (page: Page) => page.locator('.note[data-open="true"]');
 const list = (page: Page) => page.locator(".chores");
-test.beforeEach(async ({ page }) => { page.on("pageerror", error => { throw error; }); });
+test.beforeEach(async ({ page }) => {
+  page.on("pageerror", error => {
+    throw error;
+  });
+});
 
 test("answers a question", async ({ page }) => {
   await answer(page, () => ({ kind: "answer", say: "A free package that lets people talk to your app." }));
@@ -26,7 +34,13 @@ test("answers a question", async ({ page }) => {
   await expect(note(page).getByText("A free package that lets people talk to your app.")).toBeVisible();
 });
 test("fills the form and adds an item", async ({ page }) => {
-  await answer(page, (context, steps) => steps.length === 0 ? { kind: "act", operation: "fill", target: find(context, /field.*New item/), value: "Tuna" } : steps.length === 1 ? { kind: "act", operation: "click", target: find(context, /Add item/) } : { kind: "finished", say: "Added tuna." });
+  await answer(page, (context, steps) =>
+    steps.length === 0
+      ? { kind: "act", operation: "fill", target: find(context, /field.*New item/), value: "Tuna" }
+      : steps.length === 1
+        ? { kind: "act", operation: "click", target: find(context, /Add item/) }
+        : { kind: "finished", say: "Added tuna." },
+  );
   await page.goto("/");
   await page.getByRole("button", { name: /Add tuna/ }).click();
   await expect(list(page).getByText("Tuna", { exact: true })).toBeVisible();
@@ -34,7 +48,11 @@ test("fills the form and adds an item", async ({ page }) => {
   await expect(page.getByText("Your last request")).toBeVisible();
 });
 test("removes only after a yes", async ({ page }) => {
-  await answer(page, (context, steps) => steps.length === 0 ? { kind: "act", operation: "click", target: find(context, /Remove Bath/) } : { kind: "finished", say: "Removed the bath." });
+  await answer(page, (context, steps) =>
+    steps.length === 0
+      ? { kind: "act", operation: "click", target: find(context, /Remove Bath/) }
+      : { kind: "finished", say: "Removed the bath." },
+  );
   await page.goto("/");
   const ask = page.getByRole("button", { name: "Remove the bath" });
   await ask.click();
@@ -73,7 +91,7 @@ test("holds still when asked to", async ({ page }) => {
   await page.waitForTimeout(500);
   const before = await picture();
   await page.waitForTimeout(500);
-  expect(await picture() === before).toBe(true);
+  expect((await picture()) === before).toBe(true);
 });
 test("shows what each framework gets", async ({ page }) => {
   await page.goto("/");
@@ -88,7 +106,8 @@ test("one cat per task, and the awake ones say what went wrong", async ({ page }
   await page.goto("/");
   await expect(page.locator(".cat")).toHaveCount(50);
   await expect(page.locator('.cat[data-awake="true"]')).toHaveCount(4);
-  const card = page.locator(".slip"), before = await card.locator(".asked-for").textContent();
+  const card = page.locator(".slip"),
+    before = await card.locator(".asked-for").textContent();
   await page.getByRole("button", { name: "Show me one it got wrong" }).click();
   await expect(card).toContainText("Show me only the hot contacts");
   // The old words are gone once the new ones have settled.
@@ -96,23 +115,29 @@ test("one cat per task, and the awake ones say what went wrong", async ({ page }
   await expect(card).not.toContainText(before!);
 });
 test("reads without scripts, for people and crawlers", async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false }), page = await context.newPage();
+  const context = await browser.newContext({ javaScriptEnabled: false }),
+    page = await context.newPage();
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Plant it in your frontend" })).toBeAttached();
   await page.goto("/docs");
   await expect(page.getByRole("heading", { name: "where to run it" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  for (const link of await page.locator(".contents-item").all()) await expect(page.locator((await link.getAttribute("href"))!)).toHaveCount(1);
+  for (const link of await page.locator(".contents-item").all())
+    await expect(page.locator((await link.getAttribute("href"))!)).toHaveCount(1);
   const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
   expect(data.mainEntity).toHaveLength(7);
-  for (const file of ["/llms.txt", "/llms-full.txt", "/skill.md"]) expect((await (await context.request.get(file)).text()).length).toBeGreaterThan(900);
+  for (const file of ["/llms.txt", "/llms-full.txt", "/skill.md"])
+    expect((await (await context.request.get(file)).text()).length).toBeGreaterThan(900);
   await context.close();
 });
 test("the copy button copies the command", async ({ page, context, browserName }) => {
   test.skip(browserName !== "chromium");
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/");
-  await page.getByRole("button", { name: /Copy the install command/ }).first().click();
+  await page
+    .getByRole("button", { name: /Copy the install command/ })
+    .first()
+    .click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("npx usethevoice init");
 });
 test("grass grows at the end, and the page still ends well without it", async ({ page }) => {
@@ -125,21 +150,36 @@ test("grass grows at the end, and the page still ends well without it", async ({
   await expect(page.getByRole("contentinfo").getByRole("link", { name: "Home" })).toBeVisible();
 });
 test("there's a meadow before any script runs", async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false }), page = await context.newPage();
+  const context = await browser.newContext({ javaScriptEnabled: false }),
+    page = await context.newPage();
   await page.goto("/");
-  expect(await page.locator(".hero").evaluate(node => getComputedStyle(node).backgroundImage)).toContain("data:image/webp");
-  expect(await page.locator(".meadow img").evaluate(node => (node as HTMLImageElement).naturalWidth)).toBeGreaterThan(500);
+  expect(await page.locator(".hero").evaluate(node => getComputedStyle(node).backgroundImage)).toContain(
+    "data:image/webp",
+  );
+  expect(await page.locator(".meadow img").evaluate(node => (node as HTMLImageElement).naturalWidth)).toBeGreaterThan(
+    500,
+  );
   await context.close();
 });
 test("the talk key can be tapped or held", async ({ page, browserName }) => {
   test.skip(browserName !== "chromium" || test.info().project.name === "phone");
   // A microphone that hears a steady tone.
   await page.addInitScript(() => {
-    navigator.mediaDevices.getUserMedia = async () => { const context = new AudioContext(), tone = context.createOscillator(), out = context.createMediaStreamDestination(); tone.connect(out); tone.start(); return out.stream; };
+    navigator.mediaDevices.getUserMedia = async () => {
+      const context = new AudioContext(),
+        tone = context.createOscillator(),
+        out = context.createMediaStreamDestination();
+      tone.connect(out);
+      tone.start();
+      return out.stream;
+    };
   });
   let heard = 0;
   await answer(page, () => ({ kind: "answer", say: "Heard you." }));
-  await page.route("**/api/voice/transcribe", route => { heard++; return route.fulfill({ json: { text: "what is this" } }); });
+  await page.route("**/api/voice/transcribe", route => {
+    heard++;
+    return route.fulfill({ json: { text: "what is this" } });
+  });
   await page.goto("/");
   await expect(page.locator(".meadow canvas[data-ready]")).toHaveCount(1);
   const listening = note(page).getByText(/I’m all ears/);
@@ -149,10 +189,12 @@ test("the talk key can be tapped or held", async ({ page, browserName }) => {
   await page.keyboard.press("Alt+KeyV");
   await expect(note(page).getByText("Heard you.")).toBeVisible();
   expect(heard).toBe(1);
-  await page.keyboard.down("Alt"); await page.keyboard.down("KeyV");
+  await page.keyboard.down("Alt");
+  await page.keyboard.down("KeyV");
   await expect(listening).toContainText("Let go when you’re done");
   await page.waitForTimeout(700);
-  await page.keyboard.up("KeyV"); await page.keyboard.up("Alt");
+  await page.keyboard.up("KeyV");
+  await page.keyboard.up("Alt");
   await expect(listening).toHaveCount(0);
   await expect.poll(() => heard).toBe(2);
 });
@@ -166,7 +208,8 @@ test("sounds can be turned off, and stay off", async ({ page }) => {
 });
 test("the docs list follows you down the page", async ({ page }) => {
   await page.goto("/docs");
-  const list = page.locator(".contents"), opener = page.getByRole("button", { name: "On this page" });
+  const list = page.locator(".contents"),
+    opener = page.getByRole("button", { name: "On this page" });
   if (await opener.isVisible()) await opener.click();
   await list.getByRole("link", { name: "options" }).click();
   await expect(page.getByRole("heading", { name: "options", exact: true })).toBeInViewport();
@@ -176,11 +219,15 @@ test("the skill command copies wherever it's pressed, even with grass behind it"
   await page.goto("/");
   await page.locator(".ends").scrollIntoViewIfNeeded();
   await page.locator(".grass[data-grown]").waitFor({ timeout: 10_000 });
-  expect(await page.locator(".command-plain").evaluate(button => {
-    button.scrollIntoView({ block: "center", behavior: "instant" });
-    const { left, right, top, bottom } = button.getBoundingClientRect();
-    return [left + 3, (left + right) / 2, right - 3].flatMap(x => [top + 3, (top + bottom) / 2, bottom - 3].map(y => button.contains(document.elementFromPoint(x, y))));
-  })).toEqual(Array(9).fill(true));
+  expect(
+    await page.locator(".command-plain").evaluate(button => {
+      button.scrollIntoView({ block: "center", behavior: "instant" });
+      const { left, right, top, bottom } = button.getBoundingClientRect();
+      return [left + 3, (left + right) / 2, right - 3].flatMap(x =>
+        [top + 3, (top + bottom) / 2, bottom - 3].map(y => button.contains(document.elementFromPoint(x, y))),
+      );
+    }),
+  ).toEqual(Array(9).fill(true));
 });
 test("the docs copy a code block", async ({ page, context, browserName }) => {
   test.skip(browserName !== "chromium");
@@ -189,14 +236,18 @@ test("the docs copy a code block", async ({ page, context, browserName }) => {
   const button = page.getByRole("button", { name: "Copy the code" }).first();
   await button.click();
   await expect(button.locator(".swap")).toHaveAttribute("data-on", "true");
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await page.locator(".code code").first().textContent());
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    await page.locator(".code code").first().textContent(),
+  );
   await expect(button.locator(".swap")).toHaveAttribute("data-on", "false");
 });
 
 test("the two buttons under the title are the same size", async ({ page }) => {
   await page.goto("/");
   for (const place of [".hero", "footer"]) {
-    const [one, two] = await Promise.all([".command", ".talk-button"].map(name => page.locator(`${place} .actions ${name}`).boundingBox()));
+    const [one, two] = await Promise.all(
+      [".command", ".talk-button"].map(name => page.locator(`${place} .actions ${name}`).boundingBox()),
+    );
     expect(Math.abs(one!.width - two!.width)).toBeLessThan(1);
     expect(Math.abs(one!.height - two!.height)).toBeLessThan(1);
   }
@@ -213,7 +264,10 @@ test("scrolls to a section by name, without asking the AI", async ({ page }) => 
   expect(sent).toHaveLength(0);
 });
 test("typing works while the browser still asks about the microphone", async ({ page }) => {
-  await page.addInitScript(() => { Object.defineProperty(navigator, "mediaDevices", { value: { getUserMedia: () => new Promise(() => {}) } }); (window as { MediaRecorder?: unknown }).MediaRecorder ??= class {}; });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "mediaDevices", { value: { getUserMedia: () => new Promise(() => {}) } });
+    (window as { MediaRecorder?: unknown }).MediaRecorder ??= class {};
+  });
   await answer(page, () => ({ kind: "answer", say: "It costs nothing." }));
   await page.goto("/");
   await page.locator(".hero .talk-button").click();
@@ -223,10 +277,19 @@ test("typing works while the browser still asks about the microphone", async ({ 
   await expect(note(page).getByText("It costs nothing.")).toBeVisible();
 });
 test("tells the server what it pressed", async ({ page }) => {
-  await answer(page, (context, steps) => steps.length === 0 ? { kind: "act", operation: "click", target: find(context, /Remove Bath/) } : { kind: "finished", say: "Removed the bath." });
+  await answer(page, (context, steps) =>
+    steps.length === 0
+      ? { kind: "act", operation: "click", target: find(context, /Remove Bath/) }
+      : { kind: "finished", say: "Removed the bath." },
+  );
   await page.goto("/");
   const record = page.waitForRequest("**/api/voice/activity");
   await page.getByRole("button", { name: "Remove the bath" }).click();
   await note(page).getByRole("button", { name: "Yes, do it" }).click();
-  expect((await record).postDataJSON()).toMatchObject({ goal: "Remove the bath", result: "finished", asked: [{ agreed: true }], steps: [{ status: "worked" }] });
+  expect((await record).postDataJSON()).toMatchObject({
+    goal: "Remove the bath",
+    result: "finished",
+    asked: [{ agreed: true }],
+    steps: [{ status: "worked" }],
+  });
 });

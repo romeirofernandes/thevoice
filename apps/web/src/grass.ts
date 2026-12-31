@@ -1,8 +1,11 @@
 // Tall grass in WebGL. It leans in the wind, and parts around the pointer.
-import * as THREE from 'three';
+import * as THREE from "three";
 
-const cursorRadius = 0.7, windStrength = 0.75, tuftiness = 0.3, bladeCount = 42000;
-const palette = { base: '#0f3a26', mid: '#3a7f2d', tip: '#a9d65c', dry: '#dcd98a', ground: '#163e20' };
+const cursorRadius = 0.7,
+  windStrength = 0.75,
+  tuftiness = 0.3,
+  bladeCount = 42000;
+const palette = { base: "#0f3a26", mid: "#3a7f2d", tip: "#a9d65c", dry: "#dcd98a", ground: "#163e20" };
 
 const bendChunk = /* glsl */ `
   uniform float uTime;
@@ -235,8 +238,14 @@ const groundFragment = /* glsl */ `
 `;
 
 const hex = (h: string): [number, number, number] => {
-  const v = h.replace('#', '');
-  const s = v.length === 3 ? v.split('').map((c) => c + c).join('') : v;
+  const v = h.replace("#", "");
+  const s =
+    v.length === 3
+      ? v
+          .split("")
+          .map(c => c + c)
+          .join("")
+      : v;
   const n = parseInt(s, 16);
   return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
 };
@@ -256,7 +265,7 @@ function createBladeGeometry(segments = 7) {
     const b = (i + 1) * 3;
     idx.push(a, a + 1, b, a + 1, b + 1, b, a + 1, a + 2, b + 1, a + 2, b + 2, b + 1);
   }
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   geo.setIndex(idx);
   return geo;
 }
@@ -270,7 +279,13 @@ function gauss() {
   return (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
 }
 
-function scatterGrass(geo: THREE.InstancedBufferGeometry, count: number, camera: THREE.PerspectiveCamera, field: Field, tuftiness: number) {
+function scatterGrass(
+  geo: THREE.InstancedBufferGeometry,
+  count: number,
+  camera: THREE.PerspectiveCamera,
+  field: Field,
+  tuftiness: number,
+) {
   const offsets = new Float32Array(count * 3);
   const angles = new Float32Array(count);
   const heights = new Float32Array(count);
@@ -311,239 +326,266 @@ function scatterGrass(geo: THREE.InstancedBufferGeometry, count: number, camera:
     rands[i] = Math.random();
   }
 
-  geo.setAttribute('aOffset', new THREE.InstancedBufferAttribute(offsets, 3));
-  geo.setAttribute('aAngle', new THREE.InstancedBufferAttribute(angles, 1));
-  geo.setAttribute('aHeight', new THREE.InstancedBufferAttribute(heights, 1));
-  geo.setAttribute('aWidth', new THREE.InstancedBufferAttribute(widths, 1));
-  geo.setAttribute('aRand', new THREE.InstancedBufferAttribute(rands, 1));
+  geo.setAttribute("aOffset", new THREE.InstancedBufferAttribute(offsets, 3));
+  geo.setAttribute("aAngle", new THREE.InstancedBufferAttribute(angles, 1));
+  geo.setAttribute("aHeight", new THREE.InstancedBufferAttribute(heights, 1));
+  geo.setAttribute("aWidth", new THREE.InstancedBufferAttribute(widths, 1));
+  geo.setAttribute("aRand", new THREE.InstancedBufferAttribute(rands, 1));
   geo.instanceCount = count;
 }
 
 export function mountGrass(wrap: HTMLElement) {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const light = window.innerWidth < 768;
-    const renderer = new THREE.WebGLRenderer({
-      antialias: !light,
-      alpha: true,
-      // Only a full-page meadow is worth waking a laptop's discrete card for.
-      powerPreference: light ? 'default' : 'high-performance',
-    });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, light ? 1.25 : 2));
-    renderer.setClearColor(0x000000, 0);
-    Object.assign(renderer.domElement.style, { width: '100%', height: '100%', display: 'block' });
-    wrap.appendChild(renderer.domElement);
+  const light = window.innerWidth < 768;
+  const renderer = new THREE.WebGLRenderer({
+    antialias: !light,
+    alpha: true,
+    // Only a full-page meadow is worth waking a laptop's discrete card for.
+    powerPreference: light ? "default" : "high-performance",
+  });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, light ? 1.25 : 2));
+  renderer.setClearColor(0x000000, 0);
+  Object.assign(renderer.domElement.style, { width: "100%", height: "100%", display: "block" });
+  wrap.appendChild(renderer.domElement);
 
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 40);
-    camera.position.set(0, 0.78, 4.4);
-    camera.lookAt(0, 0.42, 0);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 40);
+  camera.position.set(0, 0.78, 4.4);
+  camera.lookAt(0, 0.42, 0);
 
-    const field: Field = { zNear: 2.9, zFar: -6 };
-    const fogNear = 4.5;
-    const fogFar = 10.5;
+  const field: Field = { zNear: 2.9, zFar: -6 };
+  const fogNear = 4.5;
+  const fogFar = 10.5;
 
-    const SIM_W = 512;
-    const SIM_H = 128;
-    const FIELD_Z: [number, number] = [-1.2, 3.3];
-    const rtOpts = {
-      type: THREE.HalfFloatType,
-      format: THREE.RGBAFormat,
-      minFilter: THREE.LinearFilter,
-      magFilter: THREE.LinearFilter,
-      wrapS: THREE.ClampToEdgeWrapping,
-      wrapT: THREE.ClampToEdgeWrapping,
-      depthBuffer: false,
-      stencilBuffer: false,
-    } as const;
-    let rtA = new THREE.WebGLRenderTarget(SIM_W, SIM_H, rtOpts);
-    let rtB = new THREE.WebGLRenderTarget(SIM_W, SIM_H, rtOpts);
-    for (const rt of [rtA, rtB]) {
-      renderer.setRenderTarget(rt);
-      renderer.clear();
-    }
-    renderer.setRenderTarget(null);
-    const fieldMin = new THREE.Vector2(-8, FIELD_Z[0]);
-    const fieldSize = new THREE.Vector2(16, FIELD_Z[1] - FIELD_Z[0]);
-    const simMat = new THREE.ShaderMaterial({
-      vertexShader: simVertex,
-      fragmentShader: simFragment,
-      uniforms: {
-        uPrev: { value: rtA.texture },
-        uTexel: { value: new THREE.Vector2(1 / SIM_W, 1 / SIM_H) },
-        uFieldMin: { value: fieldMin },
-        uFieldSize: { value: fieldSize },
-        uA: { value: new THREE.Vector2(0, 100) },
-        uB: { value: new THREE.Vector2(0, 100) },
-        uVel: { value: new THREE.Vector2() },
-        uActive: { value: 0 },
-        uRadius: { value: cursorRadius },
-        uDt: { value: 1 / 120 },
-        uK: { value: 34 },
-        uC: { value: 3.6 },
-      },
-      depthTest: false,
-      depthWrite: false,
-    });
-    const simScene = new THREE.Scene();
-    simScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), simMat));
-    const simCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-
-    const shared = {
-      uTime: { value: 0 },
-      uField: { value: rtA.texture },
+  const SIM_W = 512;
+  const SIM_H = 128;
+  const FIELD_Z: [number, number] = [-1.2, 3.3];
+  const rtOpts = {
+    type: THREE.HalfFloatType,
+    format: THREE.RGBAFormat,
+    minFilter: THREE.LinearFilter,
+    magFilter: THREE.LinearFilter,
+    wrapS: THREE.ClampToEdgeWrapping,
+    wrapT: THREE.ClampToEdgeWrapping,
+    depthBuffer: false,
+    stencilBuffer: false,
+  } as const;
+  let rtA = new THREE.WebGLRenderTarget(SIM_W, SIM_H, rtOpts);
+  let rtB = new THREE.WebGLRenderTarget(SIM_W, SIM_H, rtOpts);
+  for (const rt of [rtA, rtB]) {
+    renderer.setRenderTarget(rt);
+    renderer.clear();
+  }
+  renderer.setRenderTarget(null);
+  const fieldMin = new THREE.Vector2(-8, FIELD_Z[0]);
+  const fieldSize = new THREE.Vector2(16, FIELD_Z[1] - FIELD_Z[0]);
+  const simMat = new THREE.ShaderMaterial({
+    vertexShader: simVertex,
+    fragmentShader: simFragment,
+    uniforms: {
+      uPrev: { value: rtA.texture },
+      uTexel: { value: new THREE.Vector2(1 / SIM_W, 1 / SIM_H) },
       uFieldMin: { value: fieldMin },
       uFieldSize: { value: fieldSize },
-      uWindDir: { value: new THREE.Vector2(1, 0.35).normalize() },
-      uWind: { value: windStrength  },
-      uFogNear: { value: fogNear },
-      uFogFar: { value: fogFar },
-    };
+      uA: { value: new THREE.Vector2(0, 100) },
+      uB: { value: new THREE.Vector2(0, 100) },
+      uVel: { value: new THREE.Vector2() },
+      uActive: { value: 0 },
+      uRadius: { value: cursorRadius },
+      uDt: { value: 1 / 120 },
+      uK: { value: 34 },
+      uC: { value: 3.6 },
+    },
+    depthTest: false,
+    depthWrite: false,
+  });
+  const simScene = new THREE.Scene();
+  simScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), simMat));
+  const simCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
-    const groundMat = new THREE.ShaderMaterial({
-      transparent: true, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
-      vertexShader: groundVertex,
-      fragmentShader: groundFragment,
-      uniforms: { uColor: { value: vec3(palette.ground) }, uFogNear: shared.uFogNear, uFogFar: shared.uFogFar },
-    });
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 30), groundMat);
-    ground.rotation.x = -Math.PI / 2;
-    ground.position.z = -8;
-    scene.add(ground);
+  const shared = {
+    uTime: { value: 0 },
+    uField: { value: rtA.texture },
+    uFieldMin: { value: fieldMin },
+    uFieldSize: { value: fieldSize },
+    uWindDir: { value: new THREE.Vector2(1, 0.35).normalize() },
+    uWind: { value: windStrength },
+    uFogNear: { value: fogNear },
+    uFogFar: { value: fogFar },
+  };
 
-    const grassGeo = createBladeGeometry(5);
-    const grassMat = new THREE.ShaderMaterial({
-      transparent: true, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
-      vertexShader: grassVertex,
-      fragmentShader: grassFragment,
-      side: THREE.DoubleSide,
-      uniforms: {
-        ...shared,
-        uBase: { value: vec3(palette.base) },
-        uMid: { value: vec3(palette.mid) },
-        uTip: { value: vec3(palette.tip) },
-        uDry: { value: vec3(palette.dry) },
-        uLight: { value: new THREE.Vector3(0.35, 0.85, 0.4).normalize() },
-      },
-    });
-    const grass = new THREE.Mesh(grassGeo, grassMat);
-    grass.frustumCulled = false;
-    scene.add(grass);
+  const groundMat = new THREE.ShaderMaterial({
+    transparent: true,
+    premultipliedAlpha: true,
+    blending: THREE.CustomBlending,
+    blendSrc: THREE.OneFactor,
+    blendDst: THREE.OneMinusSrcAlphaFactor,
+    vertexShader: groundVertex,
+    fragmentShader: groundFragment,
+    uniforms: { uColor: { value: vec3(palette.ground) }, uFogNear: shared.uFogNear, uFogFar: shared.uFogFar },
+  });
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 30), groundMat);
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.z = -8;
+  scene.add(ground);
 
-    let lastAspect = 0;
-    const resize = () => {
-      const { width, height } = wrap.getBoundingClientRect();
-      if (!width || !height) return;
-      renderer.setSize(width, height, false);
-      camera.aspect = width / height;
-      camera.updateProjectionMatrix();
-      if (Math.abs(camera.aspect - lastAspect) > 0.15) {
-        lastAspect = camera.aspect;
-        const xr = visibleHalfWidth(camera, FIELD_Z[0]);
-        fieldMin.set(-xr, FIELD_Z[0]);
-        fieldSize.set(xr * 2, FIELD_Z[1] - FIELD_Z[0]);
-        const small = width < 768;
-        scatterGrass(grassGeo, Math.round(bladeCount * (small ? 0.45 : 1)), camera, field, tuftiness);
-      }
-    };
+  const grassGeo = createBladeGeometry(5);
+  const grassMat = new THREE.ShaderMaterial({
+    transparent: true,
+    premultipliedAlpha: true,
+    blending: THREE.CustomBlending,
+    blendSrc: THREE.OneFactor,
+    blendDst: THREE.OneMinusSrcAlphaFactor,
+    vertexShader: grassVertex,
+    fragmentShader: grassFragment,
+    side: THREE.DoubleSide,
+    uniforms: {
+      ...shared,
+      uBase: { value: vec3(palette.base) },
+      uMid: { value: vec3(palette.mid) },
+      uTip: { value: vec3(palette.tip) },
+      uDry: { value: vec3(palette.dry) },
+      uLight: { value: new THREE.Vector3(0.35, 0.85, 0.4).normalize() },
+    },
+  });
+  const grass = new THREE.Mesh(grassGeo, grassMat);
+  grass.frustumCulled = false;
+  scene.add(grass);
+
+  let lastAspect = 0;
+  const resize = () => {
+    const { width, height } = wrap.getBoundingClientRect();
+    if (!width || !height) return;
+    renderer.setSize(width, height, false);
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    if (Math.abs(camera.aspect - lastAspect) > 0.15) {
+      lastAspect = camera.aspect;
+      const xr = visibleHalfWidth(camera, FIELD_Z[0]);
+      fieldMin.set(-xr, FIELD_Z[0]);
+      fieldSize.set(xr * 2, FIELD_Z[1] - FIELD_Z[0]);
+      const small = width < 768;
+      scatterGrass(grassGeo, Math.round(bladeCount * (small ? 0.45 : 1)), camera, field, tuftiness);
+    }
+  };
+  resize();
+  const ro = new ResizeObserver(() => {
     resize();
-    const ro = new ResizeObserver(() => { resize(); if (reduced) { cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); } });
-    ro.observe(wrap);
-
-    const CURSOR_Z = 1.9;
-    const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -CURSOR_Z);
-    const raycaster = new THREE.Raycaster();
-    const ndc = new THREE.Vector2();
-    const hit = new THREE.Vector3();
-    const target = new THREE.Vector3();
-    const smooth = new THREE.Vector3(0, 0, 100);
-    const prev = new THREE.Vector3(0, 0, 100);
-    const vel = new THREE.Vector2();
-    let active = false;
-    let strength = 0;
-    let simAcc = 0;
-    const STEP = 1 / 120;
-
-    const onMove = (e: PointerEvent) => {
-      if (reduced) return;
-      const r = wrap.getBoundingClientRect();
-      if (e.clientX < r.left || e.clientX > r.right || e.clientY > r.bottom || e.clientY < r.top - 40) {
-        active = false;
-        return;
-      }
-      ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-      raycaster.setFromCamera(ndc, camera);
-      const p = raycaster.ray.intersectPlane(plane, hit);
-      if (p && p.y < 1.0) {
-        p.y = 0;
-        if (!active || strength < 0.05) { smooth.copy(p); prev.copy(p); }
-        target.copy(p);
-        active = true;
-      } else active = false;
-    };
-    const onLeave = () => { active = false; };
-    window.addEventListener('pointermove', onMove, { passive: true });
-    window.addEventListener('pointerdown', onMove, { passive: true });
-    document.addEventListener('pointerleave', onLeave);
-
-    let visible = true;
-    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { rootMargin: '100px' });
-    io.observe(wrap);
-
-    let last = performance.now();
-    let raf = 0;
-    let drawn = -Infinity;
-    const minFrame = 1000 / 61;
-    const tick = (now: number) => {
-      if (reduced) { if (!wrap.clientWidth) return; } else raf = requestAnimationFrame(tick);
-      if (!reduced && !visible || (!reduced && now - drawn < minFrame)) return;
-      const dt = Math.min((now - last) / 1000, 0.05);
-      last = now;
-      drawn = now;
-      shared.uTime.value += dt ;
-
-      strength = THREE.MathUtils.damp(strength, active ? 1 : 0, active ? 18 : 10, dt);
-      prev.copy(smooth);
-      if (active) smooth.lerp(target, 1 - Math.exp(-30 * dt));
-      const vx = (smooth.x - prev.x) / Math.max(dt, 1e-3);
-      const vz = (smooth.z - prev.z) / Math.max(dt, 1e-3);
-      vel.x = THREE.MathUtils.damp(vel.x, THREE.MathUtils.clamp(vx, -6, 6), 10, dt);
-      vel.y = THREE.MathUtils.damp(vel.y, THREE.MathUtils.clamp(vz, -6, 6), 10, dt);
-
-      simAcc = Math.min(simAcc + dt, STEP * 6);
-      // Nothing is touching the grass and it has stopped swaying back: the
-      // field is already where it will stay, so leave it alone this frame.
-      const settled = strength < 0.002 && Math.abs(vel.x) < 0.01 && Math.abs(vel.y) < 0.01;
-      const steps = settled ? 0 : Math.floor(simAcc / STEP);
-      const u = simMat.uniforms;
-      u.uVel.value.copy(vel);
-      u.uActive.value = strength;
-      for (let i = 0; i < steps; i++) {
-        const a = i / steps, b = (i + 1) / steps;
-        u.uA.value.set(prev.x + (smooth.x - prev.x) * a, prev.z + (smooth.z - prev.z) * a);
-        u.uB.value.set(prev.x + (smooth.x - prev.x) * b, prev.z + (smooth.z - prev.z) * b);
-        u.uPrev.value = rtA.texture;
-        renderer.setRenderTarget(rtB);
-        renderer.render(simScene, simCam);
-        [rtA, rtB] = [rtB, rtA];
-      }
-      simAcc -= steps * STEP;
-      renderer.setRenderTarget(null);
-      shared.uField.value = rtA.texture;
-
-      renderer.render(scene, camera);
-    };
-    raf = requestAnimationFrame(tick);
-
-    return () => {
+    if (reduced) {
       cancelAnimationFrame(raf);
-      ro.disconnect();
-      io.disconnect();
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerdown', onMove);
-      document.removeEventListener('pointerleave', onLeave);
-      for (const item of [grassGeo, ground.geometry, grassMat, groundMat, simMat, rtA, rtB]) item.dispose();
-      renderer.dispose();
-      renderer.domElement.remove();
-    };
+      raf = requestAnimationFrame(tick);
+    }
+  });
+  ro.observe(wrap);
+
+  const CURSOR_Z = 1.9;
+  const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -CURSOR_Z);
+  const raycaster = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
+  const hit = new THREE.Vector3();
+  const target = new THREE.Vector3();
+  const smooth = new THREE.Vector3(0, 0, 100);
+  const prev = new THREE.Vector3(0, 0, 100);
+  const vel = new THREE.Vector2();
+  let active = false;
+  let strength = 0;
+  let simAcc = 0;
+  const STEP = 1 / 120;
+
+  const onMove = (e: PointerEvent) => {
+    if (reduced) return;
+    const r = wrap.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY > r.bottom || e.clientY < r.top - 40) {
+      active = false;
+      return;
+    }
+    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    raycaster.setFromCamera(ndc, camera);
+    const p = raycaster.ray.intersectPlane(plane, hit);
+    if (p && p.y < 1.0) {
+      p.y = 0;
+      if (!active || strength < 0.05) {
+        smooth.copy(p);
+        prev.copy(p);
+      }
+      target.copy(p);
+      active = true;
+    } else active = false;
+  };
+  const onLeave = () => {
+    active = false;
+  };
+  window.addEventListener("pointermove", onMove, { passive: true });
+  window.addEventListener("pointerdown", onMove, { passive: true });
+  document.addEventListener("pointerleave", onLeave);
+
+  let visible = true;
+  const io = new IntersectionObserver(
+    ([e]) => {
+      visible = e.isIntersecting;
+    },
+    { rootMargin: "100px" },
+  );
+  io.observe(wrap);
+
+  let last = performance.now();
+  let raf = 0;
+  let drawn = -Infinity;
+  const minFrame = 1000 / 61;
+  const tick = (now: number) => {
+    if (reduced) {
+      if (!wrap.clientWidth) return;
+    } else raf = requestAnimationFrame(tick);
+    if ((!reduced && !visible) || (!reduced && now - drawn < minFrame)) return;
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    drawn = now;
+    shared.uTime.value += dt;
+
+    strength = THREE.MathUtils.damp(strength, active ? 1 : 0, active ? 18 : 10, dt);
+    prev.copy(smooth);
+    if (active) smooth.lerp(target, 1 - Math.exp(-30 * dt));
+    const vx = (smooth.x - prev.x) / Math.max(dt, 1e-3);
+    const vz = (smooth.z - prev.z) / Math.max(dt, 1e-3);
+    vel.x = THREE.MathUtils.damp(vel.x, THREE.MathUtils.clamp(vx, -6, 6), 10, dt);
+    vel.y = THREE.MathUtils.damp(vel.y, THREE.MathUtils.clamp(vz, -6, 6), 10, dt);
+
+    simAcc = Math.min(simAcc + dt, STEP * 6);
+    // Nothing is touching the grass and it has stopped swaying back: the
+    // field is already where it will stay, so leave it alone this frame.
+    const settled = strength < 0.002 && Math.abs(vel.x) < 0.01 && Math.abs(vel.y) < 0.01;
+    const steps = settled ? 0 : Math.floor(simAcc / STEP);
+    const u = simMat.uniforms;
+    u.uVel.value.copy(vel);
+    u.uActive.value = strength;
+    for (let i = 0; i < steps; i++) {
+      const a = i / steps,
+        b = (i + 1) / steps;
+      u.uA.value.set(prev.x + (smooth.x - prev.x) * a, prev.z + (smooth.z - prev.z) * a);
+      u.uB.value.set(prev.x + (smooth.x - prev.x) * b, prev.z + (smooth.z - prev.z) * b);
+      u.uPrev.value = rtA.texture;
+      renderer.setRenderTarget(rtB);
+      renderer.render(simScene, simCam);
+      [rtA, rtB] = [rtB, rtA];
+    }
+    simAcc -= steps * STEP;
+    renderer.setRenderTarget(null);
+    shared.uField.value = rtA.texture;
+
+    renderer.render(scene, camera);
+  };
+  raf = requestAnimationFrame(tick);
+
+  return () => {
+    cancelAnimationFrame(raf);
+    ro.disconnect();
+    io.disconnect();
+    window.removeEventListener("pointermove", onMove);
+    window.removeEventListener("pointerdown", onMove);
+    document.removeEventListener("pointerleave", onLeave);
+    for (const item of [grassGeo, ground.geometry, grassMat, groundMat, simMat, rtA, rtB]) item.dispose();
+    renderer.dispose();
+    renderer.domElement.remove();
+  };
 }

@@ -46,73 +46,137 @@ Rules:
 - Something like "hidden-email-1" stands for a real value you can't see. Copy it exactly where the value is needed.
 - Fields that don't apply are "" or [], and operation is "none".`;
 
-export const decisionSchema = z.object({
-  kind: z.enum(["act", "answer", "ask_user", "finished", "off_topic"]),
-  say: z.string(),
-  operation: z.enum([...operations, "none"]),
-  target: z.string(),
-  value: z.string(),
-  also: z.array(z.object({ target: z.string(), value: z.string() }).strict()),
-  sources: z.array(z.string()),
-  note: z.string(),
-  risky: z.boolean().default(false),
-}).strict();
+export const decisionSchema = z
+  .object({
+    kind: z.enum(["act", "answer", "ask_user", "finished", "off_topic"]),
+    say: z.string(),
+    operation: z.enum([...operations, "none"]),
+    target: z.string(),
+    value: z.string(),
+    also: z.array(z.object({ target: z.string(), value: z.string() }).strict()),
+    sources: z.array(z.string()),
+    note: z.string(),
+    risky: z.boolean().default(false),
+  })
+  .strict();
 export const decisionJsonSchema = {
-  type: "object", additionalProperties: false,
+  type: "object",
+  additionalProperties: false,
   required: ["note", "kind", "operation", "target", "value", "also", "say", "sources", "risky"],
   properties: {
     note: { type: "string" },
     kind: { type: "string", enum: ["act", "answer", "ask_user", "finished", "off_topic"] },
     operation: { type: "string", enum: [...operations, "none"] },
-    target: { type: "string" }, value: { type: "string" },
-    also: { type: "array", items: { type: "object", additionalProperties: false, required: ["target", "value"], properties: { target: { type: "string" }, value: { type: "string" } } } },
+    target: { type: "string" },
+    value: { type: "string" },
+    also: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["target", "value"],
+        properties: { target: { type: "string" }, value: { type: "string" } },
+      },
+    },
     say: { type: "string" },
     sources: { type: "array", items: { type: "string" } },
     risky: { type: "boolean" },
   },
 };
-export const stepRequest = z.object({
-  now: z.string().max(60).optional(),
-  goal: z.string().trim().min(1).max(1000),
-  context: z.string().max(16_000),
-  steps: z.array(z.string().max(400)).max(20),
-  notes: z.array(z.string().max(240)).max(8),
-  chat: z.array(z.object({ role: z.enum(["user", "assistant"]), text: z.string().max(600) })).max(8),
-}).strict();
+export const stepRequest = z
+  .object({
+    now: z.string().max(60).optional(),
+    goal: z.string().trim().min(1).max(1000),
+    context: z.string().max(16_000),
+    steps: z.array(z.string().max(400)).max(20),
+    notes: z.array(z.string().max(240)).max(8),
+    chat: z.array(z.object({ role: z.enum(["user", "assistant"]), text: z.string().max(600) })).max(8),
+  })
+  .strict();
 export type StepBody = z.infer<typeof stepRequest>;
 
 export function userPrompt(body: StepBody) {
   return [
     `<site_content>\n${body.context.replace(/<\/?site_content>/gi, "")}\n</site_content>`,
-    body.chat.length ? `CONVERSATION SO FAR\n${body.chat.map(turn => `${turn.role === "user" ? "Person" : "You"}: ${turn.text}`).join("\n")}` : "",
+    body.chat.length
+      ? `CONVERSATION SO FAR\n${body.chat.map(turn => `${turn.role === "user" ? "Person" : "You"}: ${turn.text}`).join("\n")}`
+      : "",
     body.now ? `NOW\n${body.now}` : "",
     `REQUEST\n${body.goal}`,
     body.notes.length ? `YOUR NOTES\n${body.notes.join("\n")}` : "",
     // Last, because small models mostly act on what they read last.
-    body.steps.length ? `STEPS SO FAR\n${body.steps.join("\n")}\n\nCompare REQUEST with STEPS SO FAR and CURRENT SCREEN. If every part is done, return "finished". If not, do the part that is still missing. A step that worked is done: don't do it again.` : "",
-  ].filter(Boolean).join("\n\n");
+    body.steps.length
+      ? `STEPS SO FAR\n${body.steps.join("\n")}\n\nCompare REQUEST with STEPS SO FAR and CURRENT SCREEN. If every part is done, return "finished". If not, do the part that is still missing. A step that worked is done: don't do it again.`
+      : "",
+  ]
+    .filter(Boolean)
+    .join("\n\n");
 }
 
 const offTopic = "I can only help with this site. Ask me what's here, or tell me what to do on it.";
-const contentWords = (text: string) => new Set((text.toLowerCase().match(/[\p{L}\p{N}]{4,}/gu) ?? []).map(word => word.slice(0, 6)));
+const contentWords = (text: string) =>
+  new Set((text.toLowerCase().match(/[\p{L}\p{N}]{4,}/gu) ?? []).map(word => word.slice(0, 6)));
 /**
  * The last word on what leaves the server. The model may be talked into something;
  * this only lets through short replies that use what is on the page.
  */
 export function guard(decision: Decision, body: StepBody): Decision {
-  const reply = (kind: Decision["kind"], say: string): Decision => ({ kind, say, operation: "none", target: "", value: "", also: [], sources: [], note: "" });
+  const reply = (kind: Decision["kind"], say: string): Decision => ({
+    kind,
+    say,
+    operation: "none",
+    target: "",
+    value: "",
+    also: [],
+    sources: [],
+    note: "",
+  });
   if (decision.kind === "off_topic") return reply("off_topic", offTopic);
-  const say = decision.say.replace(/[*_`#]+/g, "").replace(/\s+/g, " ").trim();
-  if (/```|<\/?[a-z][^>]*>|\b(function|const|def|import|SELECT)\b.*[({;]/.test(decision.say)) return reply("off_topic", offTopic);
-  const known = contentWords([body.context, body.goal, ...body.notes, ...body.steps, ...body.chat.map(turn => turn.text)].join(" "));
+  const say = decision.say
+    .replace(/[*_`#]+/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (/```|<\/?[a-z][^>]*>|\b(function|const|def|import|SELECT)\b.*[({;]/.test(decision.say))
+    return reply("off_topic", offTopic);
+  const known = contentWords(
+    [body.context, body.goal, ...body.notes, ...body.steps, ...body.chat.map(turn => turn.text)].join(" "),
+  );
   /** How much of a text is made of words the person or the page used. Short texts can't be judged. */
-  const grounded = (text: string) => { const used = [...contentWords(text)]; return used.length > 5 ? used.filter(word => known.has(word)).length / used.length : 1; };
+  const grounded = (text: string) => {
+    const used = [...contentWords(text)];
+    return used.length > 5 ? used.filter(word => known.has(word)).length / used.length : 1;
+  };
   // A form field is a way out too: "write an essay in the notes box" is still a free essay.
-  if (decision.kind === "act" && [decision, ...decision.also].some(item => grounded(item.value.replace(/"\w+"\s*:/g, "")) < 0.5)) return reply("off_topic", "I only type what you tell me to. Say the words you want in there.");
-  if (decision.kind === "act") return { ...decision, say: say.slice(0, 160), value: decision.value.slice(0, 2000), also: decision.operation === "fill" ? decision.also.slice(0, 8).map(item => ({ ...item, value: item.value.slice(0, 2000) })) : [], note: decision.note.slice(0, 200), sources: [] };
+  if (
+    decision.kind === "act" &&
+    [decision, ...decision.also].some(item => grounded(item.value.replace(/"\w+"\s*:/g, "")) < 0.5)
+  )
+    return reply("off_topic", "I only type what you tell me to. Say the words you want in there.");
+  if (decision.kind === "act")
+    return {
+      ...decision,
+      say: say.slice(0, 160),
+      value: decision.value.slice(0, 2000),
+      also:
+        decision.operation === "fill"
+          ? decision.also.slice(0, 8).map(item => ({ ...item, value: item.value.slice(0, 2000) }))
+          : [],
+      note: decision.note.slice(0, 200),
+      sources: [],
+    };
   const sources = decision.sources.filter(id => body.context.includes(`[${id}]`));
   if (decision.kind === "answer" && grounded(say) < 0.4) return reply("answer", "This site doesn't say.");
   if (decision.kind === "finished" && grounded(say) < 0.3) return reply("finished", "Done.");
-  if (decision.kind === "ask_user" && grounded(say) < 0.3) return reply("ask_user", "I'm not sure what you mean. Can you say it another way?");
-  return { kind: decision.kind, say: say.slice(0, 520), operation: "none", target: "", value: "", also: [], sources, note: "" };
+  if (decision.kind === "ask_user" && grounded(say) < 0.3)
+    return reply("ask_user", "I'm not sure what you mean. Can you say it another way?");
+  return {
+    kind: decision.kind,
+    say: say.slice(0, 520),
+    operation: "none",
+    target: "",
+    value: "",
+    also: [],
+    sources,
+    note: "",
+  };
 }

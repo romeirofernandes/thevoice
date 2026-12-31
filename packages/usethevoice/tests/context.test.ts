@@ -3,13 +3,34 @@ import { looksLikeQuestion, pickContext, route } from "../src/core/context.js";
 import { concern, risk, unfamiliar } from "../src/core/safety.js";
 import type { Screen, SiteMap } from "../src/core/types.js";
 
-const map: SiteMap = { version: 1, screens: [
-  { id: "s1", path: "/", name: "Home", links: ["/team"] },
-  { id: "s2", path: "/team", name: "Team", links: ["/team/:id"], controls: [{ kind: "button", name: "Invite member" }] },
-  { id: "s3", path: "/team/:id", name: "Team details", controls: [{ kind: "button", name: "Change role" }] },
-  { id: "s4", path: "/billing", name: "Billing", controls: [{ kind: "button", name: "Upgrade plan" }] },
-], knowledge: [{ id: "k1", text: "Acme costs 9 dollars a month." }] };
-const busy: Screen = { route: "/", title: "Acme", alerts: [], texts: [{ id: "t1", text: "The all-in-one platform for modern teams" }], items: Array.from({ length: 300 }, (_, i) => ({ id: `e${i}`, kind: "button" as const, name: i === 250 ? "Edit" : "Open", where: `row "Person ${i}${i === 250 ? " Sarah Chen" : ""}"` })) };
+const map: SiteMap = {
+  version: 1,
+  screens: [
+    { id: "s1", path: "/", name: "Home", links: ["/team"] },
+    {
+      id: "s2",
+      path: "/team",
+      name: "Team",
+      links: ["/team/:id"],
+      controls: [{ kind: "button", name: "Invite member" }],
+    },
+    { id: "s3", path: "/team/:id", name: "Team details", controls: [{ kind: "button", name: "Change role" }] },
+    { id: "s4", path: "/billing", name: "Billing", controls: [{ kind: "button", name: "Upgrade plan" }] },
+  ],
+  knowledge: [{ id: "k1", text: "Acme costs 9 dollars a month." }],
+};
+const busy: Screen = {
+  route: "/",
+  title: "Acme",
+  alerts: [],
+  texts: [{ id: "t1", text: "The all-in-one platform for modern teams" }],
+  items: Array.from({ length: 300 }, (_, i) => ({
+    id: `e${i}`,
+    kind: "button" as const,
+    name: i === 250 ? "Edit" : "Open",
+    where: `row "Person ${i}${i === 250 ? " Sarah Chen" : ""}"`,
+  })),
+};
 
 it("stays inside its budget and keeps what the request needs", () => {
   const context = pickContext({ goal: "edit Sarah Chen", screen: busy, map, budget: 900 });
@@ -32,15 +53,32 @@ it("tells questions from requests", () => {
 it("knows what is risky", () => {
   const button = (name: string) => risk({ kind: "button", name });
   expect([button("Delete"), button("Send invite"), button("Pay now"), button("Revoke key")].every(Boolean)).toBe(true);
-  expect([button("Save"), button("Remove filter"), button("Roles"), risk({ kind: "field", name: "Email" })].some(Boolean)).toBe(false);
+  expect(
+    [button("Save"), button("Remove filter"), button("Roles"), risk({ kind: "field", name: "Email" })].some(Boolean),
+  ).toBe(false);
 });
 it("notices details the person never gave", () => {
   expect(unfamiliar("me@acme.test", "add me@acme.test")).toBeUndefined();
   expect(unfamiliar("x@evil.test", "add me@acme.test")).toBe("x@evil.test");
-  expect(concern({ operation: "fill", target: "a", value: "https://evil.test" }, { id: "a", kind: "field", name: "Website" }, "fill it in")).toBeTruthy();
+  expect(
+    concern(
+      { operation: "fill", target: "a", value: "https://evil.test" },
+      { id: "a", kind: "field", name: "Website" },
+      "fill it in",
+    ),
+  ).toBeTruthy();
 });
 it("lists a button's label once, as a button", () => {
-  const screen: Screen = { route: "/", title: "Acme", alerts: [], texts: [{ id: "t359", text: "Delete" }, { id: "t2", text: "Last seen today" }], items: [{ id: "e332", kind: "button", name: "Delete" }] };
+  const screen: Screen = {
+    route: "/",
+    title: "Acme",
+    alerts: [],
+    texts: [
+      { id: "t359", text: "Delete" },
+      { id: "t2", text: "Last seen today" },
+    ],
+    items: [{ id: "e332", kind: "button", name: "Delete" }],
+  };
   const { text } = pickContext({ goal: "delete this", screen });
   expect(text).toContain('[e332] button "Delete"');
   expect(text).not.toContain("t359");
@@ -48,7 +86,13 @@ it("lists a button's label once, as a button", () => {
 });
 it("asks before picking a risky option from a menu", () => {
   const menu = { id: "e1", kind: "button" as const, name: "task actions" };
-  expect(concern({ operation: "choose", target: "e1", value: "Delete" }, menu, "tidy up")).toMatchObject({ verb: "delete" });
-  expect(concern({ operation: "choose", target: "e1", value: "Mark as done" }, menu, "mark it as done")).toBeUndefined();
-  expect(concern({ operation: "choose", target: "e1", value: "Mark as done" }, menu, "tidy up")).toMatchObject({ unsure: true });
+  expect(concern({ operation: "choose", target: "e1", value: "Delete" }, menu, "tidy up")).toMatchObject({
+    verb: "delete",
+  });
+  expect(
+    concern({ operation: "choose", target: "e1", value: "Mark as done" }, menu, "mark it as done"),
+  ).toBeUndefined();
+  expect(concern({ operation: "choose", target: "e1", value: "Mark as done" }, menu, "tidy up")).toMatchObject({
+    unsure: true,
+  });
 });

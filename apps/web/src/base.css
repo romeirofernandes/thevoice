@@ -4,8 +4,17 @@
 @import "tailwindcss/utilities.css" layer(utilities) source(none);
 @source "./beui";
 @import "./paint/first.css";
-@font-face { font-family: Chicle; src: url("/fonts/chicle.woff2") format("woff2"); font-display: swap; }
-@font-face { font-family: Onest; src: url("/fonts/onest.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face {
+  font-family: Chicle;
+  src: url("/fonts/chicle.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: Onest;
+  src: url("/fonts/onest.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
 
 :root {
   --cream: #fff9e4;
@@ -23,45 +32,202 @@
 
 /* The names the components use for their colours. */
 @theme inline {
-  --color-foreground: var(--ink); --color-background: var(--cream); --color-card: var(--cream-2); --color-muted: var(--cream-2); --color-muted-foreground: var(--ink-2);
-  --color-primary: var(--ink); --color-primary-foreground: var(--cream); --color-border: var(--line); --color-ring: var(--ink);
+  --color-foreground: var(--ink);
+  --color-background: var(--cream);
+  --color-card: var(--cream-2);
+  --color-muted: var(--cream-2);
+  --color-muted-foreground: var(--ink-2);
+  --color-primary: var(--ink);
+  --color-primary-foreground: var(--cream);
+  --color-border: var(--line);
+  --color-ring: var(--ink);
 }
 @layer base {
-  html { overscroll-behavior: none; }
-  *, *::before, *::after { box-sizing: border-box; }
-  h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote { margin: 0; padding: 0; }
-  ul, ol { list-style: none; }
-  button, input { font: inherit; color: inherit; }
-  button { user-select: none; -webkit-user-select: none; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
-  button:disabled { cursor: default; }
-  a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+  html {
+    overscroll-behavior: none;
+  }
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  h1,
+  h2,
+  h3,
+  p,
+  ul,
+  ol,
+  dl,
+  dd,
+  figure,
+  blockquote {
+    margin: 0;
+    padding: 0;
+  }
+  ul,
+  ol {
+    list-style: none;
+  }
+  button,
+  input {
+    font: inherit;
+    color: inherit;
+  }
+  button {
+    user-select: none;
+    -webkit-user-select: none;
+    border: 0;
+    background: none;
+    padding: 0;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  button:disabled {
+    cursor: default;
+  }
+  a {
+    color: inherit;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
 }
 
 /* Three layers, each one there before the next: a blur that comes with the styles, a picture, and the one that moves. */
-.meadow { position: absolute; inset: 0; overflow: clip; }
-.meadow img, .meadow canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.meadow img { object-fit: cover; }
-.meadow canvas { opacity: 0; transition: opacity 500ms ease; }
-.meadow canvas[data-ready] { opacity: 1; }
+.meadow {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+}
+.meadow img,
+.meadow canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.meadow img {
+  object-fit: cover;
+}
+.meadow canvas {
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+.meadow canvas[data-ready] {
+  opacity: 1;
+}
 
 /* One icon turning into another, and words only a screen reader gets. */
-.quiet { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.swap { display: grid; }
-.swap > * { grid-area: 1 / 1; transition: opacity 180ms var(--out), scale 180ms var(--out), filter 180ms var(--out); }
-.swap > :last-child, .swap[data-on="true"] > :first-child { opacity: 0; scale: 0.6; filter: blur(3px); }
-.swap[data-on="true"] > :last-child { opacity: 1; scale: 1; filter: none; }
+.quiet {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.swap {
+  display: grid;
+}
+.swap > * {
+  grid-area: 1 / 1;
+  transition:
+    opacity 180ms var(--out),
+    scale 180ms var(--out),
+    filter 180ms var(--out);
+}
+.swap > :last-child,
+.swap[data-on="true"] > :first-child {
+  opacity: 0;
+  scale: 0.6;
+  filter: blur(3px);
+}
+.swap[data-on="true"] > :last-child {
+  opacity: 1;
+  scale: 1;
+  filter: none;
+}
 
 /* How both pages end: the name, sunk in tall grass. */
-.glide { background: var(--cream-2); border-radius: 18px; }
-.lawn { position: relative; height: clamp(440px, 52vw, 760px); margin-top: -10px; }
-.sunk { position: absolute; left: 50%; bottom: 47%; translate: -50% 0; font: 400 clamp(7.5rem, 27vw, 26.875rem)/0.74 var(--display); letter-spacing: -0.015em; color: var(--yolk); white-space: nowrap; user-select: none; }
-.grass { position: absolute; inset: 0; opacity: 0; transition: opacity 500ms ease; mask: linear-gradient(#0000 34%, #000 50%); }
-.grass[data-grown] { opacity: 1; }
-.ends { width: max-content; flex-direction: row; position: absolute; bottom: max(26px, env(safe-area-inset-bottom)); left: 50%; translate: -50% 0; display: flex; gap: 2px; padding: 5px; border-radius: 28px; background: var(--cream); font-weight: 650; box-shadow: 0 8px 20px -6px #0a261466; }
-.ends a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 22px; text-decoration: none; white-space: nowrap; }
-@media (max-width: 620px) { .sunk { bottom: 57%; } .ends a { padding: 0 16px; } }
+.glide {
+  background: var(--cream-2);
+  border-radius: 18px;
+}
+.lawn {
+  position: relative;
+  height: clamp(440px, 52vw, 760px);
+  margin-top: -10px;
+}
+.sunk {
+  position: absolute;
+  left: 50%;
+  bottom: 47%;
+  translate: -50% 0;
+  font: 400 clamp(7.5rem, 27vw, 26.875rem)/0.74 var(--display);
+  letter-spacing: -0.015em;
+  color: var(--yolk);
+  white-space: nowrap;
+  user-select: none;
+}
+.grass {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 500ms ease;
+  mask: linear-gradient(#0000 34%, #000 50%);
+}
+.grass[data-grown] {
+  opacity: 1;
+}
+.ends {
+  width: max-content;
+  flex-direction: row;
+  position: absolute;
+  bottom: max(26px, env(safe-area-inset-bottom));
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  gap: 2px;
+  padding: 5px;
+  border-radius: 28px;
+  background: var(--cream);
+  font-weight: 650;
+  box-shadow: 0 8px 20px -6px #0a261466;
+}
+.ends a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 22px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+@media (max-width: 620px) {
+  .sunk {
+    bottom: 57%;
+  }
+  .ends a {
+    padding: 0 16px;
+  }
+}
 
 /* The logo and the name, at the top of both pages. */
-nav .name { gap: 11px; white-space: nowrap; }
-.name img { flex: none; width: 38px; height: 38px; }
-@media (max-width: 400px) { nav .name { gap: 8px; } .name img { width: 32px; height: 32px; } }
+nav .name {
+  gap: 11px;
+  white-space: nowrap;
+}
+.name img {
+  flex: none;
+  width: 38px;
+  height: 38px;
+}
+@media (max-width: 400px) {
+  nav .name {
+    gap: 8px;
+  }
+  .name img {
+    width: 32px;
+    height: 32px;
+  }
+}

@@ -11,7 +11,8 @@ export interface CaptureOptions {
 }
 const problem = (error: unknown) => {
   const name = error instanceof DOMException ? error.name : "";
-  if (name === "NotAllowedError" || name === "SecurityError") return "The microphone is blocked. Allow it in your browser, or type instead.";
+  if (name === "NotAllowedError" || name === "SecurityError")
+    return "The microphone is blocked. Allow it in your browser, or type instead.";
   if (name === "NotFoundError" || name === "OverconstrainedError") return "No microphone found. Type instead.";
   if (name === "NotReadableError") return "Something else is using the microphone. Type instead.";
   return "Recording isn't available here. Type instead.";
@@ -22,30 +23,49 @@ export class Microphone {
   async start(options: CaptureOptions) {
     this.stop(true);
     const generation = ++this.generation;
-    let stopped = false, discard = false, bytes = 0, heard = false;
+    let stopped = false,
+      discard = false,
+      bytes = 0,
+      heard = false;
     let stream: MediaStream | undefined, context: AudioContext | undefined, recorder: MediaRecorder | undefined;
-    let timer: ReturnType<typeof setTimeout> | undefined, frame = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined,
+      frame = 0;
     const cleanup = () => {
-      clearTimeout(timer); cancelAnimationFrame(frame);
+      clearTimeout(timer);
+      cancelAnimationFrame(frame);
       stream?.getTracks().forEach(track => track.stop());
       if (context?.state !== "closed") void context?.close().catch(() => {});
     };
-    const finish = this.finish = (drop: boolean) => {
+    const finish = (this.finish = (drop: boolean) => {
       if (stopped) return;
-      stopped = true; discard = drop;
+      stopped = true;
+      discard = drop;
       // Stop the recorder before its tracks so a short recording keeps its audio.
       if (recorder?.state === "recording") recorder.stop();
       cleanup();
-    };
+    });
     try {
       if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") throw new Error("unsupported");
-      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      });
       if (stopped || generation !== this.generation) return cleanup();
-      const mime = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus"].find(type => MediaRecorder.isTypeSupported(type));
+      const mime = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus"].find(type =>
+        MediaRecorder.isTypeSupported(type),
+      );
       recorder = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 48_000 } : undefined);
       const chunks: Blob[] = [];
-      recorder.ondataavailable = event => { if (event.data.size) { chunks.push(event.data); bytes += event.data.size; if (bytes > 5_500_000) finish(false); } };
-      recorder.onerror = () => { finish(true); options.onError("Recording stopped working. Try again or type."); };
+      recorder.ondataavailable = event => {
+        if (event.data.size) {
+          chunks.push(event.data);
+          bytes += event.data.size;
+          if (bytes > 5_500_000) finish(false);
+        }
+      };
+      recorder.onerror = () => {
+        finish(true);
+        options.onError("Recording stopped working. Try again or type.");
+      };
       recorder.onstop = () => {
         cleanup();
         if (generation !== this.generation || discard) return;
@@ -72,9 +92,11 @@ export class Microphone {
         options.onLevel?.(Math.min(1, volume * 9));
         const now = performance.now();
         // The first moment can be the page's own sounds, or the key being pressed.
-        if (volume > 0.014 && now - started > 250) { heard = true; last = now; }
-        else if (options.patient?.()) last = now;
-        if (now - last > (heard ? options.silenceMs ?? 1400 : 8000)) return finish(false);
+        if (volume > 0.014 && now - started > 250) {
+          heard = true;
+          last = now;
+        } else if (options.patient?.()) last = now;
+        if (now - last > (heard ? (options.silenceMs ?? 1400) : 8000)) return finish(false);
         frame = requestAnimationFrame(tick);
       };
       tick();
@@ -83,5 +105,8 @@ export class Microphone {
       if (generation === this.generation) options.onError(problem(error));
     }
   }
-  stop(discard = false) { this.finish?.(discard); if (discard) this.generation++; }
+  stop(discard = false) {
+    this.finish?.(discard);
+    if (discard) this.generation++;
+  }
 }

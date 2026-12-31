@@ -34,10 +34,22 @@ const encoder = new TextEncoder();
 const day = 86_400;
 const cookie = "usethevoice";
 async function mac(payload: string, secret: string) {
-  const key = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  return [...new Uint8Array(await crypto.subtle.sign("HMAC", key, encoder.encode(payload)))].map(byte => byte.toString(16).padStart(2, "0")).join("");
+  const key = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, [
+    "sign",
+  ]);
+  return [...new Uint8Array(await crypto.subtle.sign("HMAC", key, encoder.encode(payload)))]
+    .map(byte => byte.toString(16).padStart(2, "0"))
+    .join("");
 }
-class Refusal extends Error { constructor(public status: number, message: string, public retryAfter?: number) { super(message); } }
+class Refusal extends Error {
+  constructor(
+    public status: number,
+    message: string,
+    public retryAfter?: number,
+  ) {
+    super(message);
+  }
+}
 
 /** Handles POST /api/voice/session, /step, /transcribe and /activity. Takes a Request, returns a Response, runs anywhere. */
 export function createVoiceHandler(options: VoiceHandlerOptions) {
@@ -45,9 +57,12 @@ export function createVoiceHandler(options: VoiceHandlerOptions) {
   const limits = { perMinute: 24, perDay: 200, sitePerDay: 2000, speechPerDay: 60, ...options.limits };
   if (options.secret.length < 32) throw new Error("VOICE_SESSION_SECRET needs at least 32 characters.");
 
-  const host = (request: Request) => options.origin ? new URL(options.origin).host : request.headers.get("host") ?? new URL(request.url).host;
+  const host = (request: Request) =>
+    options.origin ? new URL(options.origin).host : (request.headers.get("host") ?? new URL(request.url).host);
   const session = async (request: Request) => {
-    const [id, until, signature] = (request.headers.get("cookie")?.match(/(?:^|;\s*)usethevoice=([^;]+)/)?.[1] ?? "").split(".");
+    const [id, until, signature] = (
+      request.headers.get("cookie")?.match(/(?:^|;\s*)usethevoice=([^;]+)/)?.[1] ?? ""
+    ).split(".");
     if (!id || !signature || !(Number(until) > Date.now())) return undefined;
     const expected = await mac(`${id}.${until}.${host(request)}`, options.secret);
     if (expected.length !== signature.length) return undefined;
@@ -56,7 +71,8 @@ export function createVoiceHandler(options: VoiceHandlerOptions) {
     return difference ? undefined : id;
   };
   const limit = async (key: string, seconds: number, max: number, message: string) => {
-    if (await store.hit(`${key}:${Math.floor(Date.now() / 1000 / seconds)}`, seconds) > max) throw new Refusal(429, message, seconds === 60 ? 60_000 : undefined);
+    if ((await store.hit(`${key}:${Math.floor(Date.now() / 1000 / seconds)}`, seconds)) > max)
+      throw new Refusal(429, message, seconds === 60 ? 60_000 : undefined);
   };
   const spend = async (request: Request, visitor: string, speech = false) => {
     const ip = options.clientIp?.(request);
@@ -64,9 +80,21 @@ export function createVoiceHandler(options: VoiceHandlerOptions) {
     const who = [`s:${visitor}`, ...(ip ? [`i:${await mac(ip, options.secret).then(hash => hash.slice(0, 24))}`] : [])];
     for (const id of who) {
       await limit(`${id}:m`, 60, limits.perMinute, "That's a lot at once. Wait a minute and try again.");
-      await limit(`${id}:${speech ? "a" : "d"}`, day, speech ? limits.speechPerDay : limits.perDay, speech ? "You've used today's voice limit. Typing still works." : "You've reached today's limit. Come back tomorrow.");
+      await limit(
+        `${id}:${speech ? "a" : "d"}`,
+        day,
+        speech ? limits.speechPerDay : limits.perDay,
+        speech
+          ? "You've used today's voice limit. Typing still works."
+          : "You've reached today's limit. Come back tomorrow.",
+      );
     }
-    await limit(speech ? "site:a" : "site:d", day, limits.sitePerDay, "This site has used its AI limit for today. Come back tomorrow.");
+    await limit(
+      speech ? "site:a" : "site:d",
+      day,
+      limits.sitePerDay,
+      "This site has used its AI limit for today. Come back tomorrow.",
+    );
   };
   const text = async (request: Request, max: number) => {
     if (Number(request.headers.get("content-length") ?? 0) > max) throw new Refusal(413, "That's too long.");
@@ -75,12 +103,21 @@ export function createVoiceHandler(options: VoiceHandlerOptions) {
     return body;
   };
   return async (request: Request): Promise<Response> => {
-    const reply = (body: unknown, status = 200, headers: Record<string, string> = {}) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...headers } });
+    const reply = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
+      new Response(JSON.stringify(body), {
+        status,
+        headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...headers },
+      });
     try {
       if (request.method !== "POST") throw new Refusal(405, "Use POST.");
       let from = "";
-      try { from = new URL(request.headers.get("origin") ?? "").host; } catch { /* Handled below. */ }
-      if (from !== host(request) || request.headers.get("sec-fetch-site") === "cross-site") throw new Refusal(403, "This only works from its own site.");
+      try {
+        from = new URL(request.headers.get("origin") ?? "").host;
+      } catch {
+        /* Handled below. */
+      }
+      if (from !== host(request) || request.headers.get("sec-fetch-site") === "cross-site")
+        throw new Refusal(403, "This only works from its own site.");
       const user = options.authenticate ? await options.authenticate(request) : undefined;
       if (user === null) throw new Refusal(401, "Sign in to use this.");
       const path = new URL(request.url).pathname.replace(/\/$/, "").split("/").at(-1);
@@ -88,17 +125,30 @@ export function createVoiceHandler(options: VoiceHandlerOptions) {
       if (path === "session") {
         if (known) return reply({ ready: true });
         const ip = options.clientIp?.(request);
-        if (ip) await limit(`n:${await mac(ip, options.secret).then(hash => hash.slice(0, 24))}`, 3600, 60, "Too many new visits from your network.");
+        if (ip)
+          await limit(
+            `n:${await mac(ip, options.secret).then(hash => hash.slice(0, 24))}`,
+            3600,
+            60,
+            "Too many new visits from your network.",
+          );
         const payload = `${crypto.randomUUID()}.${Date.now() + day * 1000}`;
         const secure = request.headers.get("origin")!.startsWith("https:") ? "; Secure" : "";
-        return reply({ ready: true }, 200, { "Set-Cookie": `${cookie}=${payload}.${await mac(`${payload}.${host(request)}`, options.secret)}; Path=/; Max-Age=${day}; HttpOnly; SameSite=Strict${secure}` });
+        return reply({ ready: true }, 200, {
+          "Set-Cookie": `${cookie}=${payload}.${await mac(`${payload}.${host(request)}`, options.secret)}; Path=/; Max-Age=${day}; HttpOnly; SameSite=Strict${secure}`,
+        });
       }
       if (!known) throw new Refusal(401, "Your session ended.");
       const visitor = user ?? known;
       const signal = AbortSignal.any([request.signal, AbortSignal.timeout(30_000)].filter(Boolean));
       if (path === "step") {
         let input: unknown;
-        try { input = JSON.parse(await text(request, 40_000)); } catch (error) { if (error instanceof Refusal) throw error; throw new Refusal(400, "That request isn't valid."); }
+        try {
+          input = JSON.parse(await text(request, 40_000));
+        } catch (error) {
+          if (error instanceof Refusal) throw error;
+          throw new Refusal(400, "That request isn't valid.");
+        }
         const parsed = stepRequest.safeParse(input);
         if (!parsed.success) throw new Refusal(400, "That request isn't valid.");
         await spend(request, visitor);
@@ -107,28 +157,48 @@ export function createVoiceHandler(options: VoiceHandlerOptions) {
       if (path === "activity") {
         if (!options.onActivity) return new Response(null, { status: 204 });
         let input: unknown;
-        try { input = JSON.parse(await text(request, 20_000)); } catch (error) { if (error instanceof Refusal) throw error; throw new Refusal(400, "That request isn't valid."); }
+        try {
+          input = JSON.parse(await text(request, 20_000));
+        } catch (error) {
+          if (error instanceof Refusal) throw error;
+          throw new Refusal(400, "That request isn't valid.");
+        }
         const parsed = activityBody.safeParse(input);
         if (!parsed.success) throw new Refusal(400, "That request isn't valid.");
         // Its own count, so keeping a record never uses up anyone's AI calls.
         await limit(`l:${visitor}:m`, 60, limits.perMinute, "Too many records.");
         await limit("site:l", day, limits.sitePerDay, "Too many records.");
-        try { await options.onActivity({ at: new Date().toISOString(), visitor, ...parsed.data }); }
-        catch (error) { console.error("usethevoice: the activity log failed.", error instanceof Error ? error.message : error); }
+        try {
+          await options.onActivity({ at: new Date().toISOString(), visitor, ...parsed.data });
+        } catch (error) {
+          console.error("usethevoice: the activity log failed.", error instanceof Error ? error.message : error);
+        }
         return new Response(null, { status: 204 });
       }
       if (path === "transcribe") {
         if (!options.provider.transcribe) throw new Refusal(501, "Voice isn't set up here. Type instead.");
-        if (Number(request.headers.get("content-length") ?? 0) > 6_000_000) throw new Refusal(413, "That recording is too long.");
+        if (Number(request.headers.get("content-length") ?? 0) > 6_000_000)
+          throw new Refusal(413, "That recording is too long.");
         const audio = (await request.formData().catch(() => undefined))?.get("audio");
-        if (!(audio instanceof File) || !audio.type.startsWith("audio/") || audio.size > 6_000_000) throw new Refusal(400, "That recording can't be used.");
+        if (!(audio instanceof File) || !audio.type.startsWith("audio/") || audio.size > 6_000_000)
+          throw new Refusal(400, "That recording can't be used.");
         await spend(request, visitor, true);
         return reply({ text: (await options.provider.transcribe(audio, signal)).slice(0, 1000) });
       }
       throw new Refusal(404, "Not found.");
     } catch (error) {
       if (error instanceof Refusal) return reply({ error: error.message, retryAfter: error.retryAfter }, error.status);
-      if (error instanceof BusyError) return reply({ error: error.retryAfter > 90_000 ? "The AI has reached its limit for now. Try again later." : "The AI is busy. Try again in a moment.", retryAfter: error.retryAfter }, 429);
+      if (error instanceof BusyError)
+        return reply(
+          {
+            error:
+              error.retryAfter > 90_000
+                ? "The AI has reached its limit for now. Try again later."
+                : "The AI is busy. Try again in a moment.",
+            retryAfter: error.retryAfter,
+          },
+          429,
+        );
       console.error("usethevoice:", error instanceof Error ? error.message : error);
       return reply({ error: "The AI didn't answer. Try again." }, 502);
     }
@@ -137,22 +207,49 @@ export function createVoiceHandler(options: VoiceHandlerOptions) {
 
 type Env = Record<string, string | undefined>;
 /** Everything from environment variables. The generated API route uses this. */
-export function voiceFromEnv(env: Env = process.env, overrides: Partial<VoiceHandlerOptions> & { onUsage?: (usage: Usage) => void } = {}) {
+export function voiceFromEnv(
+  env: Env = process.env,
+  overrides: Partial<VoiceHandlerOptions> & { onUsage?: (usage: Usage) => void } = {},
+) {
   let handler: ReturnType<typeof createVoiceHandler> | undefined;
   return async (request: Request): Promise<Response> => {
     const apiKeys = (env.GROQ_API_KEYS ?? env.GROQ_API_KEY ?? "").split(/[,\s]+/).filter(Boolean);
-    const missing = !apiKeys.length && !overrides.provider ? "GROQ_API_KEY" : !env.VOICE_SESSION_SECRET && !overrides.secret ? "VOICE_SESSION_SECRET" : "";
-    if (missing) return new Response(JSON.stringify({ error: `${missing} isn't set on the server.` }), { status: 503, headers: { "Content-Type": "application/json" } });
-    const redis = env.UPSTASH_REDIS_REST_URL && env.UPSTASH_REDIS_REST_TOKEN ? [env.UPSTASH_REDIS_REST_URL, env.UPSTASH_REDIS_REST_TOKEN] as const : undefined;
+    const missing =
+      !apiKeys.length && !overrides.provider
+        ? "GROQ_API_KEY"
+        : !env.VOICE_SESSION_SECRET && !overrides.secret
+          ? "VOICE_SESSION_SECRET"
+          : "";
+    if (missing)
+      return new Response(JSON.stringify({ error: `${missing} isn't set on the server.` }), {
+        status: 503,
+        headers: { "Content-Type": "application/json" },
+      });
+    const redis =
+      env.UPSTASH_REDIS_REST_URL && env.UPSTASH_REDIS_REST_TOKEN
+        ? ([env.UPSTASH_REDIS_REST_URL, env.UPSTASH_REDIS_REST_TOKEN] as const)
+        : undefined;
     handler ??= createVoiceHandler({
-      provider: groq({ apiKeys, model: env.VOICE_MODEL, speechModel: env.VOICE_SPEECH_MODEL, baseUrl: env.VOICE_BASE_URL, onUsage: overrides.onUsage ?? (env.VOICE_DEBUG ? usage => console.log("usethevoice", JSON.stringify(usage)) : undefined) }),
-      secret: env.VOICE_SESSION_SECRET!, origin: env.VOICE_ORIGIN || undefined,
+      provider: groq({
+        apiKeys,
+        model: env.VOICE_MODEL,
+        speechModel: env.VOICE_SPEECH_MODEL,
+        baseUrl: env.VOICE_BASE_URL,
+        onUsage:
+          overrides.onUsage ??
+          (env.VOICE_DEBUG ? usage => console.log("usethevoice", JSON.stringify(usage)) : undefined),
+      }),
+      secret: env.VOICE_SESSION_SECRET!,
+      origin: env.VOICE_ORIGIN || undefined,
       store: redis && redisStore(...redis),
       // Vercel sets this header itself and drops any copy a visitor sends.
       clientIp: env.VERCEL ? request => request.headers.get("x-real-ip") : undefined,
       limits: env.VOICE_DAILY_LIMIT ? { sitePerDay: Number(env.VOICE_DAILY_LIMIT) } : undefined,
       ...overrides,
-      onActivity: env.VOICE_ACTIVITY === "off" ? undefined : overrides.onActivity ?? (redis ? redisActivity(...redis) : consoleActivity()),
+      onActivity:
+        env.VOICE_ACTIVITY === "off"
+          ? undefined
+          : (overrides.onActivity ?? (redis ? redisActivity(...redis) : consoleActivity())),
     });
     return handler(request);
   };

@@ -4,5 +4,7 @@
   "pages_build_output_dir": "dist",
   "compatibility_date": "2026-12-01",
   "vars": { "VOICE_MODEL": "qwen/qwen3.8-27b,openai/gpt-oss-120b,openai/gpt-oss-20b" },
-  "d1_databases": [{ "binding": "DB", "database_name": "usethevoice-limits", "database_id": "8198fd91-b354-4bd2-adc9-7477cf5c087c" }]
+  "d1_databases": [
+    { "binding": "DB", "database_name": "usethevoice-limits", "database_id": "8198fd91-b354-4bd2-adc9-7477cf5c087c" },
+  ],
 }

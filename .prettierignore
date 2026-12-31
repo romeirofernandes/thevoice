@@ -1,0 +1,12 @@
+# Written by a script, copied from elsewhere, or laid out by hand.
+dist
+.prerender
+.wrangler
+package-lock.json
+*.md
+*.html
+*.json
+apps/web/src/beui
+evals/results
+evals/patches
+apps/web/src/paint/first.css

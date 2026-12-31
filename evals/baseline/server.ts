@@ -14,7 +14,8 @@ export function handler(apiKeys: string[], calls: object[], model: string) {
       } catch (error) {
         if (process.env.STEPS) console.log(String(error).slice(0, 300));
         if (attempt >= 100 || !/unavailable \(4|unavailable \(503/.test(String(error))) throw error;
-        (calls as unknown as { waited?: number }).waited = ((calls as unknown as { waited?: number }).waited ?? 0) + 12_000;
+        (calls as unknown as { waited?: number }).waited =
+          ((calls as unknown as { waited?: number }).waited ?? 0) + 12_000;
         await new Promise(resolve => setTimeout(resolve, 12_000));
       }
     }

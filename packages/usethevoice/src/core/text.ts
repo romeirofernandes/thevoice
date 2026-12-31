@@ -1,4 +1,8 @@
-const stop = new Set("a an and are as at be but by can could did do does for from had has have how i if in into is it its me my of on or our please so that the their them then there these this to us was we were what when where which who will with would you your".split(" "));
+const stop = new Set(
+  "a an and are as at be but by can could did do does for from had has have how i if in into is it its me my of on or our please so that the their them then there these this to us was we were what when where which who will with would you your".split(
+    " ",
+  ),
+);
 /** Words people and interfaces use for the same thing. */
 const groups = [
   ["add", "new", "create", "make", "start"],
@@ -28,14 +32,22 @@ for (const group of groups) {
   for (const word of stems) synonyms.set(word, new Set([...(synonyms.get(word) ?? []), ...stems]));
 }
 export function words(text: string): string[] {
-  return (text.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).filter(word => !stop.has(word)).map(stem);
+  return (
+    text
+      .replace(/([a-z])([A-Z])/g, "$1 $2")
+      .toLowerCase()
+      .match(/[\p{L}\p{N}]+/gu) ?? []
+  )
+    .filter(word => !stop.has(word))
+    .map(stem);
 }
 /** Request words at full weight, their synonyms at half. */
 export function queryTerms(text: string, weight = 1) {
   const terms = new Map<string, number>();
   for (const word of words(text)) {
     terms.set(word, Math.max(terms.get(word) ?? 0, weight));
-    for (const other of synonyms.get(word) ?? []) if (other !== word) terms.set(other, Math.max(terms.get(other) ?? 0, weight * 0.5));
+    for (const other of synonyms.get(word) ?? [])
+      if (other !== word) terms.set(other, Math.max(terms.get(other) ?? 0, weight * 0.5));
   }
   return terms;
 }
@@ -47,7 +59,8 @@ export function rarity(documents: string[][]) {
 }
 /** A cautious estimate. Interface text tokenizes worse than prose. */
 export const tokens = (text: string) => Math.ceil(text.length / 3.6);
-export const clip = (text: string, length: number) => text.length > length ? text.slice(0, length - 1).trimEnd() + "…" : text;
+export const clip = (text: string, length: number) =>
+  text.length > length ? text.slice(0, length - 1).trimEnd() + "…" : text;
 export const tidy = (text: string) => text.replace(/\s+/g, " ").trim();
 
 /** What a search box reports when nothing on the page has the words typed. */

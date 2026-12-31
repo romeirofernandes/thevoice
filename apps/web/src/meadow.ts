@@ -1,28 +1,63 @@
 // The licence this scene came under is in THIRD_PARTY_NOTICES.md.
 
 /** What the cat is up to. Every value runs from 0 to 1, except look, which is -1 to 1, and the two clocks: all of it, and since it woke up. */
-export interface Mood { ear: number; peek: number; awake: number; look: number; clock: number; up: number }
+export interface Mood {
+  ear: number;
+  peek: number;
+  awake: number;
+  look: number;
+  clock: number;
+  up: number;
+}
 const asleep: Mood = { ear: 0, peek: 0, awake: 0, look: 0, clock: 0, up: 0 };
 
 export type Sheet = HTMLCanvasElement | OffscreenCanvas;
 /** Paper that works in a worker too. */
-const sheet = (): Sheet => typeof OffscreenCanvas === "undefined" ? document.createElement("canvas") : new OffscreenCanvas(1, 1);
+const sheet = (): Sheet =>
+  typeof OffscreenCanvas === "undefined" ? document.createElement("canvas") : new OffscreenCanvas(1, 1);
 
 /** The hero's painting and its loose tufts. The other paintings on the page are made from the same grass. */
-export interface Turf { ground: CanvasImageSource; sprites: CanvasImageSource[]; W: number; H: number }
+export interface Turf {
+  ground: CanvasImageSource;
+  sprites: CanvasImageSource[];
+  W: number;
+  H: number;
+}
 
-export interface Size { width: number; height: number; density: number }
+export interface Size {
+  width: number;
+  height: number;
+  density: number;
+}
 /** Where the cat lies, as parts of the width and height. One spot for wide pictures and one for tall ones. */
-export interface Place { wide: [number, number]; tall: [number, number] }
+export interface Place {
+  wide: [number, number];
+  tall: [number, number];
+}
 const middle: Place = { wide: [0.5, 0.72], tall: [0.5, 0.76] }; // Below the hero's words and buttons, which take more room on a phone.
-export interface Target { peek: number; awake: number; level: number }
+export interface Target {
+  peek: number;
+  awake: number;
+  level: number;
+}
 /** The hero, moving. Knows nothing about the page, so it can run in a worker. */
 export function paintMeadow(canvas: Sheet, onReady: () => void, place?: Place) {
-  const mood: Mood = { ...asleep }, target: Target = { peek: 0, awake: 0, level: 0 };
+  const mood: Mood = { ...asleep },
+    target: Target = { peek: 0, awake: 0, level: 0 };
   const pointer = { x: -1, y: -1, force: 0 };
-  const next = typeof requestAnimationFrame === "undefined" ? (run: (now: number) => void) => setTimeout(() => run(performance.now()), 33) as unknown as number : requestAnimationFrame;
-  let made: ReturnType<typeof makeMeadow> | undefined, frame = 0, time = 0, last = 0, lastDraw = -1, running = false, still = false;
-  const ease = (from: number, to: number, dt: number, speed: number) => from + (to - from) * (1 - Math.exp(-dt * speed));
+  const next =
+    typeof requestAnimationFrame === "undefined"
+      ? (run: (now: number) => void) => setTimeout(() => run(performance.now()), 33) as unknown as number
+      : requestAnimationFrame;
+  let made: ReturnType<typeof makeMeadow> | undefined,
+    frame = 0,
+    time = 0,
+    last = 0,
+    lastDraw = -1,
+    running = false,
+    still = false;
+  const ease = (from: number, to: number, dt: number, speed: number) =>
+    from + (to - from) * (1 - Math.exp(-dt * speed));
   const tick = (now: number) => {
     frame = 0;
     if (!running || still) return;
@@ -36,20 +71,46 @@ export function paintMeadow(canvas: Sheet, onReady: () => void, place?: Place) {
     mood.up = target.awake || mood.awake > 0.02 ? mood.up + dt : 0;
     pointer.force *= Math.exp(-dt * 2.65);
     const index = Math.floor(time * 30);
-    if (index !== lastDraw) { made?.render(time); lastDraw = index; }
+    if (index !== lastDraw) {
+      made?.render(time);
+      lastDraw = index;
+    }
     frame = next(tick);
   };
-  const go = () => { if (running && !still && !frame) { last = performance.now(); frame = next(tick); } };
+  const go = () => {
+    if (running && !still && !frame) {
+      last = performance.now();
+      frame = next(tick);
+    }
+  };
   return {
     size({ width, height, density }: Size) {
       const w = H * min(4, max(0.32, width / height));
       made = makeMeadow(canvas, w, min(1.55, 2176 / w, (density * height) / H), pointer, mood, false, place);
-      made.render(time); onReady(); go();
+      made.render(time);
+      onReady();
+      go();
     },
     /** With less motion the picture still changes, it just doesn't animate. */
-    set(change: Partial<Target>) { Object.assign(target, change); if (still) { mood.peek = target.peek; mood.awake = target.awake; made?.render(time); } },
-    point(x: number, y: number) { pointer.x = x; pointer.y = y; pointer.force = 1; mood.look = max(-1, min(1, (x - 0.42) * 2.4)); },
-    run(on: boolean, calm: boolean) { running = on; still = calm; go(); },
+    set(change: Partial<Target>) {
+      Object.assign(target, change);
+      if (still) {
+        mood.peek = target.peek;
+        mood.awake = target.awake;
+        made?.render(time);
+      }
+    },
+    point(x: number, y: number) {
+      pointer.x = x;
+      pointer.y = y;
+      pointer.force = 1;
+      mood.look = max(-1, min(1, (x - 0.42) * 2.4));
+    },
+    run(on: boolean, calm: boolean) {
+      running = on;
+      still = calm;
+      go();
+    },
     turf: (): Turf | undefined => made?.turf,
   };
 }
@@ -66,7 +127,14 @@ export const stage = { w: 520, h: 316 };
 /** One still picture of the cat, on nothing. */
 export function catPicture(width: number, awake: boolean) {
   const canvas = document.createElement("canvas");
-  makeMeadow(canvas, stage.w, width / stage.w, { x: -1, y: -1, force: 0 }, { ...asleep, awake: awake ? 1 : 0 }, true).render(1.4);
+  makeMeadow(
+    canvas,
+    stage.w,
+    width / stage.w,
+    { x: -1, y: -1, force: 0 },
+    { ...asleep, awake: awake ? 1 : 0 },
+    true,
+  ).render(1.4);
   return canvas;
 }
 
@@ -84,7 +152,8 @@ function makeMeadow(
   only = false,
   place = middle,
 ) {
-  const scale = quality, high = only ? stage.h : H;
+  const scale = quality,
+    high = only ? stage.h : H;
 
   const [px, py] = W < H * 0.8 ? place.tall : place.wide;
   const catX = only ? 243 : W * px;
@@ -180,137 +249,131 @@ function makeMeadow(
   ];
   if (!only) paintGround();
   function paintGround() {
-  // Underpainting with broad broken brush marks; blades in separate depth groups.
-  c.fillStyle = gradient(0, H, [
-    "#6eb467",
-    "#acd86a",
-    "#97c952",
-    "#85be46",
-    "#72b53e",
-    "#68ac3c",
-    "#60a73a",
-    "#52953c",
-    "#3f863b",
-    "#36733c",
-  ]);
-  c.fillRect(0, 0, W, H);
-  const deep = ["#133f35", "#205431", "#255a31", "#1b4a32", "#336132"];
-  const mid = ["#255f33", "#448631", "#558f2e", "#407f2e", "#236337", "#609b36"];
-  const lite = ["#b2dc66", "#b7db6c", "#91cc55", "#95d754", "#acd066", "#75b542"];
-  const colors = [...mid, ...lite];
-  for (let i = 0; i < W * 23; i++) {
-    const x = rand(-35, W + 35),
-      y = rand(-12, H + 35),
-      a = rand(-0.24, 0.43),
-      w = rand(1, 19);
-    c.globalAlpha = rand(0.022, 0.12);
-    ellipse(x, y, w, w * rand(0.13, 0.54), pick(colors), a);
-  }
-  for (let i = 0; i < W * 21; i++) {
-    const x = rand(0, W),
-      y = rand(0, H);
-    c.globalAlpha = rand(0.06, 0.32);
-    const l = rand(0.3, 4.1);
-    stroke(x, y, x + rand(-l, l), y - l * 0.62, pick(colors), rand(0.7, 2.2));
-  }
-  c.globalAlpha = 1;
-  // Ridges of turf curve across the slope, becoming softer in the distance.
-  function tuft(x: number, y: number, h: number, shade: number, live: boolean) {
-    const angle = rand(-0.73, 0.52),
-      n = Math.floor(rand(5, 14));
-    for (let i = 0; i < n; i++) {
-      const offset = rand(-0.68, 0.68),
-        b = h * rand(0.49, 1.38) * (1 - abs(offset) * 0.33);
-      const col = pick(rand() < shade ? (rand() < 0.18 ? deep : mid) : lite);
-      const px = x + offset * h * 0.74,
-        py = y + rand(-3, 3),
-        dx = b * (angle + offset + rand(-0.25, 0.31) + 0.3),
-        w = rand(0.55, 1.36) * (1 + b / 45);
-      if (!live || rand() < 0.54) {
-        c.fillStyle = col;
-        c.beginPath();
-        blade(px, py, b, dx, w);
-        c.fill();
+    // Underpainting with broad broken brush marks; blades in separate depth groups.
+    c.fillStyle = gradient(0, H, [
+      "#6eb467",
+      "#acd86a",
+      "#97c952",
+      "#85be46",
+      "#72b53e",
+      "#68ac3c",
+      "#60a73a",
+      "#52953c",
+      "#3f863b",
+      "#36733c",
+    ]);
+    c.fillRect(0, 0, W, H);
+    const deep = ["#133f35", "#205431", "#255a31", "#1b4a32", "#336132"];
+    const mid = ["#255f33", "#448631", "#558f2e", "#407f2e", "#236337", "#609b36"];
+    const lite = ["#b2dc66", "#b7db6c", "#91cc55", "#95d754", "#acd066", "#75b542"];
+    const colors = [...mid, ...lite];
+    for (let i = 0; i < W * 23; i++) {
+      const x = rand(-35, W + 35),
+        y = rand(-12, H + 35),
+        a = rand(-0.24, 0.43),
+        w = rand(1, 19);
+      c.globalAlpha = rand(0.022, 0.12);
+      ellipse(x, y, w, w * rand(0.13, 0.54), pick(colors), a);
+    }
+    for (let i = 0; i < W * 21; i++) {
+      const x = rand(0, W),
+        y = rand(0, H);
+      c.globalAlpha = rand(0.06, 0.32);
+      const l = rand(0.3, 4.1);
+      stroke(x, y, x + rand(-l, l), y - l * 0.62, pick(colors), rand(0.7, 2.2));
+    }
+    c.globalAlpha = 1;
+    // Ridges of turf curve across the slope, becoming softer in the distance.
+    function tuft(x: number, y: number, h: number, shade: number, live: boolean) {
+      const angle = rand(-0.73, 0.52),
+        n = Math.floor(rand(5, 14));
+      for (let i = 0; i < n; i++) {
+        const offset = rand(-0.68, 0.68),
+          b = h * rand(0.49, 1.38) * (1 - abs(offset) * 0.33);
+        const col = pick(rand() < shade ? (rand() < 0.18 ? deep : mid) : lite);
+        const px = x + offset * h * 0.74,
+          py = y + rand(-3, 3),
+          dx = b * (angle + offset + rand(-0.25, 0.31) + 0.3),
+          w = rand(0.55, 1.36) * (1 + b / 45);
+        if (!live || rand() < 0.54) {
+          c.fillStyle = col;
+          c.beginPath();
+          blade(px, py, b, dx, w);
+          c.fill();
+        }
       }
     }
-  }
-  for (const [baseline, slope, h] of ridges) {
-    for (let j = 0; j < W * 0.17; j++) {
-      const x = rand(-22, W + 24),
-        y = baseline + (x - W * 0.5) * slope * 0.61 + 5 * sin(x * 0.026 + baseline) + rand(-6, 7);
-      const strength = 0.5 + 0.24 * sin(x * 0.021 + baseline) + 0.26 * sin(x * 0.046 + 2 * baseline);
-      if (strength < 0.16) continue;
-      c.globalAlpha = rand(0.08, 0.32) * strength;
-      ellipse(x, y, rand(10, 41), rand(3, 11), pick(mid), slope);
-      c.globalAlpha = rand(0.28, 0.91) * (0.42 + 0.58 * strength);
-      tuft(x, y + rand(-4, 7), h * rand(0.39, 1.19) * (0.56 + 0.54 * strength), 0.87, true);
+    for (const [baseline, slope, h] of ridges) {
+      for (let j = 0; j < W * 0.17; j++) {
+        const x = rand(-22, W + 24),
+          y = baseline + (x - W * 0.5) * slope * 0.61 + 5 * sin(x * 0.026 + baseline) + rand(-6, 7);
+        const strength = 0.5 + 0.24 * sin(x * 0.021 + baseline) + 0.26 * sin(x * 0.046 + 2 * baseline);
+        if (strength < 0.16) continue;
+        c.globalAlpha = rand(0.08, 0.32) * strength;
+        ellipse(x, y, rand(10, 41), rand(3, 11), pick(mid), slope);
+        c.globalAlpha = rand(0.28, 0.91) * (0.42 + 0.58 * strength);
+        tuft(x, y + rand(-4, 7), h * rand(0.39, 1.19) * (0.56 + 0.54 * strength), 0.87, true);
+      }
     }
-  }
-  for (let i = 0; i < W * 1.18; i++) {
-    const x = rand(-8, W + 15),
-      y = rand(15, 1025);
-    c.globalAlpha = rand(0.22, 0.7);
-    tuft(x, y, rand(2, 5.8) * (1 + y / 1400), 0.66, false);
-  }
-  for (const [x, y, h] of [
-    [26, 585, 40],
-    [574, 487, 21],
-    [504, 825, 48],
-    [551, 858, 39],
-    [41, 835, 32],
-    [5, 981, 62],
-    [237, 730, 17],
-    [612, 949, 51],
-    [390, 963, 36],
-    [145, 493, 31],
-    [192, 432, 20],
-    [34, 277, 16],
-    [587, 686, 22],
-  ]) {
-    for (let i = 0; i < 10; i++) {
-      c.globalAlpha = rand(0.48, 0.99);
-      tuft(x + rand(-31, 31), y + rand(-4, 14), h * rand(0.41, 1.13), i < 6 ? 0.9 : 0.26, true);
+    for (let i = 0; i < W * 1.18; i++) {
+      const x = rand(-8, W + 15),
+        y = rand(15, 1025);
+      c.globalAlpha = rand(0.22, 0.7);
+      tuft(x, y, rand(2, 5.8) * (1 + y / 1400), 0.66, false);
     }
-  }
-  c.globalAlpha = 1;
-  for (let i = 0; i < W * 0.122; i++) {
-    let x = rand(2, W - 2),
-      y = rand(70, H - 12);
-    for (let j = 0; j < 4; j++) {
-      let u = x + rand(-13, 13),
-        v = y + rand(-5, 5);
-      ellipse(
-        u,
-        v,
-        rand(0.52, 1.94),
-        rand(0.5, 1.25),
-        pick(["#fff9c59f", "#fdd343a4", "#b9ebfe80", "#e7fe907f"]),
-      );
+    for (const [x, y, h] of [
+      [26, 585, 40],
+      [574, 487, 21],
+      [504, 825, 48],
+      [551, 858, 39],
+      [41, 835, 32],
+      [5, 981, 62],
+      [237, 730, 17],
+      [612, 949, 51],
+      [390, 963, 36],
+      [145, 493, 31],
+      [192, 432, 20],
+      [34, 277, 16],
+      [587, 686, 22],
+    ]) {
+      for (let i = 0; i < 10; i++) {
+        c.globalAlpha = rand(0.48, 0.99);
+        tuft(x + rand(-31, 31), y + rand(-4, 14), h * rand(0.41, 1.13), i < 6 ? 0.9 : 0.26, true);
+      }
     }
-  }
-  for (let [x, y, s] of [
-    [507, 595, 1.9],
-    [525, 582, 0.86],
-    [32, 835, 1.7],
-    [10, 838, 1.2],
-    [388, 923, 1.34],
-    [349, 950, 0.77],
-    [144, 643, 0.8],
-    [574, 477, 0.98],
-    [189, 780, 1.03],
-    [334, 840, 1.2],
-    [149, 390, 0.73],
-    [478, 861, 0.72],
-    [115, 988, 1.42],
-    [361, 476, 0.6],
-    [357, 480, 0.6],
-    [294, 486, 0.68],
-    [175, 205, 0.51],
-    [501, 917, 1.1],
-  ]) {
-    stroke(x, y, x - 2, y + s * 6, "#507e30", 1.1);
-    flower(x, y, s, pick(["#fffad5", "#fffced", "#c7ebff"]));
-  }
+    c.globalAlpha = 1;
+    for (let i = 0; i < W * 0.122; i++) {
+      let x = rand(2, W - 2),
+        y = rand(70, H - 12);
+      for (let j = 0; j < 4; j++) {
+        let u = x + rand(-13, 13),
+          v = y + rand(-5, 5);
+        ellipse(u, v, rand(0.52, 1.94), rand(0.5, 1.25), pick(["#fff9c59f", "#fdd343a4", "#b9ebfe80", "#e7fe907f"]));
+      }
+    }
+    for (let [x, y, s] of [
+      [507, 595, 1.9],
+      [525, 582, 0.86],
+      [32, 835, 1.7],
+      [10, 838, 1.2],
+      [388, 923, 1.34],
+      [349, 950, 0.77],
+      [144, 643, 0.8],
+      [574, 477, 0.98],
+      [189, 780, 1.03],
+      [334, 840, 1.2],
+      [149, 390, 0.73],
+      [478, 861, 0.72],
+      [115, 988, 1.42],
+      [361, 476, 0.6],
+      [357, 480, 0.6],
+      [294, 486, 0.68],
+      [175, 205, 0.51],
+      [501, 917, 1.1],
+    ]) {
+      stroke(x, y, x - 2, y + s * 6, "#507e30", 1.1);
+      flower(x, y, s, pick(["#fffad5", "#fffced", "#c7ebff"]));
+    }
   }
   const sprites: Sheet[] = [];
   type Clump = { x: number; y: number; h: number; slant: number; index: number; phase: number };
@@ -318,81 +381,81 @@ function makeMeadow(
   const blooms: { x: number; y: number; h: number; scale: number; col: string }[] = [];
   if (!only) plantGrass();
   function plantGrass() {
-  // Fixed paper grain keeps the painting tactile without flicker.
-  let data = grain.createImageData(grain.canvas.width, grain.canvas.height);
-  for (let i = 0; i < data.data.length; i += 4) {
-    let v = rand();
-    data.data[i] = data.data[i + 1] = data.data[i + 2] = v < 0.5 ? 0 : 255;
-    data.data[i + 3] = Math.abs(v - 0.5) * 21;
-  }
-  grain.putImageData(data, 0, 0);
-  // Several depths of swaying grass share cached, hand-painted tufts. Roots stay planted as the tips bend.
-  for (let i = 0; i < 96; i++) {
-    const patch = sheet() as HTMLCanvasElement;
-    patch.width = 48;
-    patch.height = 60;
-    const brush = patch.getContext("2d")!;
-    brush.scale(0.375, 0.375);
-    sprites.push(patch);
-    const gx = 64,
-      gy = 141;
-    const set =
-      i < 32
-        ? ["#1f592e", "#327431", "#4f8d36", "#3a792e"]
-        : i < 64
-          ? ["#6fa838", "#9bcc45", "#bbde70", "#8fc54f"]
-          : ["#1a5d31", "#317832", "#7eb146", "#57973b"];
-    for (let j = 0; j < 13; j++) {
-      const u = rand(-1, 1),
-        x = gx + u * 21,
-        y = gy + rand(-5, 5),
-        h = rand(42, 114) * (1 - 0.37 * abs(u)),
-        w = rand(2, 5);
-      const tip = gx + u * 48 + rand(-12, 12);
-      brush.beginPath();
-      brush.moveTo(x - w, y);
-      brush.quadraticCurveTo(x - w * 0.6, y - h * 0.73, tip, y - h);
-      brush.quadraticCurveTo(x + w, y - h * 0.67, x + w, y);
-      brush.fillStyle = pick(set);
-      brush.globalAlpha = rand(0.67, 1);
-      brush.fill();
+    // Fixed paper grain keeps the painting tactile without flicker.
+    let data = grain.createImageData(grain.canvas.width, grain.canvas.height);
+    for (let i = 0; i < data.data.length; i += 4) {
+      let v = rand();
+      data.data[i] = data.data[i + 1] = data.data[i + 2] = v < 0.5 ? 0 : 255;
+      data.data[i + 3] = Math.abs(v - 0.5) * 21;
     }
-  }
-  function addGrass(x: number, y: number, h: number, shade: number) {
-    let index = Math.floor(rand(0, 32)) + (shade === 2 ? 64 : shade === 1 ? 32 : 0);
-    clumps.push({ x, y, h, index, slant: rand(-0.56, 0.21), phase: rand(-0.75, 0.75) });
-  }
-  for (const [baseline, slope, h] of ridges) {
-    for (let x = -24; x < W + 26; x += rand(9, 25)) {
-      const y = baseline + x * slope + 5 * sin(x * 0.026 + baseline) + rand(-7, 8);
-      const size = h * rand(0.4, 1.54) * (0.68 + 0.31 * sin(x * 0.028 + baseline));
-      addGrass(x, y, size, rand() < 0.27 ? 1 : 2);
+    grain.putImageData(data, 0, 0);
+    // Several depths of swaying grass share cached, hand-painted tufts. Roots stay planted as the tips bend.
+    for (let i = 0; i < 96; i++) {
+      const patch = sheet() as HTMLCanvasElement;
+      patch.width = 48;
+      patch.height = 60;
+      const brush = patch.getContext("2d")!;
+      brush.scale(0.375, 0.375);
+      sprites.push(patch);
+      const gx = 64,
+        gy = 141;
+      const set =
+        i < 32
+          ? ["#1f592e", "#327431", "#4f8d36", "#3a792e"]
+          : i < 64
+            ? ["#6fa838", "#9bcc45", "#bbde70", "#8fc54f"]
+            : ["#1a5d31", "#317832", "#7eb146", "#57973b"];
+      for (let j = 0; j < 13; j++) {
+        const u = rand(-1, 1),
+          x = gx + u * 21,
+          y = gy + rand(-5, 5),
+          h = rand(42, 114) * (1 - 0.37 * abs(u)),
+          w = rand(2, 5);
+        const tip = gx + u * 48 + rand(-12, 12);
+        brush.beginPath();
+        brush.moveTo(x - w, y);
+        brush.quadraticCurveTo(x - w * 0.6, y - h * 0.73, tip, y - h);
+        brush.quadraticCurveTo(x + w, y - h * 0.67, x + w, y);
+        brush.fillStyle = pick(set);
+        brush.globalAlpha = rand(0.67, 1);
+        brush.fill();
+      }
     }
-  }
-  // Taller blades and daisies catch the light near the edge of the clearing.
-  for (let i = 0; i < W * 0.052; i++) {
-    const x = rand(0, W),
-      y = rand(148, H + 18),
-      r = rand(13, 42);
-    for (let j = 0; j < 7; j++) {
-      const u = x + rand(-r, r),
-        v = y + rand(-8, 9);
-      addGrass(u, v, rand(13, 43) * (0.49 + (0.83 * v) / H), j < 3 ? 0 : 1);
-      if (j < 2)
-        blooms.push({
-          x: u,
-          y: v,
-          h: rand(13, 35),
-          scale: rand(0.52, 1.37),
-          col: pick(["#fffad2", "#fffce4", "#ffd969", "#fcf4c4"]),
-        });
+    function addGrass(x: number, y: number, h: number, shade: number) {
+      let index = Math.floor(rand(0, 32)) + (shade === 2 ? 64 : shade === 1 ? 32 : 0);
+      clumps.push({ x, y, h, index, slant: rand(-0.56, 0.21), phase: rand(-0.75, 0.75) });
     }
-  }
-  for (let x = -50; x < W + 50; x += rand(4, 10)) {
-    const y = H - 20 + rand(-12, 71) + 22 * sin(0.019 * x);
-    addGrass(x, y, rand(40, 123) * (1 + 0.28 * cos(x * 0.039)), rand() < 0.09 ? 1 : 2);
-  }
-  clumps.sort((a, b) => a.y - b.y);
+    for (const [baseline, slope, h] of ridges) {
+      for (let x = -24; x < W + 26; x += rand(9, 25)) {
+        const y = baseline + x * slope + 5 * sin(x * 0.026 + baseline) + rand(-7, 8);
+        const size = h * rand(0.4, 1.54) * (0.68 + 0.31 * sin(x * 0.028 + baseline));
+        addGrass(x, y, size, rand() < 0.27 ? 1 : 2);
+      }
+    }
+    // Taller blades and daisies catch the light near the edge of the clearing.
+    for (let i = 0; i < W * 0.052; i++) {
+      const x = rand(0, W),
+        y = rand(148, H + 18),
+        r = rand(13, 42);
+      for (let j = 0; j < 7; j++) {
+        const u = x + rand(-r, r),
+          v = y + rand(-8, 9);
+        addGrass(u, v, rand(13, 43) * (0.49 + (0.83 * v) / H), j < 3 ? 0 : 1);
+        if (j < 2)
+          blooms.push({
+            x: u,
+            y: v,
+            h: rand(13, 35),
+            scale: rand(0.52, 1.37),
+            col: pick(["#fffad2", "#fffce4", "#ffd969", "#fcf4c4"]),
+          });
+      }
+    }
+    for (let x = -50; x < W + 50; x += rand(4, 10)) {
+      const y = H - 20 + rand(-12, 71) + 22 * sin(0.019 * x);
+      addGrass(x, y, rand(40, 123) * (1 + 0.28 * cos(x * 0.039)), rand() < 0.09 ? 1 : 2);
+    }
+    clumps.sort((a, b) => a.y - b.y);
   }
   function breeze(a: number) {
     const px = pointer.x * W,
@@ -495,14 +558,14 @@ function makeMeadow(
   function kitty(a: number, b: number) {
     const twitch = pow(0.5 + 0.5 * cos(2 * a - 0.73), 20) * sin(8 * a) + mood.ear * 2.4 * sin(mood.clock * 21);
     {
-    c.save();
-    c.translate(-8, 9);
-    tail(a, true);
-    c.restore();
-    path(
-      "M126 616 Q141 611 160 611 L194 602 Q121 607 145 587 L218 566 L257 578 L304 544 L368 578 L430 622 L474 658 L507 647 Q520 651 507 665 L471 682 L429 673 L398 687 L385 736 Q361 783 355 741 L339 710 Q276 666 237 635 L186 628 L129 632 Q111 630 126 616",
-      "#163e20",
-    );
+      c.save();
+      c.translate(-8, 9);
+      tail(a, true);
+      c.restore();
+      path(
+        "M126 616 Q141 611 160 611 L194 602 Q121 607 145 587 L218 566 L257 578 L304 544 L368 578 L430 622 L474 658 L507 647 Q520 651 507 665 L471 682 L429 673 L398 687 L385 736 Q361 783 355 741 L339 710 Q276 666 237 635 L186 628 L129 632 Q111 630 126 616",
+        "#163e20",
+      );
     }
     for (let i = 0; i < (only ? 0 : 75); i++) {
       const u = rand(),
@@ -528,13 +591,18 @@ function makeMeadow(
     c.save();
     c.translate(302, 557);
     // Woken up, it waves hello, and again every few seconds.
-    c.rotate(0.027 * sin(4 * a) + 0.063 * twitch + 0.3 * mood.awake * sin((mood.up % 6) * 9) * pow(max(0, sin((mood.up % 6) * 1.3 + 0.15)), 0.6) * (mood.up % 6 < 2.3 ? 1 : 0));
+    c.rotate(
+      0.027 * sin(4 * a) +
+        0.063 * twitch +
+        0.3 *
+          mood.awake *
+          sin((mood.up % 6) * 9) *
+          pow(max(0, sin((mood.up % 6) * 1.3 + 0.15)), 0.6) *
+          (mood.up % 6 < 2.3 ? 1 : 0),
+    );
     c.translate(-302, -557);
     path("M267 566 Q283 552 292 532 L299 504 L321 502 L325 536 L333 557 L318 578", cream);
-    path(
-      "M270 557 L290 538 L299 510 L312 512 L305 526 L303 549 L299 542 L297 554 L291 551 L281 563",
-      shade,
-    );
+    path("M270 557 L290 538 L299 510 L312 512 L305 526 L303 549 L299 542 L297 554 L291 551 L281 563", shade);
     path("M284 552 L297 530 L299 512 L306 524 L304 539 L298 534 L290 554", brown);
     path("M297 511 Q287 482 308 484 Q328 480 320 510 L312 523Z", cream);
     beans(310, 498, -0.21, 1.05);
@@ -544,10 +612,7 @@ function makeMeadow(
       "M287 551 L239 579 Q204 596 153 601 Q127 598 125 612 Q122 627 144 624 L174 617 L173 620 L206 620 Q252 635 277 623",
       shade,
     );
-    path(
-      "M252 568 Q219 594 144 602 Q125 602 127 616 L163 616 L206 606 L195 612 L232 609 L225 613 L256 596",
-      cream,
-    );
+    path("M252 568 Q219 594 144 602 Q125 602 127 616 L163 616 L206 606 L195 612 L232 609 L225 613 L256 596", cream);
     path(
       "M161 617 L196 609 L190 614 L219 608 L215 611 L239 603 L245 621 L225 617 L229 620 L203 617 L192 618",
       "#a57f69",
@@ -577,14 +642,8 @@ function makeMeadow(
       "M305 665 L297 648 L302 651 L301 627 L307 631 L311 616 L318 627 L320 619 L327 632 L329 627 L337 641 L335 655 L342 647 L343 668 L336 685 L311 682",
       brown,
     );
-    path(
-      "M310 673 L306 645 L316 658 L322 642 L324 651 L329 646 L331 668 L339 664 L336 685 L321 681",
-      dark,
-    );
-    path(
-      "M246 568 Q300 536 373 573 L349 570 L353 574 L305 567 L316 571 L272 571 L275 576 L255 580",
-      light,
-    );
+    path("M310 673 L306 645 L316 658 L322 642 L324 651 L329 646 L331 668 L339 664 L336 685 L321 681", dark);
+    path("M246 568 Q300 536 373 573 L349 570 L353 574 L305 567 L316 571 L272 571 L275 576 L255 580", light);
     path("M359 623 Q375 622 402 646 L383 636 L387 641 L370 631 L375 637 L355 628 L362 629", "#e6c5ac");
     for (let j = 0; j < 530; j++) {
       const x = rand(221, 462),
@@ -602,14 +661,7 @@ function makeMeadow(
     for (let i = 0; i < 40; i++) {
       const x = rand(296, 431),
         y = 552 + (x - 296) * 0.16 + 0.00195 * (x - 296) ** 2;
-      stroke(
-        x,
-        y + rand(1, 6),
-        x + rand(4, 16),
-        y + rand(-4, 3),
-        pick([cream, "#f8e5cc", "#ffefd7"]),
-        rand(0.6, 2.1),
-      );
+      stroke(x, y + rand(1, 6), x + rand(4, 16), y + rand(-4, 3), pick([cream, "#f8e5cc", "#ffefd7"]), rand(0.6, 2.1));
     }
     c.restore();
     // Relaxed hind paw, moving just a fraction with the hip.
@@ -663,7 +715,8 @@ function makeMeadow(
     c.translate(x, y);
     c.rotate(tilt);
     c.scale(out, 1);
-    const top = -5.6 * open, low = 4.6 * open;
+    const top = -5.6 * open,
+      low = 4.6 * open;
     const lids = new Path2D(`M-5.4 1.4 C-4.4 ${top} 2.6 ${top * 1.25} 5.8 -0.6 C5.6 ${low} -2 ${low * 1.3} -5.4 1.4Z`);
     c.save();
     c.clip(lids);
@@ -722,8 +775,15 @@ function makeMeadow(
     );
     // Asleep, both eyes are a line. One opens a little while it works, both when it's woken.
     // Its chin is up when it sleeps. To look at you it tucks it in: the nose goes down, and the eyes end up above it.
-    const facing = max(mood.awake, mood.peek), blink = 1 - min(1, 2.2 * pow(max(0, cos(mood.clock * 1.55 - 1.2)), 160));
-    eye(216.5, 541.5, `M${206 + 4 * facing} ${544 + facing} Q${210 + 4 * facing} ${534 + facing} ${219 + 3 * facing} ${537 + 2 * facing}`, mood.awake * blink, -1);
+    const facing = max(mood.awake, mood.peek),
+      blink = 1 - min(1, 2.2 * pow(max(0, cos(mood.clock * 1.55 - 1.2)), 160));
+    eye(
+      216.5,
+      541.5,
+      `M${206 + 4 * facing} ${544 + facing} Q${210 + 4 * facing} ${534 + facing} ${219 + 3 * facing} ${537 + 2 * facing}`,
+      mood.awake * blink,
+      -1,
+    );
     eye(236, 533.8, facing < 0.12 ? "M236 532 Q241 527 246 530" : "M232.5 534 Q236 527.5 242.5 530", facing * blink, 1);
     c.save();
     c.translate(3 * facing, 6.5 * facing);
@@ -731,16 +791,8 @@ function makeMeadow(
     ink("M228 541 L230 545 Q231 547 234 543 M230 545 Q227 549 222 548", "#643f36", 1.32);
     if (b < 0.35) ellipse(230, 547, 1.55, 1.85 - b * 3, "#824439", -0.48);
     for (let i = 0; i < 3; i++) {
-      ink(
-        "M244 " + (537 + i * 3) + " Q259 " + (526 + i * 5) + " 282 " + (525 + i * 6),
-        "#fff1c8ac",
-        0.88,
-      );
-      ink(
-        "M215 " + (551 + i * 3) + " Q199 " + (549 + i * 3) + " 178 " + (541 + i * 6),
-        "#fff1c8a6",
-        0.85,
-      );
+      ink("M244 " + (537 + i * 3) + " Q259 " + (526 + i * 5) + " 282 " + (525 + i * 6), "#fff1c8ac", 0.88);
+      ink("M215 " + (551 + i * 3) + " Q199 " + (549 + i * 3) + " 178 " + (541 + i * 6), "#fff1c8a6", 0.85);
     }
     c.restore();
     c.restore();
@@ -828,7 +880,10 @@ function makeMeadow(
     c = output;
     const a = tau * ((seconds % period) / period);
     if (only) c.clearRect(0, 0, W, high);
-    else { c.drawImage(grass.canvas, 0, 0, W, H); breeze(a); }
+    else {
+      c.drawImage(grass.canvas, 0, 0, W, H);
+      breeze(a);
+    }
     // Slow intake, brief pause, then a longer release.
     const b = pow(0.5 - 0.5 * cos(4 * a), 0.83);
     placeCat();

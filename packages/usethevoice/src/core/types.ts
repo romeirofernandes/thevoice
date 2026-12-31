@@ -20,7 +20,12 @@ export interface ScreenItem {
   /** For a field: the button Enter would press. */
   submits?: string;
 }
-export interface ScreenText { id: string; text: string; heading?: string; /** It is a heading itself. */ title?: boolean }
+export interface ScreenText {
+  id: string;
+  text: string;
+  heading?: string;
+  /** It is a heading itself. */ title?: boolean;
+}
 export interface Screen {
   route: string;
   title: string;
@@ -54,7 +59,11 @@ export interface SiteMap {
 
 export const operations = ["open", "click", "fill", "choose", "press", "scroll", "action", "look_up"] as const;
 export type Operation = (typeof operations)[number];
-export interface Action { operation: Operation; target: string; value: string }
+export interface Action {
+  operation: Operation;
+  target: string;
+  value: string;
+}
 
 /** What the model returns each turn. Every field is always present so strict output works. */
 export interface Decision {
@@ -72,15 +81,47 @@ export interface Decision {
   risky?: boolean;
 }
 
-export interface Outcome { ok: boolean; changed: boolean; evidence: string; alerts?: string[] }
+export interface Outcome {
+  ok: boolean;
+  changed: boolean;
+  evidence: string;
+  alerts?: string[];
+}
 export type StepStatus = "worked" | "unsure" | "failed" | "declined";
-export interface Step { action: Action; label: string; status: StepStatus; evidence: string; route: string }
-export interface Turn { role: "user" | "assistant"; text: string }
+export interface Step {
+  action: Action;
+  label: string;
+  status: StepStatus;
+  evidence: string;
+  route: string;
+}
+export interface Turn {
+  role: "user" | "assistant";
+  text: string;
+}
 
-export interface TracePart { kind: "text" | "item" | "screen" | "flow" | "knowledge"; label: string; tokens: number; why: string }
-export interface Trace { budget: number; used: number; considered: number; kept: number; parts: TracePart[] }
+export interface TracePart {
+  kind: "text" | "item" | "screen" | "flow" | "knowledge";
+  label: string;
+  tokens: number;
+  why: string;
+}
+export interface Trace {
+  budget: number;
+  used: number;
+  considered: number;
+  kept: number;
+  parts: TracePart[];
+}
 
-export interface StepRequest { now?: string; goal: string; context: string; steps: string[]; notes: string[]; chat: Turn[] }
+export interface StepRequest {
+  now?: string;
+  goal: string;
+  context: string;
+  steps: string[];
+  notes: string[];
+  chat: Turn[];
+}
 export type Planner = (request: StepRequest, signal: AbortSignal) => Promise<Decision>;
 
 export interface RegisteredAction {
@@ -105,7 +146,11 @@ export interface AgentState {
   steps: Step[];
   sources: { id: string; label: string; path?: string }[];
   trace?: Trace;
-  pending?: { label: string; reason: string; /** We don't know that it's risky, we just can't tell. */ unsure?: boolean };
+  pending?: {
+    label: string;
+    reason: string;
+    /** We don't know that it's risky, we just can't tell. */ unsure?: boolean;
+  };
 }
 
 /** One finished request, for the site's owner. Contact details are already hidden. */
