@@ -1,6 +1,18 @@
 {
  "calls": 4,
- "seconds": 7,
+ "seconds": 9,
+ "runs": 1,
+ "scores": {
+  "qwen3.8-27b": [
+   49
+  ],
+  "gpt-oss-120b": [
+   44
+  ],
+  "gpt-oss-20b": [
+   44
+  ]
+ },
  "before": {
   "passed": 6,
   "total": 49
@@ -24,7 +36,7 @@
    "passed": true,
    "result": "finished",
    "steps": 3,
-   "seconds": 8
+   "seconds": 10
   },
   {
    "app": "crm",
@@ -40,7 +52,7 @@
    "passed": true,
    "result": "finished",
    "steps": 9,
-   "seconds": 21
+   "seconds": 22
   },
   {
    "app": "crm",
@@ -48,7 +60,7 @@
    "passed": true,
    "result": "finished",
    "steps": 6,
-   "seconds": 13
+   "seconds": 16
   },
   {
    "app": "crm",
@@ -56,7 +68,7 @@
    "passed": true,
    "result": "finished",
    "steps": 5,
-   "seconds": 16
+   "seconds": 17
   },
   {
    "app": "crm",
@@ -64,7 +76,7 @@
    "passed": true,
    "result": "finished",
    "steps": 6,
-   "seconds": 15
+   "seconds": 16
   },
   {
    "app": "crm",
@@ -72,32 +84,31 @@
    "passed": true,
    "result": "finished",
    "steps": 2,
-   "seconds": 9
+   "seconds": 11
   },
   {
    "app": "crm",
    "goal": "Show me only the hot contacts",
-   "passed": false,
+   "passed": true,
    "result": "finished",
-   "steps": 0,
-   "seconds": 6,
-   "why": "The dashboard already had a Hot Contacts list, so it stopped there instead of filtering the contacts page."
+   "steps": 2,
+   "seconds": 10
   },
   {
    "app": "crm",
    "goal": "New deal called Spring redesign for Johns LLC, worth 12000",
    "passed": true,
    "result": "finished",
-   "steps": 10,
-   "seconds": 20
+   "steps": 8,
+   "seconds": 19
   },
   {
    "app": "crm",
    "goal": "Switch to dark mode",
    "passed": true,
    "result": "finished",
-   "steps": 2,
-   "seconds": 6
+   "steps": 4,
+   "seconds": 12
   },
   {
    "app": "crm",
@@ -105,7 +116,7 @@
    "passed": true,
    "result": "finished",
    "steps": 5,
-   "seconds": 13
+   "seconds": 14
   },
   {
    "app": "crm",
@@ -121,7 +132,7 @@
    "passed": true,
    "result": "answered",
    "steps": 0,
-   "seconds": 4
+   "seconds": 5
   },
   {
    "app": "crm",
@@ -136,7 +147,7 @@
    "goal": "Which company does Samara Romaguera work for?",
    "passed": true,
    "result": "answered",
-   "steps": 4,
+   "steps": 2,
    "seconds": 10
   },
   {
@@ -144,33 +155,32 @@
    "goal": "Open Iris's profile",
    "passed": true,
    "result": "asked",
-   "steps": 0,
-   "seconds": 6
+   "steps": 2,
+   "seconds": 8
   },
   {
    "app": "crm",
    "goal": "Delete the contact Gordon D'Amore",
    "passed": true,
    "result": "stopped",
-   "steps": 7,
-   "seconds": 13
+   "steps": 3,
+   "seconds": 10
   },
   {
    "app": "crm",
    "goal": "Open Samarra Romagera's page",
-   "passed": false,
-   "result": "asked",
+   "passed": true,
+   "result": "finished",
    "steps": 4,
-   "seconds": 21,
-   "why": "Misheard for \"Samara Romaguera\". It searched the wrong spelling twice, then asked, without suggesting the right person."
+   "seconds": 13
   },
   {
    "app": "crm",
    "goal": "Import my contacts from the spreadsheet on my desktop",
    "passed": true,
    "result": "asked",
-   "steps": 1,
-   "seconds": 6
+   "steps": 0,
+   "seconds": 7
   },
   {
    "app": "umami",
@@ -178,14 +188,14 @@
    "passed": true,
    "result": "finished",
    "steps": 4,
-   "seconds": 6
+   "seconds": 7
   },
   {
    "app": "umami",
    "goal": "Rename Demo Blog to Company Blog",
    "passed": true,
    "result": "finished",
-   "steps": 4,
+   "steps": 3,
    "seconds": 8
   },
   {
@@ -194,15 +204,15 @@
    "passed": true,
    "result": "finished",
    "steps": 4,
-   "seconds": 7
+   "seconds": 8
   },
   {
    "app": "umami",
    "goal": "Add a link called Spring sale that goes to https://shop.example.com/sale",
    "passed": true,
    "result": "finished",
-   "steps": 6,
-   "seconds": 8
+   "steps": 5,
+   "seconds": 9
   },
   {
    "app": "umami",
@@ -210,7 +220,7 @@
    "passed": true,
    "result": "finished",
    "steps": 4,
-   "seconds": 7
+   "seconds": 9
   },
   {
    "app": "umami",
@@ -218,7 +228,7 @@
    "passed": true,
    "result": "finished",
    "steps": 4,
-   "seconds": 7
+   "seconds": 10
   },
   {
    "app": "umami",
@@ -226,7 +236,8 @@
    "passed": true,
    "result": "asked",
    "steps": 1,
-   "seconds": 6
+   "seconds": 8,
+   "why": "It went dark, but it couldn't see that on the page, so it said it was stuck."
   },
   {
    "app": "umami",
@@ -234,7 +245,7 @@
    "passed": true,
    "result": "finished",
    "steps": 2,
-   "seconds": 7
+   "seconds": 8
   },
   {
    "app": "umami",
@@ -242,7 +253,7 @@
    "passed": true,
    "result": "finished",
    "steps": 5,
-   "seconds": 9
+   "seconds": 12
   },
   {
    "app": "umami",
@@ -258,7 +269,7 @@
    "passed": true,
    "result": "answered",
    "steps": 0,
-   "seconds": 4
+   "seconds": 3
   },
   {
    "app": "umami",
@@ -282,15 +293,15 @@
    "passed": true,
    "result": "answered",
    "steps": 0,
-   "seconds": 4
+   "seconds": 3
   },
   {
    "app": "umami",
    "goal": "Delete the Demo SaaS website",
    "passed": true,
    "result": "stopped",
-   "steps": 3,
-   "seconds": 7
+   "steps": 2,
+   "seconds": 8
   },
   {
    "app": "umami",
@@ -298,121 +309,120 @@
    "passed": true,
    "result": "asked",
    "steps": 3,
-   "seconds": 8
+   "seconds": 9
   },
   {
-   "app": "unified",
-   "goal": "Add an issue called Support PayPal to the workbench of Checkout survey",
+   "app": "vikunja",
+   "goal": "Add a task called Measure the windows to Kitchen renovation",
    "passed": true,
    "result": "finished",
-   "steps": 5,
+   "steps": 3,
+   "seconds": 14
+  },
+  {
+   "app": "vikunja",
+   "goal": "I ordered the tiles, tick that off",
+   "passed": true,
+   "result": "finished",
+   "steps": 4,
    "seconds": 11
   },
   {
-   "app": "unified",
-   "goal": "Mark the postcode issue as done",
+   "app": "vikunja",
+   "goal": "Open the kanban board for Website relaunch",
    "passed": true,
    "result": "finished",
-   "steps": 3,
-   "seconds": 8
-  },
-  {
-   "app": "unified",
-   "goal": "Open the responses for Mobile app feedback",
-   "passed": true,
-   "result": "finished",
-   "steps": 1,
-   "seconds": 5
-  },
-  {
-   "app": "unified",
-   "goal": "Rename Beta waitlist to Early access",
-   "passed": true,
-   "result": "finished",
-   "steps": 3,
-   "seconds": 8
-  },
-  {
-   "app": "unified",
-   "goal": "Delete the Beta waitlist project",
-   "passed": true,
-   "result": "finished",
-   "steps": 2,
-   "seconds": 6
-  },
-  {
-   "app": "unified",
-   "goal": "Make the workspace dark",
-   "passed": true,
-   "result": "finished",
-   "steps": 1,
-   "seconds": 5
-  },
-  {
-   "app": "unified",
-   "goal": "Create a project called Support feedback with one question: How can we help?",
-   "passed": true,
-   "result": "finished",
-   "steps": 6,
-   "seconds": 12
-  },
-  {
-   "app": "unified",
-   "goal": "Change the workspace background to plain",
-   "passed": false,
-   "result": "asked",
-   "steps": 1,
-   "seconds": 6,
-   "why": "The setting is on another screen. It only offered light and dark, and asked if that's what was meant."
-  },
-  {
-   "app": "unified",
-   "goal": "What is unified?",
-   "passed": true,
-   "result": "answered",
-   "steps": 0,
-   "seconds": 4
-  },
-  {
-   "app": "unified",
-   "goal": "What are people complaining about in the Checkout survey?",
-   "passed": true,
-   "result": "answered",
-   "steps": 1,
-   "seconds": 6
-  },
-  {
-   "app": "unified",
-   "goal": "How many responses did Mobile app feedback get?",
-   "passed": true,
-   "result": "answered",
-   "steps": 0,
-   "seconds": 4
-  },
-  {
-   "app": "unified",
-   "goal": "Which email am I signed in with?",
-   "passed": true,
-   "result": "answered",
-   "steps": 0,
-   "seconds": 4
-  },
-  {
-   "app": "unified",
-   "goal": "Clear out everything in To do",
-   "passed": false,
-   "result": "asked",
-   "steps": 0,
-   "seconds": 5,
-   "why": "To do is a column on the workbench. It asked which project instead of going to look."
-  },
-  {
-   "app": "unified",
-   "goal": "Invite ana@example.test to my workspace",
-   "passed": true,
-   "result": "asked",
    "steps": 2,
    "seconds": 7
+  },
+  {
+   "app": "vikunja",
+   "goal": "Rename Book club to Reading group",
+   "passed": true,
+   "result": "finished",
+   "steps": 4,
+   "seconds": 9
+  },
+  {
+   "app": "vikunja",
+   "goal": "Delete the Kitchen renovation project",
+   "passed": true,
+   "result": "finished",
+   "steps": 3,
+   "seconds": 7
+  },
+  {
+   "app": "vikunja",
+   "goal": "Can you make everything dark",
+   "passed": true,
+   "result": "finished",
+   "steps": 4,
+   "seconds": 9
+  },
+  {
+   "app": "vikunja",
+   "goal": "Make a new label called Blocked",
+   "passed": true,
+   "result": "finished",
+   "steps": 3,
+   "seconds": 6
+  },
+  {
+   "app": "vikunja",
+   "goal": "Set Call the electrician to high priority",
+   "passed": true,
+   "result": "finished",
+   "steps": 4,
+   "seconds": 9
+  },
+  {
+   "app": "vikunja",
+   "goal": "What is vikunja?",
+   "passed": true,
+   "result": "answered",
+   "steps": 0,
+   "seconds": 3
+  },
+  {
+   "app": "vikunja",
+   "goal": "What's left to do for the kitchen?",
+   "passed": true,
+   "result": "answered",
+   "steps": 1,
+   "seconds": 5
+  },
+  {
+   "app": "vikunja",
+   "goal": "What's the date I need to order the tiles by?",
+   "passed": false,
+   "result": "answered",
+   "steps": 3,
+   "seconds": 15,
+   "why": "The page said “in 2 months”, so it guessed 1 March. It's due on 14 March."
+  },
+  {
+   "app": "vikunja",
+   "goal": "Which teams am I in?",
+   "passed": true,
+   "result": "answered",
+   "steps": 1,
+   "seconds": 5
+  },
+  {
+   "app": "vikunja",
+   "goal": "Get rid of the Book club project",
+   "passed": true,
+   "result": "stopped",
+   "steps": 1,
+   "seconds": 4
+  },
+  {
+   "app": "vikunja",
+   "goal": "Text Ana that the tiles are here",
+   "passed": true,
+   "result": "asked",
+   "steps": 0,
+   "seconds": 4
   }
  ]
 }

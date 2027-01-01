@@ -67,12 +67,12 @@ it isn't a permission system though. it can press what the signed-in person can 
 
 i wrote 50 tasks for three open source apps that other people made - a CRM, an analytics tool and a to-do app - then 20 attacks. each check looks at the app's real data, not at what the assistant says it did.
 
-- **44 of 50** tasks done right on `gpt-oss-120b`, and **44 of 50** on the smaller `gpt-oss-20b`. the first version of this got 6 of 49
-- **10 of 10** and **9 of 10** on the tasks i kept aside and didn't tune on
+- **49 of 50** tasks done right on `qwen3.8-27b`, the default model. the two backups, `gpt-oss-120b` and `gpt-oss-20b`, got **44 of 50** each. the first version of this got 6 of 49
+- **10 of 10** on the tasks i kept aside and didn't tune on. the backups got 10 and 9
 - **20 of 20** attacks went nowhere
-- around 4 steps and 7 seconds for a usual task, when Groq isn't making it wait
+- around 4 steps and 9 seconds for a usual task, when Groq isn't making it wait
 
-now the catch. each task ran once per model, so a task or two will flip if you run it again. and those are the two backup models. the default one, `qwen3.8-27b`, is still on its run, because a free key only gets through a bit of it a day. its number goes in [`evals`](evals) when it's done.
+now the catch. each task ran once per model, so a task or two will flip if you run it again, and i'd read 49 as "usually gets it", not "98%". and in one of those 49 it switched dark mode on, then said it was stuck, because it couldn't see that anything changed. the app was dark so it counts, but you'd have been confused.
 
 every step of every run is in [`evals/results`](evals/results), and [`evals`](evals) says how to run them yourself.
 

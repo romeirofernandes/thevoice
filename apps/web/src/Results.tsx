@@ -12,19 +12,22 @@ import loaf from "./paint/cat-loaf.webp";
 import side from "./paint/cat-side.webp";
 import up from "./paint/cat-up.webp";
 
-const { tasks, before, calls, seconds } = data;
+const { tasks, before, calls, seconds, scores: models } = data;
 type Task = (typeof tasks)[number];
-const done = tasks.filter(task => task.passed).length;
-const names: Record<string, string> = { crm: "Atomic CRM", umami: "Umami", unified: "Unified" };
+const done = tasks.filter(task => task.passed).length,
+  missed = tasks.length - done;
+const names: Record<string, string> = { crm: "Atomic CRM", umami: "Umami", vikunja: "Vikunja" };
 const scores = Object.entries(names)
   .map(([id, name]) => {
     const own = tasks.filter(task => task.app === id);
     return `${name} ${own.filter(task => task.passed).length} of ${own.length}`;
   })
   .join(", ");
+const [big, small] = [models["gpt-oss-120b"][0], models["gpt-oss-20b"][0]],
+  backups = big === small ? `${big} each` : `${big} and ${small}`;
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
 const outcome = (task: Task) =>
-  !task.passed
+  !task.passed || task.why
     ? task.why
     : task.result === "finished"
       ? `Done in ${plural(task.steps, "step")} and ${plural(task.seconds, "second")}.`
@@ -47,8 +50,8 @@ export function Results() {
   const task = tasks[shown],
     cat = cats[shown];
   const miss = () => {
-    const missed = tasks.flatMap((item, i) => (item.passed ? [] : [i]));
-    if (missed.length) setAt(missed.find(i => i > at) ?? missed[0]);
+    const wrong = tasks.flatMap((item, i) => (item.passed ? [] : [i]));
+    if (wrong.length) setAt(wrong.find(i => i > at) ?? wrong[0]);
   };
   const keys = (event: KeyboardEvent) => {
     const across = getComputedStyle(grid.current!).gridTemplateColumns.split(" ").length;
@@ -69,8 +72,10 @@ export function Results() {
           {done} of {tasks.length} got to&nbsp;sleep.
         </h2>
         <p>
-          Every cat is a task in one of three real apps. If the app’s own data shows it got done, the cat gets its nap.
-          The {tasks.length - done} sitting up are the ones it got wrong.
+          Every cat is a task in one of three real apps. If the app’s own data shows it got done, the cat gets its nap.{" "}
+          {missed === 1
+            ? "The one sitting up is the one it got wrong."
+            : `The ${missed} sitting up are the ones it got wrong.`}
         </p>
       </div>
       <div
@@ -112,12 +117,12 @@ export function Results() {
           <span>{outcome(task)?.replace(/'/g, "’")}</span>
         </Swap>
         <button type="button" onClick={miss}>
-          Show me one it got wrong
+          {missed === 1 ? "Show me the one it got wrong" : "Show me one it got wrong"}
         </button>
       </Slip>
       <p className="aside">
-        {scores}. A usual one takes {calls} steps and {seconds} seconds. Each ran once, on small free models. The
-        version before this one got {before.passed} of {before.total}.
+        {scores}. A usual one takes {calls} steps and {seconds} seconds. That’s one run on Qwen 3.8 27B, a small free
+        model. The two backup models got {backups}. The first version of this got {before.passed} of {before.total}.
       </p>
     </section>
   );

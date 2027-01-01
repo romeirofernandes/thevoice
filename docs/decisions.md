@@ -70,9 +70,9 @@ what was picked, what else was on the table, and what each pick costs. the cost 
 
 **the other option:** a few demos on a page made for it, or asking another AI to score the result.
 
-**why not:** a page you built yourself always works. so it's 50 tasks on 3 real apps, and two of them were built by strangers. the check reads the app's own database, because the assistant saying "done!" proves nothing. 10 tasks were kept aside and not looked at while tuning, so the score isn't only for things it was tuned on.
+**why not:** a page you built yourself always works. so it's 50 tasks on 3 real apps, and all three were built by strangers. the check reads the app's own database, because the assistant saying "done!" proves nothing. 10 tasks were kept aside and not looked at while tuning, so the score isn't only for things it was tuned on.
 
-**what it costs:** it's a pain to set up, and slow to run. each task has only run once so far, so read 46 of 50 as "roughly nine in ten".
+**what it costs:** it's a pain to set up, and slow to run. each task has only run once per model so far. it got 49 of 50 on Qwen and 44 on each backup, so read it as "roughly nine in ten".
 
 ## no wake phrase
 

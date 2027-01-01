@@ -102,14 +102,14 @@ test("shows what each framework gets", async ({ page }) => {
   await expect(frameworks.getByRole("tab", { name: "SvelteKit" })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByText("src/hooks.client.ts")).toBeVisible();
 });
-test("one cat per task, and the awake ones say what went wrong", async ({ page }) => {
+test("one cat per task, and the awake one says what went wrong", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".cat")).toHaveCount(50);
-  await expect(page.locator('.cat[data-awake="true"]')).toHaveCount(4);
+  await expect(page.locator('.cat[data-awake="true"]')).toHaveCount(1);
   const card = page.locator(".slip"),
     before = await card.locator(".asked-for").textContent();
-  await page.getByRole("button", { name: "Show me one it got wrong" }).click();
-  await expect(card).toContainText("Show me only the hot contacts");
+  await page.getByRole("button", { name: "Show me the one it got wrong" }).click();
+  await expect(card).toContainText("What’s the date I need to order the tiles by?");
   // The old words are gone once the new ones have settled.
   await expect(card.locator(".asked-for")).toHaveCount(1, { timeout: 20_000 }); // GitHub draws this page slowly.
   await expect(card).not.toContainText(before!);

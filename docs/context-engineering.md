@@ -106,7 +106,7 @@ what it costs you: "get rid of" doesn't match "delete", because nobody put it in
 
 ## did it matter
 
-the honest answer is partly. there are 58 runs of the new version saved, and in 45 of them the last page didn't fit and had to be cut. on Umami it was every single one. so the picking does get used.
+the honest answer is partly. in the 50 tasks on Qwen, there were 38 where the last page didn't fit and had to be cut. on Umami it was every single one. so the picking does get used.
 
 what hasn't been measured is **how much** the smart picking beats just taking the first 2,200 tokens. there's a switch for that test (`--ablate ranking` in [`evals`](../evals)), but the free quota ran out before it finished. so if someone asks, say that.
 

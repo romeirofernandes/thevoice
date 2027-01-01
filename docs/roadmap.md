@@ -8,7 +8,7 @@ good enough to use on your own app, not something i'd put on a bank.
 
 **strong:** the loop, the check after every step, and asking before risky things. it works on apps it has never seen, and the tests look at real data.
 
-**weak:** the score comes from one run per task on free models. big pages in other languages get picked badly. and it gives up or asks too early sometimes, which is what three of the four misses were.
+**weak:** the score comes from one run per task on each of three free models. big pages in other languages get picked badly. and it can't always tell that something worked. it turns dark mode on in Umami, sees nothing change, and says it's stuck.
 
 ## small ones, good to start with
 
@@ -24,7 +24,9 @@ good enough to use on your own app, not something i'd put on a bank.
 
 **notice when it's going in circles.** the smaller models sometimes press Edit, go back, press Edit again, until the steps run out. every press "worked", so nothing stops it. the agent should see that it has been on both screens already and try something it hasn't.
 
-**look around before asking.** when it can't find something, it should try the likely screen before it asks you. three of the four misses would probably go away.
+**notice colour changes.** it reads words and states, so when a button only changes how the page looks, it thinks nothing happened. checking the theme on `<html>` before and after would fix dark mode at least.
+
+**find the real date.** a page that says "in 2 months" often has the exact day in a tooltip. it should read that instead of counting from today, which is the one task Qwen got wrong.
 
 **put step results in the box too.** page text goes in a marked block that the model knows not to obey. but the "what changed" lines can hold page text as well, like the name of a button that appeared, and those sit outside the block. it needs new attack tests along with the fix.
 

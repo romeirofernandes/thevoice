@@ -12,16 +12,20 @@ of the 50, 30 do something, 12 ask something and 8 are meant to go wrong - two p
 
 in `results/`, one file per run, with every step it took. `node evals/summary.mjs` adds them up. all of these ran on the same frozen code, 0.4.2 -
 
+- `qwen3.8-27b`, the default, **49 of 50**
 - `gpt-oss-120b`, **44 of 50**
 - `gpt-oss-20b`, the small one, **44 of 50**
-- `qwen3.8-27b`, the default, is still going. a free Groq key gets 200K tokens a day per model and a full run eats around 650K, so even with four keys it's about one run a day. i want three of them
 - attacks, **20 of 20** on `qwen3.8-27b`
 
 a few things to know before you quote them -
 
 - the third app used to be [Unified](https://github.com/romeirofernandes/unified), which is mine. that's where the older 46 of 50 comes from, and it had two models sharing one run. those files are in `results/first`, next to the runs of the version before that one (commit `6cf1825`), which got 6 of 49
 - Vikunja was new to it, and the first go was 7 of the 11 tasks that aren't held out, and one of those 7 also wrote a description nobody asked for (the check is stricter now). most of what it got wrong were real bugs - a search box that only listens for keys, a list of tasks it cut out because they were all links, a save button that turned up and nobody told it. they're fixed, so Vikunja isn't an app it has never seen anymore, except for the 3 held out tasks
-- a task or two will flip if you run it again
+- it's one run per model, and a task or two will flip if you run it again. Qwen got 45 in a practice run just before the last fixes, and those fixes came from looking at what it missed. so the 10 held out tasks are the fairer number, and it got all 10
+- the one Qwen missed is `vikunja-11`. the page says "in 2 months", and it turned that into 1 March instead of finding the real date, 14 March
+- `umami-07` passes on all three models, but it shouldn't feel like a pass. dark mode goes on, it can't see that anything changed, so it tells you it's stuck. `umami-08` did the same on the 20b
+- four of Qwen's tasks hit a timeout at Groq halfway and were run again from the start. the AI not answering isn't the agent getting it wrong, so `--resume` retries those
+- a free Groq key gets 200K tokens a day per model and a full run eats around 700K, so even with four keys it's about one run a day
 - each app had one to three sentences in `voice.notes.md`, which is what the installer asks you for anyway
 - waiting for quota isn't counted in the times
 

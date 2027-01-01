@@ -47,7 +47,7 @@ const calls = middle(done.map(item => item.calls)),
   tokens = Math.round(done.reduce((sum, item) => sum + item.input + item.output, 0) / done.length);
 console.log("attacks", count(attacks), "| usual task:", calls, "calls,", seconds, "s,", tokens, "tokens on average");
 
-// Written by hand, because "asked: which project?" isn't an explanation.
+// Written by hand, because "asked: which project?" isn't an explanation. Also for a task that got done while it said it didn't.
 const why = JSON.parse(readFileSync(new URL("misses.json", import.meta.url), "utf8"));
 const sentence = text => text[0].toUpperCase() + text.slice(1);
 const order = ["crm", "umami", "vikunja"],
@@ -58,7 +58,8 @@ const tasks = [...main[0]]
     const tries = main.map(list => list.find(other => other.id === item.id)),
       passed = tries.every(other => other.passed),
       shown = tries.find(other => other.passed === passed);
-    if (!passed && !why[item.id])
+    const explain = !passed || (item.kind === "do" && shown.result !== "finished");
+    if (explain && !why[item.id])
       console.log(`! misses.json says nothing about ${item.id}: ${item.goal} (${shown.why})`);
     return {
       app: which(item),
@@ -67,7 +68,7 @@ const tasks = [...main[0]]
       result: shown.result,
       steps: shown.steps.filter(step => step.startsWith("worked")).length,
       seconds: Math.round(shown.ms / 1000),
-      ...(passed ? {} : { why: why[item.id] ?? "" }),
+      ...(explain ? { why: why[item.id] ?? "" } : {}),
     };
   });
 writeFileSync(
