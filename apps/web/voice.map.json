@@ -24,7 +24,7 @@
     },
     {
       "id": "k6",
-      "text": "The docs are at usethevoice.pages.dev/docs. Coding agents can learn to set it up with: npx usethevoice skill"
+      "text": "The docs are at usethevoice.pages.dev/docs, and the same talk button is there too. Coding agents can learn to set it up with: npx usethevoice skill"
     },
     {
       "id": "k7",

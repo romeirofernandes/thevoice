@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowRight02Icon, Copy01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
-import { useTalkKey, useVoice, VoiceProvider, type RegisteredAction, type SiteMap } from "usethevoice";
+import { useVoice, VoiceProvider, type RegisteredAction, type SiteMap } from "usethevoice";
 import { object } from "zod";
 import { SharedLayoutBg } from "@/components/motion/shared-layout-bg";
 import { useSound } from "@/lib/sound";
@@ -13,8 +13,8 @@ import { Edge, Lawn, Meadow, SideCat, type CatState } from "./Painted.js";
 import { Plant } from "./Plant.js";
 import { Reading } from "./Reading.js";
 import { Results } from "./Results.js";
-import { Mute, Sounds, useVoiceSounds } from "./Sounds.js";
-import { Talk } from "./Talk.js";
+import { Mute, Sounds } from "./Sounds.js";
+import { Dock, Talk, useNote } from "./Talk.js";
 
 export const command = "npx usethevoice init",
   skill = "npx usethevoice skill";
@@ -71,34 +71,17 @@ function Page({ awake, rest }: { awake: boolean; rest: () => void }) {
     busy: busy || listening === "writing",
     awake,
   };
-  useTalkKey(voice);
-  useVoiceSounds(voice);
-  // One note, wherever the button is. Requests also come from the signpost.
-  const [open, setOpen] = useState(false),
-    [text, setText] = useState(""),
-    typing = useRef(false);
-  const note = { open, setOpen, text, setText, typing };
-  useEffect(() => {
-    if (state.status !== "idle" || listening !== "off" || hearing) setOpen(true);
-  }, [state.status, listening, state.goal, hearing]);
-  useEffect(() => {
-    if (voice.handsFree.dismissed) setOpen(false);
-  }, [voice.handsFree.dismissed]);
+  const { note, resting } = useNote();
   // Two rows of buttons on top of each other is one too many.
-  const docked = away && !(end && state.status === "idle" && listening === "off" && !hearing);
+  const docked = away && !(end && resting);
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => setAway(!entry.isIntersecting), { threshold: 0.2 });
     const bottom = new IntersectionObserver(([entry]) => setEnd(entry.isIntersecting));
-    const elsewhere = (event: FocusEvent) => {
-      if (!(event.target as Element).closest(".note")) typing.current = false;
-    };
-    addEventListener("focusin", elsewhere);
     observer.observe(hero.current!);
     bottom.observe(last.current!);
     return () => {
       observer.disconnect();
       bottom.disconnect();
-      removeEventListener("focusin", elsewhere);
     };
   }, []);
   // Nobody stays up for long.
@@ -138,9 +121,7 @@ function Page({ awake, rest }: { awake: boolean; rest: () => void }) {
           </div>
         </div>
       </header>
-      <div className="dock" data-shown={docked} inert={!docked}>
-        <Talk here={docked} note={note} />
-      </div>
+      <Dock shown={docked} note={note} />
       <main>
         <section className="try" aria-labelledby="try-title">
           <div className="words">

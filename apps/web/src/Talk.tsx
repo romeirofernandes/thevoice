@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef, useSyncExternalStore, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Alert02Icon, ArrowUp02Icon, Cancel01Icon, Mic01Icon, StopIcon, Tick02Icon } from "@hugeicons/core-free-icons";
-import { useVoice, Wave } from "usethevoice";
+import { useTalkKey, useVoice, Wave } from "usethevoice";
+import { useVoiceSounds } from "./Sounds.js";
 
 /** The talk button, and the note that opens out of it. One in the hero, one that follows you down the page. */
 export interface Note {
@@ -10,6 +11,40 @@ export interface Note {
   text: string;
   setText: (text: string) => void;
   typing: { current: boolean };
+}
+/** One note, wherever the button is, so it's the same one after the buttons swap. Call it once per page. */
+export function useNote() {
+  const voice = useVoice(),
+    { state, listening, handsFree } = voice,
+    hearing = handsFree.state === "hearing";
+  useTalkKey(voice);
+  useVoiceSounds(voice);
+  const [open, setOpen] = useState(false),
+    [text, setText] = useState(""),
+    typing = useRef(false);
+  useEffect(() => {
+    if (state.status !== "idle" || listening !== "off" || hearing) setOpen(true);
+  }, [state.status, listening, state.goal, hearing]);
+  useEffect(() => {
+    if (handsFree.dismissed) setOpen(false);
+  }, [handsFree.dismissed]);
+  useEffect(() => {
+    const elsewhere = (event: FocusEvent) => {
+      if (!(event.target as Element).closest(".note")) typing.current = false;
+    };
+    addEventListener("focusin", elsewhere);
+    return () => removeEventListener("focusin", elsewhere);
+  }, []);
+  const note: Note = { open, setOpen, text, setText, typing };
+  return { note, resting: state.status === "idle" && listening === "off" && !hearing };
+}
+/** The button that stays at the bottom of the window. */
+export function Dock({ shown, note }: { shown: boolean; note: Note }) {
+  return (
+    <div className="dock" data-shown={shown} inert={!shown}>
+      <Talk here={shown} note={note} />
+    </div>
+  );
 }
 export function Talk({ here, note: { open, setOpen, text, setText, typing } }: { here: boolean; note: Note }) {
   const voice = useVoice();

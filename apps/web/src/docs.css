@@ -1,4 +1,5 @@
 @import "./base.css";
+@import "./talk.css";
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 32px;

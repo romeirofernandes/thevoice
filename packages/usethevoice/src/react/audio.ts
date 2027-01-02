@@ -26,7 +26,8 @@ export class Microphone {
     let stopped = false,
       discard = false,
       bytes = 0,
-      heard = false;
+      heard = false,
+      measured = false;
     let stream: MediaStream | undefined, context: AudioContext | undefined, recorder: MediaRecorder | undefined;
     let timer: ReturnType<typeof setTimeout> | undefined,
       frame = 0;
@@ -70,15 +71,18 @@ export class Microphone {
         cleanup();
         if (generation !== this.generation || discard) return;
         const audio = new Blob(chunks, { type: recorder!.mimeType.split(";")[0] || "audio/webm" });
-        if (audio.size && (heard || !context)) options.onAudio(audio);
+        // Without a working meter nobody knows if it was quiet, so let the transcriber decide.
+        if (audio.size && (heard || !measured)) options.onAudio(audio);
         else options.onError("I didn't hear anything. Try again, or type.");
       };
       recorder.start(250);
       options.onStart?.();
       timer = setTimeout(() => finish(false), options.maxMs ?? 60_000);
       context = new AudioContext();
+      // Firefox never gets going here when Bluetooth earbuds change their sample rate. The recording still works.
       await context.resume();
       if (stopped) return cleanup();
+      measured = true;
       const analyser = context.createAnalyser();
       analyser.fftSize = 1024;
       context.createMediaStreamSource(stream).connect(analyser);

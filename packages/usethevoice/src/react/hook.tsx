@@ -288,6 +288,10 @@ function useHandsFree(
       options: JSON.parse(wording) as HandsFreeOptions,
       onPreparing: () => setPhase("preparing"),
       onReady: () => setPhase("waiting"),
+      onNothing: () =>
+        setProblem(
+          "I haven't heard a word yet. If you've been talking, switch to your computer's own microphone. Bluetooth earbuds don't always work here.",
+        ),
       onState: next => {
         if (next === "hearing") setProblem("");
         setPhase(next);

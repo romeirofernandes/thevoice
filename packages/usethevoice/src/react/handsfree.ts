@@ -109,6 +109,7 @@ const stops = /^(stop|cancel|never ?mind)$/;
 /** Someone may be saying "that's it for today". Wait to hear if more comes. */
 const settleMs = 900;
 const patienceMs = 30_000;
+const nothingMs = 20_000;
 /**
  * Firefox holds on to the last word until more is said. After this much quiet, ask for it. Asking makes it
  * deaf for a moment, so it's only soon when the word matters: "that's", and the "it" is missing.
@@ -278,6 +279,8 @@ export interface EarsOptions extends Omit<TurnEvents, "onSaid"> {
   onSaid(text: string, audio?: Blob): void;
   onReady(): void;
   onPreparing(): void;
+  /** Been on for a while and not one word came in. It may just be a quiet room. */
+  onNothing(): void;
   /** It can't go on. Hands-free is off after this. */
   onProblem(message: string): void;
 }
@@ -294,6 +297,7 @@ export class Ears {
   private stream?: MediaStream;
   private tape?: Tape;
   private idle?: ReturnType<typeof setInterval>;
+  private nothing?: ReturnType<typeof setTimeout>;
   private heardAt = 0;
   private hanging?: ReturnType<typeof setTimeout>;
   private hearing = false;
@@ -351,6 +355,7 @@ export class Ears {
     clearTimeout(this.again);
     clearTimeout(this.hanging);
     clearInterval(this.idle);
+    clearTimeout(this.nothing);
     this.tape?.stop();
     this.tape = this.stream = undefined;
     this.turn.reset();
@@ -389,13 +394,17 @@ export class Ears {
     recogniser.addEventListener("start", () => {
       if (recogniser !== this.recogniser || this.stopped) return;
       started = true;
-      if (!this.ready) this.events.onReady();
+      if (!this.ready) {
+        this.events.onReady();
+        this.nothing = setTimeout(() => this.events.onNothing(), nothingMs);
+      }
       this.ready = true;
     });
     recogniser.addEventListener("result", event => {
       if (recogniser !== this.recogniser) return;
       this.failures = 0;
       heard = true;
+      clearTimeout(this.nothing);
       const { results, resultIndex } = event as Results;
       for (let i = resultIndex; i < results.length; i++) {
         this.serial = Math.max(this.serial, first + i + 1);

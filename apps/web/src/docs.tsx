@@ -2,6 +2,7 @@ import { StrictMode, type ReactNode } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import { copySound } from "@/lib/sounds/copy";
 import { Contents } from "./Contents.js";
+import { DocsTalk } from "./DocsTalk.js";
 import { DocsEnd, DocsMeadow } from "./Painted.js";
 import { soundsOn } from "./Sounds.js";
 import "./docs.css";
@@ -14,6 +15,7 @@ const show = (id: string, what: ReactNode) => {
 };
 show("scene", <DocsMeadow />);
 show("end", <DocsEnd />);
+show("talk", <DocsTalk />);
 show("side", <Contents sections={JSON.parse(document.getElementById("contents")!.textContent!)} />);
 
 const said = document.body.appendChild(

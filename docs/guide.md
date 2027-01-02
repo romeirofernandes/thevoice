@@ -48,7 +48,7 @@ set up for you by the command -
 
 the button itself is made with React and lives in its own corner of the page. so in Vue, Svelte, SvelteKit and Nuxt the command also installs React next to your framework, and the whole thing adds around 93 kB gzipped for visitors. your own components stay as they are.
 
-i went the furthest with React, Next.js and Vue, that's what the 50 test tasks ran on. for the other three i made a small app each, and checked that it installs, opens a screen, fills a field, presses a button and answers from the server.
+i went the furthest with React, Next.js and Vue, that's what the 50 test tasks ran on, in Atomic CRM, Umami and Vikunja. it got 49 of them right. for the other three i made a small app each, and checked that it installs, opens a screen, fills a field, presses a button and answers from the server.
 
 **by hand, a few lines:** Astro, Remix, React Router's framework mode, TanStack Start, the Next.js pages folder, Express. see [by hand](#by-hand). i haven't tested each of those.
 
@@ -90,7 +90,7 @@ a round button in the bottom right corner. press it and a small panel opens wher
 
 ![the assistant in Atomic CRM after adding a contact](/photos/crm.webp)
 ![the assistant in Umami after adding a link](/photos/umami.webp)
-![the assistant in Unified after moving an issue to done](/photos/unified.webp)
+![the assistant in Vikunja after adding a task](/photos/vikunja.webp)
 
 don't like it? [draw your own](#options).
 
@@ -107,6 +107,7 @@ say "hey voice", ask for what you want, and say "that's it" to send it. pauses n
 - **it's off until the visitor switches it on.** the first time takes one click, because the browser asks about the microphone. after that it's remembered on that browser
 - **the waiting happens on their device.** the browser's own speech recognition listens for the phrase, and we only use it where it runs without a server. once they say "that's it", the recording of that request goes to Whisper like any other. it can start with the sentence that had "hey voice" in it
 - **it needs a recent Chrome, Edge or Firefox (161 or newer) on a computer.** browsers built on those work too. everywhere else the switch isn't shown, and the button works like before. the browser may ask to download something the first time, around 140 MB in Firefox. say yes, it only does that once
+- **Bluetooth earbuds can trip up Firefox.** if it says it hasn't heard a word, pick your computer's own microphone
 - **yes, no, stop and never mind are English only** for now. the two phrases can be anything
 
 ```tsx

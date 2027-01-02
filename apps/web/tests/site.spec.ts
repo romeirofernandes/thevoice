@@ -270,6 +270,40 @@ test("the talk key can be tapped or held", async ({ page, browserName }) => {
   await expect(listening).toHaveCount(0);
   await expect.poll(() => heard).toBe(2);
 });
+test("what you said still goes through when the browser's sound engine is stuck", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium" || test.info().project.name === "phone");
+  await page.addInitScript(steadyTone);
+  await page.addInitScript(() => {
+    AudioContext.prototype.resume = () => new Promise(() => {});
+  });
+  await answer(page, () => ({ kind: "answer", say: "Heard you." }));
+  await page.route("**/api/voice/transcribe", route => route.fulfill({ json: { text: "what is this" } }));
+  await page.goto("/");
+  await expect(page.locator(".meadow canvas[data-ready]")).toHaveCount(1);
+  await page.keyboard.press("Alt+KeyV");
+  await expect(note(page).getByText(/I’m all ears/)).toBeVisible();
+  await page.waitForTimeout(700);
+  await page.keyboard.press("Alt+KeyV");
+  await expect(note(page).getByText("Heard you.")).toBeVisible();
+});
+test("the docs have the talk button too", async ({ page }) => {
+  const sent = await answer(page, () => ({ kind: "answer", say: "Node 20 or newer." }));
+  await page.goto("/docs");
+  const button = page.getByRole("button", { name: "Talk to this page" });
+  await expect(button).toBeInViewport();
+  await page.evaluate(() => scrollTo({ top: 3000, behavior: "instant" }));
+  await expect(button).toBeInViewport();
+  await page.evaluate(() => {
+    navigator.mediaDevices.getUserMedia = () => new Promise(() => {});
+  });
+  await button.click();
+  await note(page).getByRole("textbox").fill("which Node do i need?");
+  await note(page).getByRole("textbox").press("Enter");
+  await expect(note(page).getByText("Node 20 or newer.")).toBeVisible();
+  expect(sent[0]).toContain("Node 20");
+  await note(page).getByRole("button", { name: "Close" }).click();
+  await expect(note(page)).toHaveCount(0);
+});
 test("sounds can be turned off, and stay off", async ({ page }) => {
   await page.goto("/");
   const mute = page.getByRole("button", { name: "Mute sounds" });

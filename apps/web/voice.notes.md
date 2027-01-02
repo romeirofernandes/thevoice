@@ -8,7 +8,7 @@ To install it, run one command: npx usethevoice init. Run it in the frontend fol
 
 It works with React, Vue and Svelte on Vite, the Next.js App Router, SvelteKit and Nuxt. Astro, Remix and other setups need a few lines by hand. A plain HTML site with no build step isn't supported.
 
-The docs are at usethevoice.pages.dev/docs. Coding agents can learn to set it up with: npx usethevoice skill
+The docs are at usethevoice.pages.dev/docs, and the same talk button is there too. Coding agents can learn to set it up with: npx usethevoice skill
 
 Privacy: your source code never goes to an AI. A parser on your own machine reads it and writes a plain file listing your screens and buttons. At run time, only the few parts of the page that matter for a request are sent. Emails, phone numbers and card numbers are swapped for stand-ins first. Names are still sent, because it needs them to find the right row. Passwords, card fields and anything you mark private are never read.
 
