@@ -18,7 +18,7 @@ How it works: it reads the page, picks the parts that matter inside a small budg
 
 It can't upload files, drag things around, draw on a canvas, or press a button that isn't on the page. It can open pages, press buttons, fill in forms and scroll to a section by name.
 
-To talk to it, hold Alt+V (Option+V on a Mac) and let go to send, or tap it to start and tap again to stop. The yellow button does the same with a click. There is also a hands-free mode for people who can't use a key or a mouse: switch it on in the panel, say "hey voice" to start and "that's it" to send. It's off by default and works in Chrome and Edge on a computer. It listens for the phrase on the device, and only the request itself is sent.
+To talk to it, hold Alt+V (Option+V on a Mac) and let go to send, or tap it to start and tap again to stop. The yellow button does the same with a click. There is also a hands-free mode for people who can't use a key or a mouse: switch it on in the panel, say "hey voice" to start and "that's it" to send. It's off by default and works on a computer in a recent Chrome, Edge or Firefox. It listens for the phrase on the device, and only the request itself is sent.
 
 The page makes small sounds. The speaker button at the top mutes them.
 

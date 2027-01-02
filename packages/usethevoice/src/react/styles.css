@@ -232,6 +232,11 @@
 .utv-hands [aria-checked="true"] i::after {
   transform: translateX(18px);
 }
+.utv-hands b {
+  font-weight: 600;
+  color: var(--utv-ink, #18181b);
+  white-space: nowrap;
+}
 .utv-hands p {
   font-size: 13px;
   color: var(--quiet);

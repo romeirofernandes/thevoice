@@ -382,6 +382,11 @@ kbd[data-mac="false"] > :last-child {
   translate: 18px;
   background: var(--yolk);
 }
+.hands b {
+  font-weight: 650;
+  color: var(--ink);
+  white-space: nowrap;
+}
 .hands p {
   font-size: 0.875rem;
   line-height: 1.5;

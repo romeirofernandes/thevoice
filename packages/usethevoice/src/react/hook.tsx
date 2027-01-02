@@ -199,7 +199,15 @@ export function useVoiceAgent(config: VoiceConfig): VoiceControls {
     const better = await transcribe(audio, abort.signal).catch(() => "");
     if (!abort.signal.aborted) send(unwrap(better, phrases) || text);
   };
-  const { handsFree, problem: deaf } = useHandsFree(config.handsFree, { state, listening, said, cancel, agent });
+  const hush = () => {
+    if (listening === "off" && !problem) return;
+    microphone.current?.stop(true);
+    writing.current?.abort();
+    level.current = 0;
+    setListening("off");
+    setProblem("");
+  };
+  const { handsFree, problem: deaf } = useHandsFree(config.handsFree, { state, listening, said, hush, cancel, agent });
   return {
     handsFree,
     state,
@@ -233,10 +241,12 @@ function useHandsFree(
     state,
     listening,
     said,
+    hush,
     cancel,
     agent,
   }: Pick<VoiceControls, "state" | "listening" | "cancel"> & {
     agent: VoiceAgent;
+    hush(): void;
     said(text: string, audio: Blob | undefined, phrases: ReturnType<typeof phrasesOf>): void;
   },
 ): { handsFree: HandsFreeControls; problem: string } {
@@ -250,8 +260,8 @@ function useHandsFree(
     [heard, setHeard] = useState(""),
     [problem, setProblem] = useState(""),
     [dismissed, setDismissed] = useState(0);
-  const latest = useRef({ state, said, cancel, agent });
-  latest.current = { state, said, cancel, agent };
+  const latest = useRef({ state, said, hush, cancel, agent });
+  latest.current = { state, said, hush, cancel, agent };
   const ears = useRef<Ears>(undefined);
   useEffect(() => {
     if (!enabled || !canListen()) return setAble(false);
@@ -319,6 +329,8 @@ function useHandsFree(
     );
   }, [state.status, state.result, label, active]);
   const turn = useCallback((next: boolean) => {
+    // They switched to this, so whatever the microphone button was doing is over.
+    latest.current.hush();
     store(next);
     setProblem("");
     setOn(next);

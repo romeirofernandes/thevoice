@@ -103,10 +103,33 @@ describe("going hands-free", () => {
     expect(clean("Remove the bath")).toBe("Remove the bath");
     expect(clean("Hey voice, that's it.")).toBe("");
   });
+  it("puts up with a browser that writes the wake phrase a little wrong", () => {
+    for (const written of ["Hey boys", "he voice", "his voice", "heavy voice", "hear voice, open settings"]) {
+      const { log, say } = listen();
+      say(written);
+      expect(log).toEqual(["hearing"]);
+    }
+    const { log, say } = listen();
+    say("I said hey boys, it's late");
+    say("she has a heavy voice");
+    expect(log).toEqual([]);
+    // Not when the site picked its own words.
+    const own = listen({ start: "ok app" });
+    own.say("hey boys");
+    expect(own.log).toEqual([]);
+  });
   it("takes your own phrases, in any alphabet", () => {
     const { log, say } = listen({ start: ["सुनो", "ok app"], end: "बस" });
     say("सुनो सेटिंग्स खोलो बस");
     say("ok app open settings बस");
     expect(log.filter(line => line.startsWith("said"))).toEqual(["said: सेटिंग्स खोलो", "said: open settings"]);
+  });
+  it("knows when a phrase is missing its last word, so it's not asked for in the middle of a request", () => {
+    const { turn, say } = listen();
+    expect(["hey", "he", "so, hey"].map(text => turn.unfinished(text))).toEqual([true, true, true]);
+    expect(["what did he", "remove the"].map(text => turn.unfinished(text))).toEqual([false, false]);
+    say("Hey voice");
+    expect(["remove the bath that's", "never"].map(text => turn.unfinished(text))).toEqual([true, true]);
+    expect(["remove the", "hey"].map(text => turn.unfinished(text))).toEqual([false, false]);
   });
 });

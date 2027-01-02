@@ -106,7 +106,7 @@ say "hey voice", ask for what you want, and say "that's it" to send it. pauses n
 
 - **it's off until the visitor switches it on.** the first time takes one click, because the browser asks about the microphone. after that it's remembered on that browser
 - **the waiting happens on their device.** the browser's own speech recognition listens for the phrase, and we only use it where it runs without a server. once they say "that's it", the recording of that request goes to Whisper like any other. it can start with the sentence that had "hey voice" in it
-- **it needs Chrome or Edge on a computer**, a recent one. everywhere else the switch isn't shown, and the button works like before. the browser may download a language pack the first time
+- **it needs a recent Chrome, Edge or Firefox (161 or newer) on a computer.** browsers built on those work too. everywhere else the switch isn't shown, and the button works like before. the browser may ask to download something the first time, around 140 MB in Firefox. say yes, it only does that once
 - **yes, no, stop and never mind are English only** for now. the two phrases can be anything
 
 ```tsx

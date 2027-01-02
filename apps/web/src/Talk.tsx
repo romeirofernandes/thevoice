@@ -56,6 +56,8 @@ export function Talk({ here, note: { open, setOpen, text, setText, typing } }: {
   const steps = state.steps.filter(step => step.action.operation !== "look_up").slice(-4);
   const message =
     (hearing && `I’m all ears. Take your time, and say “${handsFree.end}” to send it.`) ||
+    (handsFree.state === "preparing" &&
+      "Getting hands-free ready. If your browser asks to download something, let it. It only does that once.") ||
     problem ||
     (listening === "starting"
       ? "Allow the microphone, or type below."
@@ -65,9 +67,9 @@ export function Talk({ here, note: { open, setOpen, text, setText, typing } }: {
           : "I’m all ears. Press again when you’re done."
         : listening === "writing"
           ? "Working out what you said…"
-          : handsFree.state === "preparing"
-            ? "Getting your browser ready to listen. It only does this once."
-            : state.message) ||
+          : state.message ||
+            (handsFree.state === "waiting" &&
+              `Say “${handsFree.start}”, then what you want, then “${handsFree.end}”.`)) ||
     "Ask what this is, or tell it what to do.";
   const fresh = message === "Ask what this is, or tell it what to do.";
   return (
@@ -138,9 +140,10 @@ export function Talk({ here, note: { open, setOpen, text, setText, typing } }: {
               <i aria-hidden="true" />
             </button>
             <p id={`${id}-hands`}>
+              Say <b>“{handsFree.start}”</b> to start and <b>“{handsFree.end}”</b> to send.{" "}
               {handsFree.state === "off"
-                ? "Keeps the microphone on, so you can start by voice. What it hears stays on this device until you send it."
-                : `Say “${handsFree.start}” to start, “${handsFree.end}” to send, and “never mind” to stop.`}
+                ? "The microphone stays on, but what it hears stays on this device until you send it."
+                : "“Never mind” stops it."}
             </p>
           </div>
         )}

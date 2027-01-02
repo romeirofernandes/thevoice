@@ -20,6 +20,8 @@ interface Recogniser extends EventTarget {
   processLocally: boolean;
   /** Older ones ignore the track and use the default microphone, which is the same one. */
   start(track?: MediaStreamTrack): void;
+  /** Writes down what it has, then ends. */
+  stop(): void;
   abort(): void;
 }
 interface RecogniserKind {
@@ -52,15 +54,38 @@ const after = (text: string, phrases: string[], last = false) => {
   }
   return -1;
 };
+/** Ends in the middle of one of these phrases, like "delete it that's". */
+const partway = (text: string, phrases: string[]) => {
+  const said = words(text).map(bare);
+  return phrases.some(phrase => {
+    const wanted = bare(phrase).split(" ");
+    return wanted.some(
+      (_, n) => n > 0 && n <= said.length && wanted.slice(0, n).join(" ") === said.slice(-n).join(" "),
+    );
+  });
+};
+/** How browsers write "hey voice" when they get it a little wrong. Only counts as the first thing said. */
+const nearly = [
+  ...["hey", "he", "his", "hay", "hi", "hear", "heavy"].flatMap(hey => [`${hey} voice`, `${hey} voices`]),
+  "hey boys",
+  "hey boyce",
+];
+type Phrases = { start: string[]; end: string[]; nearly: string[] };
+/** How many words to skip to get past the wake phrase, or -1. */
+const woken = (text: string, { start, nearly }: Phrases) => {
+  const at = after(text, start);
+  return at >= 0 ? at : after(words(text).slice(0, 2).join(" "), nearly);
+};
 export const phrasesOf = (options: HandsFreeOptions = {}) => ({
   start: list(options.start, "hey voice"),
   end: list(options.end, "that's it"),
+  nearly: options.start ? [] : nearly,
 });
 
 /** What they asked for, without the phrases around it. Whisper writes those down too. */
-export const unwrap = (text: string, { start, end }: { start: string[]; end: string[] }) => {
-  const rest = words(text).slice(Math.max(0, after(text, start)));
-  const phrase = end.find(phrase => after(rest.join(" "), [phrase], true) >= 0);
+export const unwrap = (text: string, phrases: Phrases) => {
+  const rest = words(text).slice(Math.max(0, woken(text, phrases)));
+  const phrase = phrases.end.find(phrase => after(rest.join(" "), [phrase], true) >= 0);
   return rest
     .slice(0, phrase ? -bare(phrase).split(" ").length : undefined)
     .join(" ")
@@ -84,6 +109,11 @@ const stops = /^(stop|cancel|never ?mind)$/;
 /** Someone may be saying "that's it for today". Wait to hear if more comes. */
 const settleMs = 900;
 const patienceMs = 30_000;
+/**
+ * Firefox holds on to the last word until more is said. After this much quiet, ask for it. Asking makes it
+ * deaf for a moment, so it's only soon when the word matters: "that's", and the "it" is missing.
+ */
+const hangingMs = { soon: 1200, later: 4000 };
 
 /** Decides when a request starts and ends from the words alone. Knows nothing about microphones. */
 export class Turn {
@@ -98,7 +128,7 @@ export class Turn {
   private settling?: ReturnType<typeof setTimeout>;
   private quiet?: ReturnType<typeof setTimeout>;
   constructor(
-    private phrases: { start: string[]; end: string[] },
+    private phrases: Phrases,
     private events: TurnEvents,
   ) {}
 
@@ -110,13 +140,20 @@ export class Turn {
     if (wanted.kind === "approval" || wanted.kind === "answer") this.spent = this.latest;
     if (wanted.kind === "answer" && !this.hearing) this.open(-1, 0);
   }
+  /** Whether a phrase we're waiting for seems to be missing its last word. */
+  unfinished(text: string) {
+    const { start, end, nearly } = this.phrases;
+    if (this.hearing) return partway(text, [...end, "never mind"]);
+    if (this.wanted.kind === "approval") return true;
+    return partway(text, [...start, "never mind"]) || (words(text).length === 1 && partway(text, nearly));
+  }
   /** One result from the recogniser. The same id comes again each time it changes its mind. */
   hear(id: number, text: string, final: boolean) {
     this.latest = Math.max(this.latest, id);
     if (id <= this.spent || !text.trim()) return;
     if (!this.hearing) {
       const plain = bare(text),
-        at = after(text, this.phrases.start);
+        at = woken(text, this.phrases);
       if (at >= 0) this.open(id, at);
       else {
         if (!final) return;
@@ -131,7 +168,7 @@ export class Turn {
       }
     } else if (id === this.woke.id) {
       // It may have changed its mind about the wake phrase itself.
-      const at = after(text, this.phrases.start);
+      const at = woken(text, this.phrases);
       if (at >= 0) this.woke.skip = at;
     }
     this.parts.set(id, text);
@@ -141,7 +178,7 @@ export class Turn {
       end = after(said, this.phrases.end, true);
     this.events.onHeard(said);
     if (end >= 0)
-      this.settling = setTimeout(() => this.close(unwrap(said, { start: [], end: this.phrases.end })), settleMs);
+      this.settling = setTimeout(() => this.close(unwrap(said, { ...this.phrases, start: [], nearly: [] })), settleMs);
     else if (final && stops.test(bare(said))) {
       this.reset();
       this.events.onStop();
@@ -232,6 +269,7 @@ export const canListen = () => {
   const Recogniser = kind();
   return !!Recogniser && typeof Recogniser.available === "function" && "processLocally" in Recogniser.prototype;
 };
+const notSetUp = "Your browser didn't get set up for hands-free. Switch it on again to retry.";
 const english = () => navigator.languages?.find(language => /^en-/i.test(language)) ?? "en-US";
 
 export interface EarsOptions extends Omit<TurnEvents, "onSaid"> {
@@ -257,7 +295,9 @@ export class Ears {
   private tape?: Tape;
   private idle?: ReturnType<typeof setInterval>;
   private heardAt = 0;
+  private hanging?: ReturnType<typeof setTimeout>;
   private hearing = false;
+  private ready = false;
   constructor(private events: EarsOptions) {
     this.turn = new Turn(phrasesOf(events.options), {
       ...events,
@@ -278,8 +318,10 @@ export class Ears {
     const run = ++this.run;
     this.stopped = false;
     this.failures = 0;
+    this.ready = false;
+    this.events.onPreparing();
     try {
-      this.language ||= await this.prepare(run);
+      this.language ||= await this.prepare();
     } catch (error) {
       if (run === this.run) this.fail(error instanceof Error ? error.message : "Hands-free isn't working here.");
       return;
@@ -301,13 +343,13 @@ export class Ears {
     this.idle = setInterval(() => {
       if (!this.hearing && Date.now() - this.heardAt > 2000) this.tape?.rewind();
     }, 10_000);
-    this.events.onReady();
     this.listen();
   }
   stop() {
     this.run++;
     this.stopped = true;
     clearTimeout(this.again);
+    clearTimeout(this.hanging);
     clearInterval(this.idle);
     this.tape?.stop();
     this.tape = this.stream = undefined;
@@ -316,15 +358,16 @@ export class Ears {
     this.recogniser = undefined;
   }
   /** Finds a language this device can do by itself. The first time, the browser has to download it. */
-  private async prepare(run: number) {
+  private async prepare() {
     const Recogniser = kind()!;
     for (const language of new Set([this.events.options.language ?? english(), "en-US"])) {
       const options = { langs: [language], processLocally: true };
       const status = await Recogniser.available(options).catch(() => "unavailable");
       if (status === "available") return language;
       if (status === "unavailable") continue;
-      if (run === this.run) this.events.onPreparing();
       if (await Recogniser.install(options).catch(() => false)) return language;
+      // They may have said no to the download. Asking again for another language would be rude.
+      throw new Error(notSetUp);
     }
     throw new Error("This browser can't listen hands-free. Use the microphone button, or type.");
   }
@@ -336,13 +379,23 @@ export class Ears {
     const recogniser = (this.recogniser = new (kind()!)());
     const first = this.serial,
       begun = Date.now();
+    let started = false,
+      heard = false;
     recogniser.lang = this.language;
     recogniser.continuous = true;
     recogniser.interimResults = true;
     recogniser.processLocally = true;
+    // Some browsers ask for their download here. It isn't ready before this, whatever it said earlier.
+    recogniser.addEventListener("start", () => {
+      if (recogniser !== this.recogniser || this.stopped) return;
+      started = true;
+      if (!this.ready) this.events.onReady();
+      this.ready = true;
+    });
     recogniser.addEventListener("result", event => {
       if (recogniser !== this.recogniser) return;
       this.failures = 0;
+      heard = true;
       const { results, resultIndex } = event as Results;
       for (let i = resultIndex; i < results.length; i++) {
         this.serial = Math.max(this.serial, first + i + 1);
@@ -350,12 +403,21 @@ export class Ears {
         this.turn.hear(first + i, results[i][0].transcript, results[i].isFinal);
         if (results[i].isFinal && !this.hearing) this.tape?.rewind();
       }
+      clearTimeout(this.hanging);
+      // The recording carries on meanwhile, so nothing said in between is lost.
+      const newest = results[results.length - 1];
+      if (newest && !newest.isFinal)
+        this.hanging = setTimeout(
+          () => recogniser === this.recogniser && recogniser.stop(),
+          this.turn.unfinished(newest[0].transcript) ? hangingMs.soon : hangingMs.later,
+        );
     });
     recogniser.addEventListener("error", event => {
       if (recogniser !== this.recogniser) return;
       const { error } = event as Event & { error?: string };
       if (error === "not-allowed" || error === "service-not-allowed")
-        this.fail("The microphone is blocked. Allow it in your browser to go hands-free.");
+        // The microphone was already allowed by now, so the first time this is about the download.
+        this.fail(this.ready ? "The microphone is blocked. Allow it in your browser to go hands-free." : notSetUp);
       else if (error === "audio-capture") this.fail("No microphone found.");
       else if (error === "language-not-supported")
         this.fail("This browser can't listen hands-free in that language yet.");
@@ -363,9 +425,11 @@ export class Ears {
     // Browsers stop listening every so often. Carry on, unless it can't even start.
     recogniser.addEventListener("end", () => {
       if (recogniser !== this.recogniser || this.stopped) return;
-      if (Date.now() - begun < 1000 && ++this.failures > 5)
+      // It never got going, so somebody or something said no. Trying again would only ask them again.
+      if (!started && !this.ready) return this.fail(notSetUp);
+      if (Date.now() - begun < 1000 && !heard && ++this.failures > 5)
         return this.fail("Hands-free stopped working. Turn it on again, or use the microphone button.");
-      this.again = setTimeout(() => this.listen(), Math.min(2000, 100 * 2 ** this.failures));
+      this.again = setTimeout(() => this.listen(), this.failures ? Math.min(2000, 100 * 2 ** this.failures) : 0);
     });
     try {
       recogniser.start(this.stream?.getAudioTracks()[0]);

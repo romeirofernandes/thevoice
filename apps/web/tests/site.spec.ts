@@ -192,6 +192,7 @@ test("works by voice alone, from waking it to saying yes", async ({ page }) => {
             this.dispatchEvent(event);
           },
         });
+        this.dispatchEvent(new Event("start"));
       }
       abort() {}
     }
@@ -219,6 +220,8 @@ test("works by voice alone, from waking it to saying yes", async ({ page }) => {
   await page.waitForTimeout(500);
   await hands.click();
   await expect(hands).toHaveAttribute("aria-checked", "true");
+  // The button was still recording. That's over, and it says what to say now.
+  await expect(note(page).getByText("Say “hey voice”, then what you want, then “that's it”.")).toBeVisible();
   await note(page).getByRole("button", { name: "Close" }).click();
   await expect(note(page)).toHaveCount(0);
   await expect.poll(() => page.evaluate(() => "say" in window)).toBe(true);

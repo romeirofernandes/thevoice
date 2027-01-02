@@ -24,7 +24,7 @@ good enough to use on your own app, not something i'd put on a bank.
 
 **notice when it's going in circles.** the smaller models sometimes press Edit, go back, press Edit again, until the steps run out. every press "worked", so nothing stops it. the agent should see that it has been on both screens already and try something it hasn't.
 
-**hands-free in more places.** Safari, Firefox and phones can't listen on the device yet, so they don't get "hey voice". a small model that only knows the wake phrase could fix that. yes and no are also English only.
+**hands-free in more places.** Safari and phones can't listen on the device yet, so they don't get "hey voice". a small model that only knows the wake phrase could fix that. yes and no are also English only.
 
 **dates that only show on hover.** when a page says "in 2 months" it finds the real day if the page has it in a `<time>` tag. some apps only put it in a tooltip that appears when you point at it.
 

@@ -84,4 +84,4 @@ what was picked, what else was on the table, and what each pick costs. the cost 
 
 **why it still uses Whisper:** the browser is good at catching two known phrases and bad at everything else. in one test it wrote "remove the bat" when it was told "remove the bath". so it only listens for the phrases, and Whisper writes down the request.
 
-**what it costs:** it only works in Chrome and Edge on a computer, and the first time still takes one click.
+**what it costs:** it only works on a computer, in a recent Chrome, Edge or Firefox, and the first time still takes one click.

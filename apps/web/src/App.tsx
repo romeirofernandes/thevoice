@@ -147,7 +147,8 @@ function Page({ awake, rest }: { awake: boolean; rest: () => void }) {
             <h2 id="try-title">Go on, ask it something</h2>
             <p>
               This page runs the real thing. It can see the cat’s list, tick things off and add to it, and it asks
-              before it removes anything.
+              before it removes anything. Rather not touch a thing? Switch on Hands-free, say “hey voice” to start and
+              “that’s it” to send.
             </p>
             {/* Hidden from the assistant. These are for people, not things on the site. */}
             <SharedLayoutBg as="ul" className="requests" pillClassName="glide" inset={0} data-usethevoice="">
