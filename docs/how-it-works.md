@@ -75,7 +75,7 @@ sequenceDiagram
 
 in words -
 
-1. **listen.** the microphone records until you let go, or until you go quiet for about 1.4 seconds. the recording goes to Whisper, which turns it into text. typing skips this
+1. **listen.** the microphone records until you let go, press again, or go quiet for about 2.5 seconds. hands-free, it waits for "that's it" instead. the recording goes to Whisper, which turns it into text. typing skips this
 2. **skip the AI if we can.** "scroll down", "go back" and "open settings" are easy to understand without a model. so those run right away, for free
 3. **read the page.** the way a screen reader does. every button, link and field gets an id like `e11`, a name, and the row or box it sits in
 4. **pick.** a big page has hundreds of things on it. each one is scored against the request, and only the best ones that fit in about 2,200 tokens go
@@ -150,6 +150,7 @@ packages/usethevoice/src
   react/     the browser side
     host.ts       reads the page, presses and types
     audio.ts      the microphone
+    handsfree.ts  "hey voice" and "that's it"
     hook.tsx      ties it all together for React
     widget.tsx    the button and the panel
   server/    the /api/voice route

@@ -20,7 +20,7 @@ works with React, Vue and Svelte on Vite, Next.js (App Router), SvelteKit and Nu
 
 1. get a [free Groq key](https://console.groq.com/keys) and paste it when asked, it goes in `.env.local` (or `.env` in Nuxt)
 2. write two or three plain sentences about your app in `voice.notes.md`
-3. start your app and hold Alt+V (Option+V on a Mac) while you talk. or tap it once to start and once to stop
+3. start your app and hold Alt+V (Option+V on a Mac) while you talk. or tap it once to start and once to stop. can't use a key? there's a [hands-free mode](docs/guide.md#hands-free)
 
 that's it for local. when you deploy, set `GROQ_API_KEY` and `VOICE_SESSION_SECRET` on your host. on serverless you also want a shared store, so the daily limits actually hold - the [docs](https://usethevoice.pages.dev/docs#the-server) have that, along with every option.
 
@@ -72,7 +72,7 @@ i wrote 50 tasks for three open source apps that other people made - a CRM, an a
 - **20 of 20** attacks went nowhere
 - around 4 steps and 9 seconds for a usual task, when Groq isn't making it wait
 
-now the catch. each task ran once per model, so a task or two will flip if you run it again, and i'd read 49 as "usually gets it", not "98%". and in one of those 49 it switched dark mode on, then said it was stuck, because it couldn't see that anything changed. the app was dark so it counts, but you'd have been confused.
+now the catch. each task ran once per model, so a task or two will flip if you run it again, and i'd read 49 as "usually gets it", not "98%". and in one of those 49 it switched dark mode on, then said it was stuck, because it couldn't see that anything changed. the app was dark so it counts, but you'd have been confused. 0.5 fixes that one and the one it got wrong, but these numbers are from 0.4.2, i haven't run all 50 again.
 
 every step of every run is in [`evals/results`](evals/results), and [`evals`](evals) says how to run them yourself.
 

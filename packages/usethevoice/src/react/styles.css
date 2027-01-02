@@ -59,6 +59,7 @@
     opacity 160ms var(--ease);
 }
 .utv-launch {
+  position: relative;
   width: 52px;
   height: 52px;
   pointer-events: auto;
@@ -189,6 +190,64 @@
   background: var(--utv-brand, #18181b);
   color: var(--utv-on-brand, #fff);
   box-shadow: none;
+}
+.utv-approve p {
+  align-self: center;
+  color: var(--quiet);
+}
+.utv-hands {
+  display: grid;
+  gap: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.utv-hands button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  font-weight: 600;
+}
+.utv-hands i {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 26px;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--utv-ink, #18181b) 48%, var(--utv-back, #fff));
+  transition: background 160ms var(--ease);
+}
+.utv-hands i::after {
+  content: "";
+  position: absolute;
+  inset: 3px auto 3px 3px;
+  width: 20px;
+  border-radius: 50%;
+  background: var(--utv-back, #fff);
+  transition: transform 160ms var(--ease);
+}
+.utv-hands [aria-checked="true"] i {
+  background: var(--utv-brand, #18181b);
+}
+.utv-hands [aria-checked="true"] i::after {
+  transform: translateX(18px);
+}
+.utv-hands p {
+  font-size: 13px;
+  color: var(--quiet);
+  text-wrap: pretty;
+}
+/* The microphone is on. Say so even while the panel is closed. */
+.utv-launch[data-ears="true"]::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #17a34a;
+  border: 2px solid var(--utv-back, #fff);
 }
 .utv form {
   display: flex;

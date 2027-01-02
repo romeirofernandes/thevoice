@@ -36,6 +36,7 @@ Start the app and try these. Don't say it works until you've seen them work.
 - **Something the page has no button for:** add an action. In Vite apps, put it in `voice.config.ts`. Elsewhere, pass `actions` to `<Voice />` or `mountVoice()`. Return a short sentence that says what happened. Add `risky: true` if it can't be undone.
 - **Actions from code that's already there:** `npx usethevoice actions` drafts them into `voice.actions.ts`. Show the person the list and keep only what they'd ask for. Import what's left and pass it as `actions`.
 - **Something it must never see:** put `data-voice-private` on the element, or pass `exclude` with a CSS selector.
+- **Hands-free:** add `handsFree` to `<Voice />`, `mountVoice()` or `voice.config.ts`. People switch it on themselves, then say "hey voice" to start and "that's it" to send. Chrome and Edge on a computer only.
 - **Your own design:** `voice({ widget: false })`, wrap the app in `VoiceProvider`, and use `useVoice()`. Add `useTalkKey(voice)` for the Alt+V key. React only.
 
 ## Deploy it

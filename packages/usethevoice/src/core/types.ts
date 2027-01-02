@@ -31,6 +31,8 @@ export interface Screen {
   title: string;
   description?: string;
   dialog?: string;
+  /** Whether the page looks dark. Some buttons change that and nothing else. */
+  dark?: boolean;
   items: ScreenItem[];
   texts: ScreenText[];
   alerts: string[];

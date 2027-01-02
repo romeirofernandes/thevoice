@@ -1,6 +1,6 @@
 {
   "name": "usethevoice",
-  "version": "0.4.2",
+  "version": "0.5.0",
   "description": "Let people ask your site anything and tell it what to do",
   "type": "module",
   "license": "MIT",

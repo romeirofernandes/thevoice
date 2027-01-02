@@ -49,7 +49,7 @@ export function App() {
   );
   return (
     <Sounds>
-      <VoiceProvider map={map as SiteMap} actions={actions}>
+      <VoiceProvider map={map as SiteMap} actions={actions} handsFree>
         <Page awake={awake} rest={() => setAwake(false)} />
       </VoiceProvider>
     </Sounds>
@@ -63,10 +63,11 @@ function Page({ awake, rest }: { awake: boolean; rest: () => void }) {
     [end, setEnd] = useState(false);
   const voice = useVoice(),
     { state, listening } = voice;
-  const busy = ["thinking", "acting", "approval"].includes(state.status);
+  const busy = ["thinking", "acting", "approval"].includes(state.status),
+    hearing = voice.handsFree.state === "hearing";
   const cat: CatState = {
     level: voice.level,
-    hearing: listening === "on",
+    hearing: listening === "on" || hearing,
     busy: busy || listening === "writing",
     awake,
   };
@@ -78,10 +79,13 @@ function Page({ awake, rest }: { awake: boolean; rest: () => void }) {
     typing = useRef(false);
   const note = { open, setOpen, text, setText, typing };
   useEffect(() => {
-    if (state.status !== "idle" || listening !== "off") setOpen(true);
-  }, [state.status, listening, state.goal]);
+    if (state.status !== "idle" || listening !== "off" || hearing) setOpen(true);
+  }, [state.status, listening, state.goal, hearing]);
+  useEffect(() => {
+    if (voice.handsFree.dismissed) setOpen(false);
+  }, [voice.handsFree.dismissed]);
   // Two rows of buttons on top of each other is one too many.
-  const docked = away && !(end && state.status === "idle" && listening === "off");
+  const docked = away && !(end && state.status === "idle" && listening === "off" && !hearing);
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => setAway(!entry.isIntersecting), { threshold: 0.2 });
     const bottom = new IntersectionObserver(([entry]) => setEnd(entry.isIntersecting));

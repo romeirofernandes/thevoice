@@ -13,7 +13,8 @@ export interface Note {
 }
 export function Talk({ here, note: { open, setOpen, text, setText, typing } }: { here: boolean; note: Note }) {
   const voice = useVoice();
-  const { state, listening, problem } = voice;
+  const { state, listening, problem, handsFree } = voice;
+  const hearing = handsFree.state === "hearing";
   const field = useRef<HTMLInputElement>(null),
     button = useRef<HTMLButtonElement>(null),
     id = useId();
@@ -54,16 +55,19 @@ export function Talk({ here, note: { open, setOpen, text, setText, typing } }: {
   };
   const steps = state.steps.filter(step => step.action.operation !== "look_up").slice(-4);
   const message =
+    (hearing && `I’m all ears. Take your time, and say “${handsFree.end}” to send it.`) ||
     problem ||
     (listening === "starting"
       ? "Allow the microphone, or type below."
       : listening === "on"
         ? voice.holding
           ? "I’m all ears. Let go when you’re done."
-          : "I’m all ears. Pause when you’re done."
+          : "I’m all ears. Press again when you’re done."
         : listening === "writing"
           ? "Working out what you said…"
-          : state.message) ||
+          : handsFree.state === "preparing"
+            ? "Getting your browser ready to listen. It only does this once."
+            : state.message) ||
     "Ask what this is, or tell it what to do.";
   const fresh = message === "Ask what this is, or tell it what to do.";
   return (
@@ -72,8 +76,10 @@ export function Talk({ here, note: { open, setOpen, text, setText, typing } }: {
         <button type="button" className="close" aria-label="Close" onClick={close}>
           <HugeiconsIcon icon={Cancel01Icon} size={18} />
         </button>
-        {state.goal && listening === "off" && <p className="asked">{state.goal}</p>}
-        {steps.length > 0 && listening === "off" && (
+        {hearing
+          ? handsFree.heard && <p className="asked">{handsFree.heard}</p>
+          : state.goal && listening === "off" && <p className="asked">{state.goal}</p>}
+        {steps.length > 0 && listening === "off" && !hearing && (
           <ol>
             {steps.map((step, i) => (
               <li key={`${state.steps.length}-${i}`} data-status={step.status}>
@@ -119,6 +125,25 @@ export function Talk({ here, note: { open, setOpen, text, setText, typing } }: {
             <HugeiconsIcon icon={ArrowUp02Icon} size={18} />
           </button>
         </form>
+        {handsFree.state !== "unsupported" && (
+          <div className="hands">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={handsFree.state !== "off"}
+              aria-describedby={`${id}-hands`}
+              onClick={() => handsFree.turn(handsFree.state === "off")}
+            >
+              Hands-free
+              <i aria-hidden="true" />
+            </button>
+            <p id={`${id}-hands`}>
+              {handsFree.state === "off"
+                ? "Keeps the microphone on, so you can start by voice. What it hears stays on this device until you send it."
+                : `Say “${handsFree.start}” to start, “${handsFree.end}” to send, and “never mind” to stop.`}
+            </p>
+          </div>
+        )}
       </section>
       <button
         ref={button}

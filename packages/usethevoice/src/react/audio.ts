@@ -9,7 +9,7 @@ export interface CaptureOptions {
   /** While this says true, quiet doesn't end the recording. */
   patient?: () => boolean;
 }
-const problem = (error: unknown) => {
+export const problem = (error: unknown) => {
   const name = error instanceof DOMException ? error.name : "";
   if (name === "NotAllowedError" || name === "SecurityError")
     return "The microphone is blocked. Allow it in your browser, or type instead.";
@@ -75,7 +75,7 @@ export class Microphone {
       };
       recorder.start(250);
       options.onStart?.();
-      timer = setTimeout(() => finish(false), options.maxMs ?? 30_000);
+      timer = setTimeout(() => finish(false), options.maxMs ?? 60_000);
       context = new AudioContext();
       await context.resume();
       if (stopped) return cleanup();
@@ -96,7 +96,7 @@ export class Microphone {
           heard = true;
           last = now;
         } else if (options.patient?.()) last = now;
-        if (now - last > (heard ? (options.silenceMs ?? 1400) : 8000)) return finish(false);
+        if (now - last > (heard ? (options.silenceMs ?? 2500) : 8000)) return finish(false);
         frame = requestAnimationFrame(tick);
       };
       tick();

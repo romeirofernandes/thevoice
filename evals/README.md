@@ -25,6 +25,7 @@ a few things to know before you quote them -
 - the one Qwen missed is `vikunja-11`. the page says "in 2 months", and it turned that into 1 March instead of finding the real date, 14 March
 - `umami-07` passes on all three models, but it shouldn't feel like a pass. dark mode goes on, it can't see that anything changed, so it tells you it's stuck. `umami-08` did the same on the 20b
 - four of Qwen's tasks hit a timeout at Groq halfway and were run again from the start. the AI not answering isn't the agent getting it wrong, so `--resume` retries those
+- 0.5 fixes both of those, checked by hand in the two apps. the 50 tasks haven't been run on it, so these numbers stay 0.4.2's
 - a free Groq key gets 200K tokens a day per model and a full run eats around 700K, so even with four keys it's about one run a day
 - each app had one to three sentences in `voice.notes.md`, which is what the installer asks you for anyway
 - waiting for quota isn't counted in the times

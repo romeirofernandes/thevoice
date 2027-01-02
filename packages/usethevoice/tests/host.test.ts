@@ -40,6 +40,26 @@ function show(html: string, options?: BrowserHostOptions) {
 const get = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
 describe("reading the page", () => {
+  it('gives the real date behind "in 2 months"', () => {
+    const text = (html: string) => show(`<p>${html}</p>`).host.read().texts[0].text;
+    expect(text(`Due <time datetime="2027-03-14">in 2 months</time>`)).toBe("Due in 2 months (14 Mar 2027)");
+    expect(text(`<time datetime="2027-03-14T12:00:00">in 2 months</time>`)).toContain("14 Mar 2027");
+    // Already on the page, or not a date at all.
+    expect(text(`<time datetime="2027-03-14">14 March</time>`)).toBe("14 March");
+    expect(text(`<time datetime="PT2H">2 hours</time>`)).toBe("2 hours");
+    expect(text(`<time datetime="2027-99-99T00:00">soon</time>`)).toBe("soon");
+  });
+  it("notices when a button only turns the page dark", async () => {
+    document.documentElement.className = "font-light";
+    const { act } = show(`<button>Dark</button>`);
+    document.querySelector("button")!.onclick = () => document.documentElement.classList.toggle("dark");
+    expect(await act("click", "Dark")).toMatchObject({ ok: true, changed: true, evidence: "The page is dark now" });
+    expect(await act("click", "Dark")).toMatchObject({ changed: true, evidence: "The page is light now" });
+    document.documentElement.className = "";
+    document.querySelector("button")!.onclick = () => (document.body.style.backgroundColor = "rgb(10, 10, 12)");
+    expect((await act("click", "Dark")).evidence).toBe("The page is dark now");
+    document.body.removeAttribute("style");
+  });
   it("names each button and the row it's in", () => {
     const { host } = show(
       `<table><tr><td>Sarah Chen</td><td><button>Delete</button></td></tr><tr><td>Tom Baker</td><td><button>Delete</button></td></tr></table>`,

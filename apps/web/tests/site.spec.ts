@@ -27,6 +27,18 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
+/** A microphone that hears a steady tone. */
+const steadyTone = () => {
+  navigator.mediaDevices.getUserMedia = async () => {
+    const context = new AudioContext(),
+      tone = context.createOscillator(),
+      out = context.createMediaStreamDestination();
+    tone.connect(out);
+    tone.start();
+    return out.stream;
+  };
+};
+
 test("answers a question", async ({ page }) => {
   await answer(page, () => ({ kind: "answer", say: "A free package that lets people talk to your app." }));
   await page.goto("/");
@@ -161,19 +173,76 @@ test("there's a meadow before any script runs", async ({ browser }) => {
   );
   await context.close();
 });
+test("works by voice alone, from waking it to saying yes", async ({ page }) => {
+  test.skip(test.info().project.name === "phone"); // No phone browser can do this on the device yet.
+  // A browser that can listen on the device, and hears whatever the test says.
+  await page.addInitScript(() => {
+    class Recogniser extends EventTarget {
+      static available = async () => "available";
+      processLocally = false;
+      heard: unknown[] = [];
+      start() {
+        Object.assign(window, {
+          say: (transcript: string) => {
+            this.heard.push({ isFinal: true, 0: { transcript } });
+            const event = Object.assign(new Event("result"), {
+              resultIndex: this.heard.length - 1,
+              results: this.heard,
+            });
+            this.dispatchEvent(event);
+          },
+        });
+      }
+      abort() {}
+    }
+    Object.defineProperty(Recogniser.prototype, "processLocally", { value: false, writable: true });
+    Object.defineProperty(window, "SpeechRecognition", { value: Recogniser });
+  });
+  const say = (text: string) =>
+    page.evaluate(text => (window as unknown as { say(text: string): void }).say(text), text);
+  await answer(page, (context, steps) =>
+    steps.length === 0
+      ? { kind: "act", operation: "click", target: find(context, /Remove Bath/) }
+      : { kind: "finished", say: "Removed the bath." },
+  );
+  // The browser misheard the last word. Whisper didn't.
+  await page.route("**/api/voice/transcribe", route =>
+    route.fulfill({ json: { text: "Hey, Voice. Remove the bath. That's it." } }),
+  );
+  await page.addInitScript(steadyTone);
+  await page.goto("/");
+  await expect(page.locator(".meadow canvas[data-ready]")).toHaveCount(1);
+  await page.keyboard.press("Alt+KeyV");
+  const hands = note(page).getByRole("switch", { name: "Hands-free" });
+  // Clicking while the note still slides open makes Playwright scroll, and that swaps it for the other note.
+  await expect(hands).toBeVisible();
+  await page.waitForTimeout(500);
+  await hands.click();
+  await expect(hands).toHaveAttribute("aria-checked", "true");
+  await note(page).getByRole("button", { name: "Close" }).click();
+  await expect(note(page)).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => "say" in window)).toBe(true);
+  await say("Lovely weather today");
+  await expect(note(page)).toHaveCount(0);
+  await say("Hey voice");
+  await expect(note(page).getByText(/I’m all ears/)).toBeVisible();
+  await say("remove the bat");
+  await expect(note(page).getByText("remove the bat", { exact: true })).toBeVisible();
+  await say("That's it.");
+  await expect(note(page).getByRole("button", { name: "Yes, do it" })).toBeVisible();
+  await expect(note(page).getByText("Remove the bath.", { exact: true })).toBeVisible();
+  await page.waitForTimeout(300); // It opens its ears again after writing.
+  await say("okay");
+  await expect(list(page).getByText("Bath", { exact: true })).toBeVisible();
+  await say("yes");
+  await expect(note(page).getByText("Removed the bath.")).toBeVisible();
+  await expect(list(page).getByText("Bath", { exact: true })).toHaveCount(0);
+  await say("Never mind");
+  await expect(note(page)).toHaveCount(0);
+});
 test("the talk key can be tapped or held", async ({ page, browserName }) => {
   test.skip(browserName !== "chromium" || test.info().project.name === "phone");
-  // A microphone that hears a steady tone.
-  await page.addInitScript(() => {
-    navigator.mediaDevices.getUserMedia = async () => {
-      const context = new AudioContext(),
-        tone = context.createOscillator(),
-        out = context.createMediaStreamDestination();
-      tone.connect(out);
-      tone.start();
-      return out.stream;
-    };
-  });
+  await page.addInitScript(steadyTone);
   let heard = 0;
   await answer(page, () => ({ kind: "answer", say: "Heard you." }));
   await page.route("**/api/voice/transcribe", route => {
@@ -184,7 +253,7 @@ test("the talk key can be tapped or held", async ({ page, browserName }) => {
   await expect(page.locator(".meadow canvas[data-ready]")).toHaveCount(1);
   const listening = note(page).getByText(/I’m all ears/);
   await page.keyboard.press("Alt+KeyV");
-  await expect(listening).toContainText("Pause when you’re done");
+  await expect(listening).toContainText("Press again when you’re done");
   await page.waitForTimeout(700);
   await page.keyboard.press("Alt+KeyV");
   await expect(note(page).getByText("Heard you.")).toBeVisible();

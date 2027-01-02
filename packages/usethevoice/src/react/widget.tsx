@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Alert02Icon, ArrowUp02Icon, Cancel01Icon, Mic01Icon, StopIcon, Tick02Icon } from "@hugeicons/core-free-icons";
@@ -63,7 +63,9 @@ function Panel({
   shortcut: string | false;
   label: string;
 }) {
-  const { state, listening, problem } = voice;
+  const { state, listening, problem, handsFree } = voice;
+  const hearing = handsFree.state === "hearing",
+    hint = useId();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const field = useRef<HTMLInputElement>(null),
@@ -77,8 +79,11 @@ function Panel({
     launcher.current?.toggleAttribute("inert", open);
   }, [open]);
   useEffect(() => {
-    if (state.status !== "idle" || listening !== "off") setOpen(true);
-  }, [state.status, listening]);
+    if (state.status !== "idle" || listening !== "off" || hearing) setOpen(true);
+  }, [state.status, listening, hearing]);
+  useEffect(() => {
+    if (handsFree.dismissed) setOpen(false);
+  }, [handsFree.dismissed]);
   const show = () => {
     setOpen(true);
     requestAnimationFrame(() => field.current?.focus({ preventScroll: true }));
@@ -95,17 +100,20 @@ function Panel({
     setText("");
   };
   const steps = state.steps.filter(step => step.action.operation !== "look_up");
-  const message =
-    problem ||
-    (listening === "starting"
-      ? "Allow the microphone…"
-      : listening === "on"
-        ? voice.holding
-          ? "Listening. Let go when you're done."
-          : "Listening. Pause when you're done."
-        : listening === "writing"
-          ? "Writing down what you said…"
-          : state.message);
+  const message = hearing
+    ? `Listening. Take your time, and say “${handsFree.end}” to send it.`
+    : problem ||
+      (listening === "starting"
+        ? "Allow the microphone…"
+        : listening === "on"
+          ? voice.holding
+            ? "Listening. Let go when you're done."
+            : "Listening. Press again when you're done."
+          : listening === "writing"
+            ? "Writing down what you said…"
+            : handsFree.state === "preparing"
+              ? "Getting your browser ready to listen. It only does this once."
+              : state.message);
   return (
     <div className={`utv utv-${position}`}>
       <section
@@ -118,12 +126,12 @@ function Panel({
         }}
       >
         <header>
-          <p>{state.goal && listening === "off" ? state.goal : label}</p>
+          <p>{hearing ? handsFree.heard || "Go on…" : state.goal && listening === "off" ? state.goal : label}</p>
           <button type="button" className="utv-icon" aria-label="Close" onClick={hide}>
             <HugeiconsIcon icon={Cancel01Icon} size={18} />
           </button>
         </header>
-        {steps.length > 0 && listening === "off" && (
+        {steps.length > 0 && listening === "off" && !hearing && (
           <ol className="utv-steps">
             {steps.slice(-5).map((step, index) => (
               <li key={`${steps.length - Math.min(5, steps.length) + index}`} data-status={step.status}>
@@ -153,7 +161,7 @@ function Panel({
               ? `Type below, or hold Alt+${shortcut.toUpperCase()} and speak.`
               : "Type below, or press the microphone and speak.")}
         </p>
-        {state.sources.length > 0 && listening === "off" && (
+        {state.sources.length > 0 && listening === "off" && !hearing && (
           <p className="utv-sources">From: {state.sources.map(source => source.label).join(", ")}</p>
         )}
         {state.status === "approval" && (
@@ -164,6 +172,7 @@ function Panel({
             <button type="button" onClick={voice.decline}>
               No
             </button>
+            {handsFree.state === "waiting" && <p>or say yes or no</p>}
           </div>
         )}
         <form onSubmit={submit}>
@@ -198,8 +207,35 @@ function Panel({
             </button>
           )}
         </form>
+        {handsFree.state !== "unsupported" && (
+          <div className="utv-hands">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={handsFree.state !== "off"}
+              aria-describedby={hint}
+              onClick={() => handsFree.turn(handsFree.state === "off")}
+            >
+              Hands-free
+              <i aria-hidden="true" />
+            </button>
+            <p id={hint}>
+              {handsFree.state === "off"
+                ? "Keeps the microphone on, so you can start by voice. What it hears stays on this device until you send it."
+                : `Say “${handsFree.start}” to start, “${handsFree.end}” to send, and “never mind” to stop.`}
+            </p>
+          </div>
+        )}
       </section>
-      <button ref={launcher} type="button" className="utv-launch" data-open={open} aria-label={label} onClick={show}>
+      <button
+        ref={launcher}
+        type="button"
+        className="utv-launch"
+        data-open={open}
+        data-ears={!["off", "unsupported"].includes(handsFree.state)}
+        aria-label={label}
+        onClick={show}
+      >
         <HugeiconsIcon icon={Mic01Icon} size={22} />
       </button>
     </div>

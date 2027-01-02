@@ -8,6 +8,8 @@ export {
   useTalkKey,
   type VoiceConfig,
   type VoiceControls,
+  type HandsFreeControls,
 } from "./react/hook.js";
+export type { HandsFreeOptions, HandsFreeState } from "./react/handsfree.js";
 export { Voice, Wave, type VoiceProps } from "./react/widget.js";
 export { mountVoice, defineVoice } from "./react/mount.js";

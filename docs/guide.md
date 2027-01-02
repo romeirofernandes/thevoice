@@ -86,13 +86,34 @@ everywhere -
 
 ## what it looks like
 
-a round button in the bottom right corner. press it and a small panel opens where people type or talk and watch each step get ticked off. from the keyboard, hold Alt+V (Option+V on a Mac) while you talk and let go to send, or tap it to start and tap it again to stop. there's no wake phrase, on purpose - the microphone would have to stay on the whole time you're on the site. it takes its colours and font from your app, so it looks different in each one.
+a round button in the bottom right corner. press it and a small panel opens where people type or talk and watch each step get ticked off. from the keyboard, hold Alt+V (Option+V on a Mac) while you talk and let go to send, or tap it to start and tap it again to stop. it takes its colours and font from your app, so it looks different in each one.
 
 ![the assistant in Atomic CRM after adding a contact](/photos/crm.webp)
 ![the assistant in Umami after adding a link](/photos/umami.webp)
 ![the assistant in Unified after moving an issue to done](/photos/unified.webp)
 
 don't like it? [draw your own](#options).
+
+## hands-free
+
+holding a key is no good if using your hands is the hard part. so turn on `handsFree` and the panel gets a switch for it -
+
+```tsx
+<Voice map={map} handsFree />
+```
+
+say "hey voice", ask for what you want, and say "that's it" to send it. pauses never send anything, so you can stop and think. if you go quiet for 30 seconds it gives up and sends nothing. "never mind" drops it, "stop" stops a task that's running, and when it asks before deleting something you can just say yes or no. "okay" doesn't count as a yes here, because the microphone hears the whole room.
+
+- **it's off until the visitor switches it on.** the first time takes one click, because the browser asks about the microphone. after that it's remembered on that browser
+- **the waiting happens on their device.** the browser's own speech recognition listens for the phrase, and we only use it where it runs without a server. once they say "that's it", the recording of that request goes to Whisper like any other. it can start with the sentence that had "hey voice" in it
+- **it needs Chrome or Edge on a computer**, a recent one. everywhere else the switch isn't shown, and the button works like before. the browser may download a language pack the first time
+- **yes, no, stop and never mind are English only** for now. the two phrases can be anything
+
+```tsx
+<Voice map={map} handsFree={{ start: ["hey acme", "okay acme"], end: "send it", language: "en-IN" }} />
+```
+
+it stops listening when the tab isn't in front, and there's a green dot on the button whenever it's on.
 
 ## let a coding agent do it
 
@@ -176,10 +197,11 @@ that looks for functions you already have that call your own API, like `createIn
 - `budget` - tokens of page context per step, 2200 by default
 - `maxSteps` - 12 by default
 - `remember` - keep the task and chat across page loads in the tab, true by default
+- `handsFree` - lets people start by voice. `true`, or your own phrases. off by default, see [hands-free](#hands-free)
 - `endpoint` - `/api/voice` by default
 - `position`, `shortcut`, `label` - the widget only. `shortcut` is the letter that goes with Alt, `"v"` by default, and `false` turns it off
 
-to draw your own interface in a React app, set `voice({ widget: false })`, wrap the app in `VoiceProvider` and call `useVoice()`. it gives you `state`, `listening`, `level`, `problem`, `send`, `talk`, `hold`, `holding`, `approve`, `decline`, `cancel` and `forget`. call `useTalkKey(voice)` too if you want Alt+V. put `data-usethevoice=""` on your interface so it doesn't read itself.
+to draw your own interface in a React app, set `voice({ widget: false })`, wrap the app in `VoiceProvider` and call `useVoice()`. it gives you `state`, `listening`, `level`, `problem`, `send`, `talk`, `hold`, `holding`, `approve`, `decline`, `cancel`, `forget` and `handsFree`. call `useTalkKey(voice)` too if you want Alt+V. put `data-usethevoice=""` on your interface so it doesn't read itself.
 
 ## the server
 

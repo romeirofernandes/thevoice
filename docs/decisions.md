@@ -74,10 +74,14 @@ what was picked, what else was on the table, and what each pick costs. the cost 
 
 **what it costs:** it's a pain to set up, and slow to run. each task has only run once per model so far. it got 49 of 50 on Qwen and 44 on each backup, so read it as "roughly nine in ten".
 
-## no wake phrase
+## a wake phrase, but only if you ask for it
 
-**the other option:** "hey voice", like the speakers at home.
+**the other option:** none at all, which is how it was until 0.5. the microphone has to stay on for it, and i didn't like that.
 
-**why not:** the microphone would have to stay on the whole time you're on the site. holding a key is clearer, and nothing gets recorded by accident.
+**why it changed:** holding a key shuts out the people who'd get the most out of this, the ones who can't easily use their hands. so "hey voice" is there now. it's off until you switch it on, and the listening happens in the browser, on your device. if a browser can only do it by sending sound to a server, we don't offer it.
 
-**what it costs:** it isn't hands free.
+**why "that's it" and not a pause:** people stop to think in the middle of a sentence. a pause can't tell you if they're done.
+
+**why it still uses Whisper:** the browser is good at catching two known phrases and bad at everything else. in one test it wrote "remove the bat" when it was told "remove the bath". so it only listens for the phrases, and Whisper writes down the request.
+
+**what it costs:** it only works in Chrome and Edge on a computer, and the first time still takes one click.

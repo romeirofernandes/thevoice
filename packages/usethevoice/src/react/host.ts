@@ -50,6 +50,16 @@ export function browserHost(options: BrowserHostOptions = {}): Host {
       (style.opacity !== "0" || (element.matches("a,button") && style.pointerEvents !== "none"))
     );
   };
+  /** "In 2 months" is no answer to "which day?". The page often carries the real date next to it. */
+  const exactly = (time: HTMLTimeElement) => {
+    const [, year, month, day] = /^(\d{4})-(\d\d)-(\d\d)(?![\d-])/.exec(time.dateTime.trim()) ?? [];
+    if (!year) return "";
+    // With a time in it, the day depends on where you are. Without one, it's the day it says.
+    const date = time.dateTime.includes(":") ? new Date(time.dateTime) : new Date(+year, +month - 1, +day);
+    const text = time.textContent ?? "";
+    if (Number.isNaN(date.getTime()) || new RegExp(`(?<!\\d)0?${date.getDate()}(?!\\d)`).test(text)) return "";
+    return ` (${date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })})`;
+  };
   const plain = (element: Element): string => {
     const parts: string[] = [];
     const walk = (node: Node) => {
@@ -71,6 +81,7 @@ export function browserHost(options: BrowserHostOptions = {}): Host {
       )
         return;
       node.childNodes.forEach(walk);
+      if (node instanceof HTMLTimeElement) parts.push(exactly(node));
       parts.push(" ");
     };
     walk(element);
@@ -221,6 +232,21 @@ export function browserHost(options: BrowserHostOptions = {}): Host {
   const pathOf = (url: URL | Location) =>
     url.hash.startsWith("#/") ? url.hash.slice(1) : url.pathname + url.search + url.hash;
 
+  /** What the page says about its theme, or else how bright its background is. */
+  const isDark = () => {
+    for (const node of [document.documentElement, document.body]) {
+      const said = [node.dataset.theme, node.dataset.mode, node.dataset.colorScheme, ...node.classList].join(" ");
+      const [, theme] = /(?:^|\s)(?:theme-|mode-|is-)?(dark|light)(?:-theme|-mode)?(?=$|\s)/i.exec(said) ?? [];
+      if (theme) return theme.toLowerCase() === "dark";
+    }
+    for (const node of [document.body, document.documentElement]) {
+      const [r, g, b, a = 1] = (getComputedStyle(node).backgroundColor.match(/^rgba?\((.*)\)/)?.[1] ?? "")
+        .split(/[\s,/]+/)
+        .map(Number);
+      if (b !== undefined && a > 0.5) return 0.3 * r + 0.59 * g + 0.11 * b < 110;
+    }
+    return getComputedStyle(document.documentElement).colorScheme === "dark";
+  };
   const read = (): Screen => {
     nodes.clear();
     headings = new Map();
@@ -359,6 +385,7 @@ export function browserHost(options: BrowserHostOptions = {}): Host {
         document.querySelector('meta[name="description"],meta[property="og:description"]')?.getAttribute("content") ??
         undefined,
       dialog: dialog ? clip(heading(dialog) || "Dialog", 60) : undefined,
+      dark: isDark(),
       items,
       texts: readTexts(dialog ?? root()),
       alerts: readAlerts(),
@@ -534,6 +561,7 @@ export function browserHost(options: BrowserHostOptions = {}): Host {
       if (gone.length && !appeared.length)
         notes.push(`Gone: ${clip([...new Set(gone.map(item => item.name))].slice(0, 4).join(", "), 80)}`);
     }
+    if (before.dark !== after.dark) notes.push(`The page is ${after.dark ? "dark" : "light"} now`);
     const states = new Map(before.items.map(item => [item.id, `${item.state}|${item.value}`]));
     const changed = after.items.filter(
       item => states.has(item.id) && states.get(item.id) !== `${item.state}|${item.value}`,

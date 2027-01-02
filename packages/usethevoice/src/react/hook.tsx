@@ -14,6 +14,7 @@ import type { AgentState, Host, Planner } from "../core/types.js";
 import { browserHost, type BrowserHostOptions } from "./host.js";
 import { voiceClient } from "./client.js";
 import { Microphone } from "./audio.js";
+import { canListen, Ears, phrasesOf, unwrap, type HandsFreeOptions, type HandsFreeState } from "./handsfree.js";
 
 export interface VoiceConfig
   extends
@@ -26,6 +27,20 @@ export interface VoiceConfig
   host?: Host;
   /** Remember the task across page loads until the tab closes. On by default. */
   remember?: boolean;
+  /** Lets people turn on "hey voice", so nobody needs a key or a click. Off by default. */
+  handsFree?: boolean | HandsFreeOptions;
+}
+export interface HandsFreeControls {
+  state: HandsFreeState;
+  /** The request so far, while they're still talking. */
+  heard: string;
+  /** What to say to start and to send. */
+  start: string;
+  end: string;
+  /** Call it from a click the first time, because the browser asks about the microphone. It's remembered after that. */
+  turn(on: boolean): void;
+  /** Goes up each time they say "never mind" with nothing running. Close your panel when it does. */
+  dismissed: number;
 }
 export interface VoiceControls {
   state: AgentState;
@@ -44,6 +59,7 @@ export interface VoiceControls {
   /** Stop listening and stop the task. */
   cancel(): void;
   forget(): void;
+  handsFree: HandsFreeControls;
 }
 const session = () => {
   try {
@@ -175,11 +191,21 @@ export function useVoiceAgent(config: VoiceConfig): VoiceControls {
     setListening("off");
     agent.cancel();
   }, [agent, hold]);
+  /** Hands-free: Whisper writes it down better than the browser does. If it can't, the browser's words will do. */
+  const said = async (text: string, audio: Blob | undefined, phrases: ReturnType<typeof phrasesOf>) => {
+    if (!audio) return send(text);
+    setListening("writing");
+    const abort = (writing.current = new AbortController());
+    const better = await transcribe(audio, abort.signal).catch(() => "");
+    if (!abort.signal.aborted) send(unwrap(better, phrases) || text);
+  };
+  const { handsFree, problem: deaf } = useHandsFree(config.handsFree, { state, listening, said, cancel, agent });
   return {
+    handsFree,
     state,
     listening,
     level,
-    problem,
+    problem: problem || deaf,
     send,
     talk,
     hold,
@@ -188,6 +214,127 @@ export function useVoiceAgent(config: VoiceConfig): VoiceControls {
     approve: useCallback(() => agent.approve(), [agent]),
     decline: useCallback(() => agent.decline(), [agent]),
     forget: useCallback(() => agent.forget(), [agent]),
+  };
+}
+
+const remembered = "usethevoice:hands-free";
+const store = (on?: boolean) => {
+  try {
+    if (on !== undefined) localStorage.setItem(remembered, on ? "on" : "off");
+    return localStorage.getItem(remembered) === "on";
+  } catch {
+    return false;
+  }
+};
+/** Listens for the wake phrase while it's on, the tab is showing and nothing else is using the microphone. */
+function useHandsFree(
+  config: VoiceConfig["handsFree"],
+  {
+    state,
+    listening,
+    said,
+    cancel,
+    agent,
+  }: Pick<VoiceControls, "state" | "listening" | "cancel"> & {
+    agent: VoiceAgent;
+    said(text: string, audio: Blob | undefined, phrases: ReturnType<typeof phrasesOf>): void;
+  },
+): { handsFree: HandsFreeControls; problem: string } {
+  const options = typeof config === "object" ? config : {},
+    enabled = !!config,
+    wording = JSON.stringify(options);
+  const [on, setOn] = useState(false),
+    [able, setAble] = useState(false),
+    [shown, setShown] = useState(true);
+  const [phase, setPhase] = useState<HandsFreeState>("off"),
+    [heard, setHeard] = useState(""),
+    [problem, setProblem] = useState(""),
+    [dismissed, setDismissed] = useState(0);
+  const latest = useRef({ state, said, cancel, agent });
+  latest.current = { state, said, cancel, agent };
+  const ears = useRef<Ears>(undefined);
+  useEffect(() => {
+    if (!enabled || !canListen()) return setAble(false);
+    setAble(true);
+    const look = () => setShown(!document.hidden);
+    look();
+    document.addEventListener("visibilitychange", look);
+    let gone = false;
+    // Coming back to the site carries on, but never with a surprise question about the microphone.
+    if (store())
+      void navigator.permissions
+        ?.query({ name: "microphone" as PermissionName })
+        .then(permission => !gone && permission.state === "granted" && setOn(true))
+        .catch(() => {});
+    return () => {
+      gone = true;
+      document.removeEventListener("visibilitychange", look);
+    };
+  }, [enabled]);
+  const active = enabled && able && on && shown && listening === "off";
+  useEffect(() => {
+    if (!active) return;
+    const own = (ears.current = new Ears({
+      options: JSON.parse(wording) as HandsFreeOptions,
+      onPreparing: () => setPhase("preparing"),
+      onReady: () => setPhase("waiting"),
+      onState: next => {
+        if (next === "hearing") setProblem("");
+        setPhase(next);
+      },
+      onHeard: setHeard,
+      onSaid: (text, audio) => latest.current.said(text, audio, phrasesOf(JSON.parse(wording) as HandsFreeOptions)),
+      onReply: reply => (reply === "yes" ? latest.current.agent.approve() : latest.current.agent.decline()),
+      onStop: () => {
+        const { status } = latest.current.state;
+        if (["thinking", "acting", "approval"].includes(status)) latest.current.cancel();
+        else setDismissed(count => count + 1);
+      },
+      onGaveUp: () => setProblem("I stopped listening, and nothing was sent."),
+      onProblem: message => {
+        setOn(false);
+        setProblem(message);
+      },
+    }));
+    void own.start();
+    return () => {
+      own.stop();
+      ears.current = undefined;
+      setPhase("off");
+      setHeard("");
+    };
+  }, [active, wording]);
+  const label = state.pending?.label ?? "";
+  useEffect(() => {
+    const { status, result } = state;
+    if (["thinking", "acting", "approval"].includes(status)) setProblem("");
+    ears.current?.turn.want(
+      status === "approval"
+        ? { kind: "approval", label }
+        : status === "thinking" || status === "acting"
+          ? { kind: "busy" }
+          : status === "done" && result === "asked"
+            ? { kind: "answer" }
+            : { kind: "request" },
+    );
+  }, [state.status, state.result, label, active]);
+  const turn = useCallback((next: boolean) => {
+    store(next);
+    setProblem("");
+    setOn(next);
+  }, []);
+  const { start, end } = phrasesOf(options);
+  return {
+    problem,
+    handsFree: {
+      // On, but resting while the microphone button is in use or another tab is in front.
+      state: !able ? "unsupported" : !on ? "off" : phase === "off" ? "waiting" : phase,
+      heard,
+      start: start[0] ?? "",
+      end: end[0] ?? "",
+      turn,
+      dismissed,
+    },
   };
 }
 
